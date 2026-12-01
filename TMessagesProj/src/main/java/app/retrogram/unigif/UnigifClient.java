@@ -75,6 +75,8 @@ public final class UnigifClient {
     private static final OkHttpClient mediaHttp = http.newBuilder()
             .followRedirects(true)
             .followSslRedirects(true)
+            // A GIF is a few MB at most; a server that trickles bytes must not hold a send forever.
+            .callTimeout(90, TimeUnit.SECONDS)
             .build();
 
     /** Base URL → time (on {@link #clock}) before which list and search calls are refused locally. */
@@ -384,7 +386,9 @@ public final class UnigifClient {
                             error = new UnigifError(UnigifError.KIND_BAD_RESPONSE, r.code(), null, null);
                         }
                     }
-                } catch (IOException e) {
+                } catch (IOException | RuntimeException e) {
+                    // RuntimeException too: OkHttp would swallow it, and the caller would never hear back (a send
+                    // waiting for this download would then wait forever).
                     if (call.isCanceled()) {
                         return;
                     }
