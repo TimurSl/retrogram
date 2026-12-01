@@ -534,15 +534,41 @@ What differs from the steps below, and what was decided:
   spoiler parameter). Scheduled and silent sends pass through the hook's arguments.
 - Step 6, checked by reading: yes. `performSendMessageRequest` hands a file-reference error to
   `FileRefController.requestReference(parentObject, …)`, and a `sent_…` string parent is resolved by re-fetching
-  that message. So no drop-and-resend code was written. Left open: if that original message was deleted, the
-  refresh fails and the repeat send fails with it; the user has to wait for the cache row to be replaced, which
-  only happens after an upload. If this shows up on a device, add the fallback from step 6.
+  that message. ~~So no drop-and-resend code was written.~~ **This did show up on a device** ("some GIFs can never
+  be sent, and which ones changes over time"): when the message a GIF was first sent in is gone (deleted, an
+  auto-delete timer), the refresh fails, and because the stored row is only replaced after an upload, that GIF
+  failed on every tap. **Fixed (follow-up below).**
+
+**Follow-up fix: a GIF must always be sendable.**
+- A remembered document is now only a shortcut. Its send carries the message param `ugf_retry`; when the server
+  refuses it with a document error (`FILE_…`, `FILEREF_…`, `MEDIA_…`, `DOCUMENT_…`, or any 5xx), the hook
+  `UnigifSender.retryFailedSend` in `SendMessagesHelper.performSendMessageRequest` (the generic error branch, after
+  `FileRefController` has given up) removes the failed message, marks that document id as stale for the rest of
+  the process, and uploads the GIF again, once, with no bulletin. Permission, flood and slow-mode errors are not
+  retried. The new upload replaces the stored row, so the next send is instant again. The remembered send still
+  has no local path, on purpose: with one, `SendMessagesHelper` would build its own upload fallback, whose thumbnail
+  upload can point at a file that does not exist.
+- `UnigifMediaCache`: the MP4s now live in `files/unigif_media/` (not Telegram's cache directory, so "keep media"
+  and Clear cache do not empty it), at most 200 MB, least recently used first. A file is used only when it starts
+  with an `ftyp` box, so an error page saved under the MP4's name is never uploaded. A copy that the long-press
+  preview already downloaded is adopted when its size is exactly the announced `bytes`. After a remembered send
+  the MP4 is fetched in the background if it is not on the device, so a fallback upload does not wait for it.
+- The upload no longer goes through `prepareSendingBotContextResult` (which only looks in the cache directory and
+  gives the document no video attribute): `UnigifSender` builds the document itself (`video/mp4`, filename,
+  `documentAttributeVideo` with the size and duration from the result, `documentAttributeAnimated`, a thumbnail
+  from the file) and sends it with `originalPath` = the media URL, as before. The spoiler flag now applies to the
+  first send too.
+- `UnigifClient.download`: a `RuntimeException` while saving is reported as a network error instead of being
+  swallowed by OkHttp (a send waiting for that download used to wait forever), and media calls have a 90 s
+  overall timeout.
+- Tests: `UnigifMediaCacheTest` (the MP4 check, the LRU trim) and `UnigifSenderTest` (which errors are retried).
+  Not run on a device; the CI build is the first full compile.
 - If the media URL's last path segment ever has a short extension other than `mp4`, the cache file gets that
   extension and the upstream code sends the file as `image/gif`. `/m/{id}/{variant}` has no extension, so this is
   not expected (WP U.0 "still to confirm", item 5).
 
 Hook lines in upstream files: `ChatActivityEnterView.java` (`onGifSelected`, one branch),
-`SendMessagesHelper.java` (the recent-GIF `save` condition).
+`SendMessagesHelper.java` (the recent-GIF `save` condition, and `retryFailedSend` in the send-error branch).
 
 Files: `ChatActivityEnterView.java` (one hook), `app/retrogram/unigif/UnigifSender.java`; possibly one hook each in
 the other `onGifSelected` implementations (**find all**: `grep -n "onGifSelected" -r TMessagesProj/src/main/java`).

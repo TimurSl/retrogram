@@ -8732,6 +8732,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                             }
                         }
                     } else {
+                        if (app.retrogram.unigif.UnigifSender.retryFailedSend(currentAccount, msgObj, error)) { // Retrogram UniGif: a refused remembered GIF is uploaded again instead (WP U.6)
+                            return;
+                        }
                         AlertsCreator.processError(currentAccount, error, null, req);
                         isSentError = true;
                     }
