@@ -743,6 +743,49 @@ Until this WP lands, these screens keep using `@gif` in both modes; say so in th
    uploaded file and the Telegram document id go to the user's own server; nothing goes anywhere else).
 4. Update the status column for this file in `docs/plans/README.md`.
 
+### WP U.11 — Videos with sound: the panel's "Videos" page (M) — CODE WRITTEN, not compiled in the Android build, not run on a device
+
+Server side (the unigif repo, migration `0004_videos`): a library item has a `kind`, either `gif` (stored silent,
+loops) or `video` (keeps an AAC sound track; `has_audio` says whether it has one). `GET /gifs` takes
+`kind=gif|video|any` and defaults to `gif`, so clients from before this WP never see videos. `POST /gifs` takes
+`kind=gif|video|auto` and defaults to `gif`. A server from before videos ignores `kind` and sends no `kind` field.
+
+Done:
+- `UnigifModels.Gif` has `kind` (missing = `gif`) and `hasAudio`. `UnigifClient.listGifs` sends `kind=gif`,
+  `listVideos` sends `kind=video`, and both drop items of any other kind themselves, so an old server's GIFs never
+  reach the Videos page and a video never reaches the GIF page. `addVideo` uploads with `kind=video`. Media
+  downloads of a video use a client with a 15-minute call timeout instead of 90 s.
+- `UnigifResults`: a video becomes a result with the id prefix `ugv:` (GIFs keep `ugf:`); `type` stays `gif`, so
+  the grid tile and the long-press preview play the silent preview MP4. `isUnigif` accepts both prefixes and
+  `isVideo` tells them apart. The long-press preview of a video loads the preview MP4, not the full file.
+- `UnigifSender`: a `ugv:` result is uploaded as a plain streamable video document (`video.mp4`, no
+  `documentAttributeAnimated`), so Telegram shows a player with sound. A remembered document is reused only for
+  the same kind of send. `ChatActivityEnterView` refuses the send with Telegram's own restriction text in a chat
+  that does not allow videos.
+- `UnigifVideosView` (new): the page. A grid of `ContextLinkCell` tiles (with a corner badge: speaker and
+  length), endless scrolling by cursor, and a row of chips on top: "Most used", "Newest" and the library's popular
+  hashtags (`GET /tags`). There is no text search on this page: the panel's search fields are tied to the other
+  three pages. The list is re-read when the page is shown and the last load is more than a minute old.
+- `EmojiView`: the page is pager item 3, after Stickers, with the tab title "Videos". It is in the pager only in
+  UniGif mode and only when all three other pages are, so that the existing code that assumes items 0–2 is
+  unaffected. The tab comes and goes when the provider changes (`checkUnigifMode`). `selected_page` = 3 remembers
+  it; when the page is missing the panel opens on the GIFs instead. Tapping the current tab again scrolls to the
+  top. A deleted item (WP U.8 preview "Delete") leaves this page too. Banned like the GIFs when stickers and GIFs
+  are banned in the chat.
+- "Add to UniGif as video": in the message menu (`ChatActivity`, any video message that is not a GIF, a round
+  video or a video sticker, not in protected chats) and in the media viewer's menu. `UnigifUploader.addVideo`
+  downloads from Telegram (10-minute wait), checks the file is complete, uploads with `kind=video`, and says
+  "Added to UniGif as a GIF" when the server kept no sound or predates videos.
+- `UnigifMediaCache.trim` no longer deletes `.part` files, which are downloads still being written.
+- Tests: kind filtering and parameters, `has_audio`, `addVideo`, large downloads (`UnigifClientTest`); the `ugv:`
+  prefix (`UnigifResultsTest`); trim and `.part` files (`UnigifMediaCacheTest`). They were run with plain `javac`
+  and JUnit against stubs for the Android and Telegram classes, because this environment has no Android SDK; the
+  Gradle unit tests still need a run.
+
+Device checks still open: the page and its tab on a phone; a video tile animating; sending in a normal chat, a
+group without video rights, and a secret chat; re-sending (the remembered document); "Add to UniGif as video"
+with a video that is not yet downloaded.
+
 ## Order and dependencies
 
 ```
@@ -750,6 +793,7 @@ U.0 spike ─► U.1 settings ─► U.2 client ─► U.3 mapping ─► U.4 br
                                    │                          └──────► U.6 send ─► U.8 delete
                                    └────────────────────────► U.7 add
 U.9 other screens (after U.4–U.6)        U.10 strings/docs (alongside each WP, closed last)
+U.11 videos page (after U.4–U.8; needs a unigif server with migration 0004 for anything to show)
 ```
 
 U.7 depends only on U.1 and U.2, so "Add to UniGif" can ship before the panel work if wanted.

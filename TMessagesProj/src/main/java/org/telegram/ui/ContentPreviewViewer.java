@@ -1971,12 +1971,14 @@ public class ContentPreviewViewer {
                 }
                 if (UnigifResults.isUnigif(botInlineResult)) {
                     // Retrogram UniGif: plain http(s) MP4s; the type is set here because the URLs have no .mp4 suffix
-                    ImageLocation location = ImageLocation.getForPath(botInlineResult.content.url);
+                    // A video (WP U.11) can be tens of MB: its preview shows the short silent preview MP4 instead.
+                    final boolean video = UnigifResults.isVideo(botInlineResult) && botInlineResult.thumb != null && !TextUtils.isEmpty(botInlineResult.thumb.url);
+                    ImageLocation location = ImageLocation.getForPath(video ? botInlineResult.thumb.url : botInlineResult.content.url);
                     if (location == null) {
                         return;
                     }
                     location.imageType = FileLoader.IMAGE_TYPE_ANIMATION;
-                    centerImage.setImage(location, null, (ImageLocation) null, null, botInlineResult.content.size, null, "gif" + botInlineResult, 1);
+                    centerImage.setImage(location, null, (ImageLocation) null, null, video ? 0 : botInlineResult.content.size, null, "gif" + botInlineResult, 1);
                 } else if (botInlineResult.thumb instanceof TLRPC.TL_webDocument && "video/mp4".equals(botInlineResult.thumb.mime_type)) {
                     centerImage.setImage(ImageLocation.getForWebFile(WebFile.createWithWebDocument(botInlineResult.content)), null, ImageLocation.getForWebFile(WebFile.createWithWebDocument(botInlineResult.thumb)), null, ImageLocation.getForWebFile(WebFile.createWithWebDocument(botInlineResult.thumb)), "90_90_b", null, botInlineResult.content.size, null, "gif" + botInlineResult, 1);
                 } else {

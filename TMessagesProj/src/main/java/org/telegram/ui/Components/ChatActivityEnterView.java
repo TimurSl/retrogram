@@ -886,7 +886,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 if (curPage != lastKnownPage) {
                     lastKnownPage = curPage;
                     boolean prevOpen = stickersTabOpen;
-                    stickersTabOpen = curPage == 1 || curPage == 2;
+                    stickersTabOpen = curPage == 1 || curPage == 2 || curPage == 3; // 3: Retrogram UniGif Videos page
                     boolean prevOpen2 = emojiTabOpen;
                     emojiTabOpen = curPage == 0;
                     if (stickersExpanded) {
@@ -13680,7 +13680,11 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                                 setStickersExpanded(false, true, false);
                             }
                             TL_stories.StoryItem storyItem = delegate != null ? delegate.getReplyToStory() : null;
-                            if (gif instanceof TLRPC.BotInlineResult && UnigifResults.isUnigif((TLRPC.BotInlineResult) gif)) {
+                            if (gif instanceof TLRPC.BotInlineResult && UnigifResults.isVideo((TLRPC.BotInlineResult) gif) && parentFragment != null
+                                    && parentFragment.getCurrentChat() != null && !ChatObject.canSendVideo(parentFragment.getCurrentChat())) {
+                                // Retrogram UniGif Videos page (WP U.11): goes out as a video, so the chat must allow videos.
+                                BulletinFactory.of(parentFragment).createErrorBulletin(ChatObject.getRestrictedErrorText(parentFragment.getCurrentChat(), ChatObject.ACTION_SEND_VIDEO)).show();
+                            } else if (gif instanceof TLRPC.BotInlineResult && UnigifResults.isUnigif((TLRPC.BotInlineResult) gif)) {
                                 // Retrogram UniGif: no query_id, so not an inline-bot send (docs/plans/08-unigif.md, WP U.6).
                                 UnigifSender.send(parentFragment, accountInstance, (TLRPC.BotInlineResult) gif, query, dialog_id, replyingMessageObject, getThreadMessage(), storyItem, replyingQuote, notify, scheduleDate, scheduleRepeatPeriod, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, stars, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                                 if (searchingType != 0) {

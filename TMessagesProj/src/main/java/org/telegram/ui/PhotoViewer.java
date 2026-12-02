@@ -2214,6 +2214,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private final static int gallery_menu_openin = 10;
     private final static int gallery_menu_masks = 11;
     private final static int gallery_menu_savegif = 12;
+    private final static int gallery_menu_unigif_video = 206; // Retrogram UniGif (WP U.11): "Add to UniGif as video"
 
     /** The item is created once; the GIF provider can change while the viewer object lives. */
     private void updateSaveGifItemTitle() {
@@ -5706,6 +5707,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     releasePlayer(false);
                     bottomLayout.setTag(1);
                     bottomLayout.setVisibility(View.VISIBLE);
+                } else if (id == gallery_menu_unigif_video) {
+                    if (currentMessageObject != null) {
+                        UnigifUploader.addVideo(currentAccount, currentMessageObject.getDocument(), currentMessageObject, containerView, resourcesProvider);
+                    }
                 } else if (id == gallery_menu_savegif) {
                     if (UnigifConfig.isActive()) {
                         if (currentMessageObject != null) {
@@ -6088,6 +6093,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         allMediaItem = menuItem.addSubItem(gallery_menu_showall, R.drawable.msg_media, getString(R.string.ShowAllMedia));
         allMediaItem.setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_savegif, R.drawable.msg_gif, getString(R.string.SaveToGIFs)).setColors(0xfffafafa, 0xfffafafa);
+        menuItem.addSubItem(gallery_menu_unigif_video, R.drawable.msg_video, getString(R.string.UnigifAddVideo)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_showinchat, R.drawable.msg_message, getString(R.string.ShowInChat)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_create_sticker, R.drawable.msg_sticker, getString(R.string.CreateSticker)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_reply, R.drawable.menu_reply, getString(R.string.Reply)).setColors(0xfffafafa, 0xfffafafa);
@@ -14472,6 +14478,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         menuItem.hideSubItem(gallery_menu_share);
         menuItem.hideSubItem(gallery_menu_openin);
         menuItem.hideSubItem(gallery_menu_savegif);
+        menuItem.hideSubItem(gallery_menu_unigif_video);
         menuItem.hideSubItem(gallery_menu_masks2);
         menuItem.hideSubItem(gallery_menu_edit_avatar);
         menuItem.hideSubItem(gallery_menu_set_as_main);
@@ -15087,6 +15094,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 if (newMessageObject.isNewGif() && allowShare && !DialogObject.isEncryptedDialog(newMessageObject.getDialogId())) {
                     updateSaveGifItemTitle();
                     menuItem.showSubItem(gallery_menu_savegif);
+                }
+                if (allowShare && !newMessageObject.needDrawBluredPreview() && UnigifUploader.canAddVideo(newMessageObject.getDocument())) {
+                    menuItem.showSubItem(gallery_menu_unigif_video);
+                } else {
+                    menuItem.hideSubItem(gallery_menu_unigif_video);
                 }
                 if (newMessageObject.canDeleteMessage(parentChatActivity != null && parentChatActivity.isInScheduleMode(), null) && slideshowMessageId == 0) {
                     menuItem.showSubItem(gallery_menu_delete);

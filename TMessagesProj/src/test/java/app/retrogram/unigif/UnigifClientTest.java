@@ -202,6 +202,107 @@ public class UnigifClientTest {
     }
 
     @Test
+    public void listGifsAsksForGifsAndDropsOtherKinds() throws Exception {
+        // A server from before videos ignores kind= and sends no kind: every item is a GIF.
+        enqueue(200, "{\"items\":["
+                + "{\"id\":\"g\",\"media\":{\"mp4\":{\"url\":\"/m/g/mp4\"}}},"
+                + "{\"id\":\"v\",\"kind\":\"video\",\"has_audio\":true,\"media\":{\"mp4\":{\"url\":\"/m/v/mp4\"}}},"
+                + "{\"id\":\"x\",\"kind\":\"hologram\",\"media\":{\"mp4\":{\"url\":\"/m/x/mp4\"}}}"
+                + "]}");
+        Result<GifPage> result = new Result<>();
+        UnigifClient.listGifs(server, null, "used", null, result);
+        GifPage page = result.await().value;
+        assertEquals("gif", request().getUrl().queryParameter("kind"));
+        assertEquals(1, page.gifs.size());
+        Gif gif = page.gifs.get(0);
+        assertEquals("g", gif.id);
+        assertEquals(UnigifModels.KIND_GIF, gif.kind);
+        assertFalse(gif.isVideo());
+        assertFalse(gif.hasAudio);
+    }
+
+    @Test
+    public void listVideosAsksForVideosAndDropsGifs() throws Exception {
+        // An old server answers kind=video with its GIFs; none of them may reach the Videos page.
+        enqueue(200, "{\"items\":["
+                + "{\"id\":\"g\",\"media\":{\"mp4\":{\"url\":\"/m/g/mp4\"}}},"
+                + "{\"id\":\"v\",\"kind\":\"video\",\"has_audio\":true,\"duration_ms\":61000,\"media\":{\"mp4\":{\"url\":\"/m/v/mp4\",\"bytes\":9000000}}},"
+                + "{\"id\":\"s\",\"kind\":\"video\",\"has_audio\":false,\"media\":{\"mp4\":{\"url\":\"/m/s/mp4\"}}}"
+                + "],\"next_cursor\":\"n\"}");
+        Result<GifPage> result = new Result<>();
+        UnigifClient.listGifs(server, "cat ", null, "c", UnigifModels.KIND_VIDEO, result);
+        GifPage page = result.await().value;
+        HttpUrl url = request().getUrl();
+        assertEquals("video", url.queryParameter("kind"));
+        assertEquals("cat ", url.queryParameter("q"));
+        assertEquals("c", url.queryParameter("cursor"));
+        assertEquals("n", page.nextCursor);
+        assertEquals(2, page.gifs.size());
+        assertEquals("v", page.gifs.get(0).id);
+        assertTrue(page.gifs.get(0).isVideo());
+        assertTrue(page.gifs.get(0).hasAudio);
+        assertEquals(61000, page.gifs.get(0).durationMs);
+        assertFalse(page.gifs.get(1).hasAudio);
+    }
+
+    @Test
+    public void onlyKindKeepsNullAndAll() {
+        assertNull(UnigifClient.onlyKind(null, UnigifModels.KIND_GIF));
+        GifPage page = new GifPage();
+        Gif video = new Gif();
+        video.kind = UnigifModels.KIND_VIDEO;
+        page.gifs.add(video);
+        assertEquals(1, UnigifClient.onlyKind(page, null).gifs.size());
+        assertEquals(1, UnigifClient.onlyKind(page, "").gifs.size());
+        assertEquals(0, UnigifClient.onlyKind(page, UnigifModels.KIND_GIF).gifs.size());
+    }
+
+    @Test
+    public void addVideoAsksToKeepTheSound() throws Exception {
+        File file = File.createTempFile("unigif", ".mp4");
+        file.deleteOnExit();
+        Files.write(file.toPath(), "video".getBytes(StandardCharsets.UTF_8));
+
+        enqueue(201, "{\"id\":\"v1\",\"kind\":\"video\",\"has_audio\":true,\"status\":\"processing\"}");
+        Result<Gif> created = new Result<>();
+        UnigifClient.add(server, file, "video/mp4", "77", UnigifModels.KIND_VIDEO, created);
+        assertTrue(created.await().value.isVideo());
+        assertTrue(created.value.hasAudio);
+        assertEquals("/gifs?source=telegram&source_id=77&kind=video&wait=0", request().getTarget());
+
+        // A server that found no sound (or predates videos) stores a GIF; the caller tells the user.
+        enqueue(201, "{\"id\":\"v2\",\"status\":\"processing\"}");
+        Result<Gif> asGif = new Result<>();
+        UnigifClient.add(server, file, "video/mp4", "78", UnigifModels.KIND_VIDEO, asGif);
+        assertFalse(asGif.await().value.isVideo());
+        assertFalse(asGif.value.hasAudio);
+        request();
+    }
+
+    @Test
+    public void hasAudioIsOnlyForVideos() {
+        com.google.gson.JsonObject object = com.google.gson.JsonParser.parseString("{\"id\":\"g\",\"kind\":\"gif\",\"has_audio\":true}").getAsJsonObject();
+        Gif gif = UnigifClient.parseGif(object, null);
+        assertFalse(gif.isVideo());
+        assertFalse(gif.hasAudio);
+    }
+
+    @Test
+    public void largeDownloadUsesTheSameRequest() throws Exception {
+        enqueue(200, "ftypvideo-bytes");
+        File target = File.createTempFile("unigif", ".mp4");
+        target.delete();
+        target.deleteOnExit();
+        Result<File> result = new Result<>();
+        UnigifClient.download(server, web.url("/m/v/mp4").toString(), target, true, result);
+        assertEquals(target, result.await().value);
+        assertEquals("ftypvideo-bytes", new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8));
+        RecordedRequest request = request();
+        assertEquals("/m/v/mp4", request.getTarget());
+        assertNull(request.getHeaders().get("Authorization"));
+    }
+
+    @Test
     public void baseUrlWithPath() throws Exception {
         enqueue(200, "{\"items\":[{\"id\":\"a\",\"media\":{\"mp4\":{\"url\":\"m/a/mp4\"}}}]}");
         Result<GifPage> result = new Result<>();

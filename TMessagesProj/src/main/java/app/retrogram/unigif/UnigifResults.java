@@ -16,6 +16,11 @@ public final class UnigifResults {
 
     /** Marks a result as coming from UniGif: {@code result.id = ID_PREFIX + gif.id}. */
     public static final String ID_PREFIX = "ugf:";
+    /**
+     * The same for a UniGif video with sound (WP U.11), which is sent as a normal video instead of a GIF. As long
+     * as {@link #ID_PREFIX}, so {@link #gifId} works for both.
+     */
+    public static final String ID_PREFIX_VIDEO = "ugv:";
 
     private static final String MIME_MP4 = "video/mp4";
     /** The grid's own default cell size, used when the server sent no dimensions. */
@@ -50,7 +55,8 @@ public final class UnigifResults {
         double duration = Math.max(0, gif.durationMs) / 1000.0;
 
         TLRPC.TL_botInlineResult result = new TLRPC.TL_botInlineResult();
-        result.id = ID_PREFIX + gif.id;
+        result.id = (gif.isVideo() ? ID_PREFIX_VIDEO : ID_PREFIX) + gif.id;
+        // "gif" for videos too: the grid cell then plays the silent preview. The id prefix says how to send it.
         result.type = "gif";
         result.query_id = 0;
         if (!gif.tags.isEmpty()) {
@@ -103,7 +109,12 @@ public final class UnigifResults {
     }
 
     public static boolean isUnigif(TLRPC.BotInlineResult result) {
-        return result != null && result.id != null && result.id.startsWith(ID_PREFIX);
+        return result != null && result.id != null && (result.id.startsWith(ID_PREFIX) || result.id.startsWith(ID_PREFIX_VIDEO));
+    }
+
+    /** A UniGif video with sound: sent as a video, not as a GIF. */
+    public static boolean isVideo(TLRPC.BotInlineResult result) {
+        return result != null && result.id != null && result.id.startsWith(ID_PREFIX_VIDEO);
     }
 
     /** The UniGif id of a result, or null when it is not a UniGif result. */
