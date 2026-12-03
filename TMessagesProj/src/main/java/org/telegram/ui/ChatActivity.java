@@ -524,6 +524,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_bookmarks_manager = 2040;
     private final static int nkbtn_report = 2041;
     private final static int nkbtn_ai_chat = 2042;
+    private final static int nkbtn_unigif_add_video = 2043; // Retrogram UniGif (WP U.11)
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -48766,6 +48767,10 @@ public class ChatActivity extends BaseFragment implements
                 presentFragment(new MessageDetailsActivity(selectedObject, selectedObjectGroup));
                 break;
             }
+            case nkbtn_unigif_add_video: {
+                UnigifUploader.addVideo(currentAccount, selectedObject.getDocument(), selectedObject, this);
+                break;
+            }
             case nkbtn_view_history: {
                 // same as "search_from_user_id"
                 TLRPC.Peer peer = selectedObject.messageOwner.from_id;
@@ -51574,6 +51579,12 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
             }
+        }
+        // Retrogram UniGif (WP U.11): keep a video, with its sound, for the panel's Videos page.
+        if (!noforwardsOrPaidMedia && !message.needDrawBluredPreview() && UnigifUploader.canAddVideo(message.getDocument())) {
+            items.add(LocaleController.getString(R.string.UnigifAddVideo));
+            options.add(nkbtn_unigif_add_video);
+            icons.add(R.drawable.msg_video);
         }
         if (NekoConfig.showMessageDetails.Bool()) {
             items.add(LocaleController.getString(R.string.MessageDetails));

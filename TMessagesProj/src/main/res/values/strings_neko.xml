@@ -108,6 +108,13 @@
     <string name="UnigifAddDuplicate">Already in your UniGif library</string>
     <string name="UnigifAddDownloadFailed">Could not download the GIF from Telegram.</string>
     <string name="UnigifDeleted">Moved to UniGif trash</string>
+    <string name="UnigifVideosTab">Videos</string>
+    <string name="UnigifVideosEmpty">No videos in your UniGif library yet. Long-press a video in a chat and pick \"Add to UniGif as video\".</string>
+    <string name="UnigifVideosNotFound">No videos found</string>
+    <string name="UnigifAddVideo">Add to UniGif as video</string>
+    <string name="UnigifAddedVideo">Added to UniGif videos</string>
+    <string name="UnigifStoredAsGif">Added to UniGif as a GIF: the video has no sound, or the server does not support videos.</string>
+    <string name="UnigifAddVideoDownloadFailed">Could not download the video from Telegram.</string>
     <string name="UnlimitedFavoredStickers">Unlimited Favored Stickers</string>
     <string name="UnlimitedFavoredStickersAbout">Add unlimited stickers to favorites. Stickers may not be synchronized to other devices.</string>
     <string name="MessageDetails">Details</string>

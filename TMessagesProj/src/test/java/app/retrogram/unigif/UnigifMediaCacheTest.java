@@ -76,6 +76,15 @@ public class UnigifMediaCacheTest {
     }
 
     @Test
+    public void trimLeavesDownloadsInProgress() throws IOException {
+        File partial = write("1.mp4.part", mp4(100), 1_000_000);
+        File done = write("2.mp4", mp4(100), 2_000_000);
+        UnigifMediaCache.trim(folder.getRoot(), 150, null);
+        assertTrue(partial.exists());
+        assertFalse(done.exists());
+    }
+
+    @Test
     public void trimUnderTheLimitDeletesNothing() throws IOException {
         File a = write("1.mp4", mp4(100), 1_000_000);
         File b = write("2.mp4", mp4(100), 2_000_000);

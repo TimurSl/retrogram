@@ -37,7 +37,8 @@ import java.util.Set;
 import app.retrogram.unigif.UnigifModels.UnigifError;
 
 /**
- * Sends a GIF picked from the UniGif library (docs/plans/08-unigif.md, WP U.6).
+ * Sends a GIF picked from the UniGif library (docs/plans/08-unigif.md, WP U.6), or a video with sound from the
+ * panel's Videos page (WP U.11), which goes out the same way but as a normal video instead of a GIF.
  *
  * A UniGif result has no {@code query_id}, so it cannot go out as an inline-bot result. Instead:
  * <ul>
@@ -92,6 +93,8 @@ public final class UnigifSender {
         long monoForumPeerId;
         MessageSuggestionParams suggestionParams;
         boolean spoiler;
+        /** A UniGif video with sound: sent as a video document, not as a GIF. */
+        boolean video;
 
         boolean encrypted() {
             return DialogObject.isEncryptedDialog(dialogId);
@@ -123,6 +126,7 @@ public final class UnigifSender {
         send.result = result;
         send.gifId = gifId;
         send.url = result.content.url;
+        send.video = UnigifResults.isVideo(result);
         send.dialogId = dialogId;
         send.replyToMsg = replyToMsg;
         send.replyToTopMsg = replyToTopMsg;
@@ -153,7 +157,7 @@ public final class UnigifSender {
                 FileLog.e(e);
             }
             TLRPC.TL_document found = sent != null && sent[0] instanceof TLRPC.TL_document ? (TLRPC.TL_document) sent[0] : null;
-            if (found != null && (!MessageObject.isGifDocument(found) || staleDocuments.contains(found.id))) {
+            if (found != null && (!isSameKind(send, found) || staleDocuments.contains(found.id))) {
                 found = null;
             }
             final TLRPC.TL_document document = found;
@@ -169,7 +173,7 @@ public final class UnigifSender {
                 UnigifClient.use(gifId);
                 if (cached == null) {
                     // Have the MP4 on the device in case Telegram refuses the remembered document.
-                    fetch(send.url, send.expectedBytes(), null);
+                    fetch(send.url, send.expectedBytes(), send.video, null);
                 }
             });
         });
@@ -246,7 +250,7 @@ public final class UnigifSender {
 
     /** Gets the MP4 onto the device if needed, then uploads it as a new GIF document. */
     private static void upload(Send send, boolean countUse) {
-        fetch(send.url, send.expectedBytes(), (file, error) -> {
+        fetch(send.url, send.expectedBytes(), send.video, (file, error) -> {
             if (file == null) {
                 send.bulletins().createErrorBulletin(UnigifErrors.message(error)).show();
                 return;
@@ -273,7 +277,16 @@ public final class UnigifSender {
         });
     }
 
-    /** A GIF document for the local MP4, the same shape Telegram gives an animated MP4 it uploads itself. */
+    /** A remembered document is only reused for the same kind of send: a GIF as a GIF, a video as a video. */
+    private static boolean isSameKind(Send send, TLRPC.Document document) {
+        return send.video ? MessageObject.isVideoDocument(document) && !MessageObject.isGifDocument(document) : MessageObject.isGifDocument(document);
+    }
+
+    /**
+     * A GIF document for the local MP4, the same shape Telegram gives an animated MP4 it uploads itself. For a video
+     * with sound, a plain streamable video document: no "animated" attribute, so Telegram shows a video player with
+     * sound instead of a looping GIF.
+     */
     private static TLRPC.TL_document newDocument(Send send, File file, boolean encrypted) {
         TLRPC.TL_document document = new TLRPC.TL_document();
         document.id = 0;
@@ -284,7 +297,7 @@ public final class UnigifSender {
         document.size = file.length();
 
         TLRPC.TL_documentAttributeFilename fileName = new TLRPC.TL_documentAttributeFilename();
-        fileName.file_name = "animation.gif";
+        fileName.file_name = send.video ? "video.mp4" : "animation.gif";
         document.attributes.add(fileName);
 
         TLRPC.TL_documentAttributeVideo video = encrypted ? new TLRPC.TL_documentAttributeVideo_layer159() : new TLRPC.TL_documentAttributeVideo();
@@ -301,8 +314,13 @@ public final class UnigifSender {
             video.w = wh[0];
             video.h = wh[1];
         }
+        if (send.video) {
+            video.supports_streaming = !encrypted;
+        }
         document.attributes.add(video);
-        document.attributes.add(new TLRPC.TL_documentAttributeAnimated());
+        if (!send.video) {
+            document.attributes.add(new TLRPC.TL_documentAttributeAnimated());
+        }
 
         int side = encrypted ? 90 : 320;
         try {
@@ -349,7 +367,7 @@ public final class UnigifSender {
      * Runs {@code done} (may be null: just warm the cache) with the local MP4 once it is in {@link UnigifMediaCache},
      * or with null and the error. One download per URL at a time. UI thread.
      */
-    private static void fetch(String url, long expectedBytes, Utilities.Callback2<File, UnigifError> done) {
+    private static void fetch(String url, long expectedBytes, boolean large, Utilities.Callback2<File, UnigifError> done) {
         ArrayList<Utilities.Callback2<File, UnigifError>> waiting = downloads.get(url);
         if (waiting != null) {
             if (done != null) {
@@ -370,7 +388,7 @@ public final class UnigifSender {
                     finishFetch(url, cached, null);
                     return;
                 }
-                UnigifClient.download(url, target, (downloaded, error) -> {
+                UnigifClient.download(url, target, large, (downloaded, error) -> {
                     if (error != null) {
                         finishFetch(url, null, error);
                         return;

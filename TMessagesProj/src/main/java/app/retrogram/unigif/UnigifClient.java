@@ -79,6 +79,11 @@ public final class UnigifClient {
             .callTimeout(90, TimeUnit.SECONDS)
             .build();
 
+    /** A video with sound can be tens of MB; it still may not take forever. */
+    private static final OkHttpClient videoMediaHttp = mediaHttp.newBuilder()
+            .callTimeout(15, TimeUnit.MINUTES)
+            .build();
+
     /** Base URL → time (on {@link #clock}) before which list and search calls are refused locally. */
     private static final ConcurrentHashMap<String, Long> blockedUntil = new ConcurrentHashMap<>();
     /** Milliseconds, monotonic. Replaced in tests. */
@@ -189,11 +194,16 @@ public final class UnigifClient {
     }
 
     /**
-     * {@code GET /gifs}, ready items only, {@link #PAGE_SIZE} per page. Any of {@code q} (passed as typed),
+     * {@code GET /gifs}, ready GIFs only, {@link #PAGE_SIZE} per page. Any of {@code q} (passed as typed),
      * {@code sort} ("used", "new") and {@code cursor} may be null or empty.
      */
     public static Call listGifs(String q, String sort, String cursor, Callback<GifPage> callback) {
-        return listGifs(Server.current(), q, sort, cursor, callback);
+        return listGifs(Server.current(), q, sort, cursor, UnigifModels.KIND_GIF, callback);
+    }
+
+    /** As {@link #listGifs}, but for the library's videos with sound ({@code kind=video}). */
+    public static Call listVideos(String q, String sort, String cursor, Callback<GifPage> callback) {
+        return listGifs(Server.current(), q, sort, cursor, UnigifModels.KIND_VIDEO, callback);
     }
 
     /** {@code GET /tags}: tags starting with {@code prefix}, most popular first. */
@@ -217,7 +227,15 @@ public final class UnigifClient {
      * already in the library; its media may still be missing because the call does not wait for processing.
      */
     public static Call add(File file, String mime, String sourceId, Callback<Gif> callback) {
-        return add(Server.current(), file, mime, sourceId, callback);
+        return add(Server.current(), file, mime, sourceId, null, callback);
+    }
+
+    /**
+     * As {@link #add}, but asks the server to keep the sound ({@code kind=video}). A server that predates videos, or
+     * that finds no sound track, stores a GIF: the result's {@link Gif#kind} says which.
+     */
+    public static Call addVideo(File file, String mime, String sourceId, Callback<Gif> callback) {
+        return add(Server.current(), file, mime, sourceId, UnigifModels.KIND_VIDEO, callback);
     }
 
     /** {@code DELETE /gifs/{id}} (moves it to the server's trash). Success is a null result with a null error. */
@@ -227,10 +245,10 @@ public final class UnigifClient {
 
     /**
      * Fetches a media URL into {@code target} (written next to it first, then renamed). The key is not sent.
-     * Redirects are followed.
+     * Redirects are followed. {@code large}: a video, which may take minutes rather than seconds.
      */
-    public static Call download(String url, File target, Callback<File> callback) {
-        return download(Server.current(), url, target, callback);
+    public static Call download(String url, File target, boolean large, Callback<File> callback) {
+        return download(Server.current(), url, target, large, callback);
     }
 
     // The same calls against an explicit server (used by tests).
@@ -247,6 +265,14 @@ public final class UnigifClient {
     }
 
     static Call listGifs(Server server, String q, String sort, String cursor, Callback<GifPage> callback) {
+        return listGifs(server, q, sort, cursor, UnigifModels.KIND_GIF, callback);
+    }
+
+    /**
+     * {@code kind} is sent as is. A server from before videos ignores it and lists only GIFs, so items of another
+     * kind are also dropped here: the GIF page never shows a video, whatever the server.
+     */
+    static Call listGifs(Server server, String q, String sort, String cursor, String kind, Callback<GifPage> callback) {
         Request.Builder request = null;
         if (server.base != null) {
             HttpUrl.Builder url = server.url("gifs");
@@ -257,12 +283,15 @@ public final class UnigifClient {
                 url.addQueryParameter("sort", sort);
             }
             url.addQueryParameter("status", "ready").addQueryParameter("limit", String.valueOf(PAGE_SIZE));
+            if (kind != null && !kind.isEmpty()) {
+                url.addQueryParameter("kind", kind);
+            }
             if (cursor != null && !cursor.isEmpty()) {
                 url.addQueryParameter("cursor", cursor);
             }
             request = new Request.Builder().url(url.build());
         }
-        return send(server, null, "read", true, (status, body) -> parseGifPage(body, server.base), callback, false, request);
+        return send(server, null, "read", true, (status, body) -> onlyKind(parseGifPage(body, server.base), kind), callback, false, request);
     }
 
     static Call listTags(Server server, String prefix, Callback<List<Tag>> callback) {
@@ -289,12 +318,20 @@ public final class UnigifClient {
     }
 
     static Call add(Server server, File file, String mime, String sourceId, Callback<Gif> callback) {
+        return add(server, file, mime, sourceId, null, callback);
+    }
+
+    /** {@code kind} null = the server's default (a GIF). */
+    static Call add(Server server, File file, String mime, String sourceId, String kind, Callback<Gif> callback) {
         Request.Builder request = null;
         if (server.base != null) {
             MediaType type = MediaType.parse(mime == null || mime.isEmpty() ? "video/mp4" : mime);
             HttpUrl.Builder url = server.url("gifs").addQueryParameter("source", "telegram");
             if (sourceId != null && !sourceId.isEmpty()) {
                 url.addQueryParameter("source_id", sourceId);
+            }
+            if (kind != null && !kind.isEmpty()) {
+                url.addQueryParameter("kind", kind);
             }
             url.addQueryParameter("wait", "0");
             // Streamed from the file, not read into memory.
@@ -315,9 +352,32 @@ public final class UnigifClient {
     }
 
     static Call download(Server server, String url, File target, Callback<File> callback) {
+        return download(server, url, target, false, callback);
+    }
+
+    static Call download(Server server, String url, File target, boolean large, Callback<File> callback) {
         HttpUrl parsed = url == null ? null : HttpUrl.parse(url);
         Request.Builder request = server.base == null || parsed == null ? null : new Request.Builder().url(parsed);
+        if (request != null && large) {
+            request.tag(Large.class, Large.INSTANCE);
+        }
         return send(server, target, "", false, null, callback, true, request);
+    }
+
+    /** Request tag: the download is a video and gets {@link #videoMediaHttp}. */
+    private enum Large { INSTANCE }
+
+    /** Keeps the items of {@code kind} (null or "" = all). Null stays null: the body was not a page. */
+    static GifPage onlyKind(GifPage page, String kind) {
+        if (page == null || kind == null || kind.isEmpty()) {
+            return page;
+        }
+        for (int i = page.gifs.size() - 1; i >= 0; i--) {
+            if (!kind.equals(page.gifs.get(i).kind)) {
+                page.gifs.remove(i);
+            }
+        }
+        return page;
     }
 
     private interface Parser<T> {
@@ -347,7 +407,9 @@ public final class UnigifClient {
                 blockedUntil.remove(server.baseUrl, until);
             }
         }
-        Call call = (target != null ? mediaHttp : http).newCall(request
+        final Request built = request.build();
+        final OkHttpClient client = target == null ? http : built.tag(Large.class) != null ? videoMediaHttp : mediaHttp;
+        Call call = client.newCall(built.newBuilder()
                 .header("Accept", target != null ? "*/*" : "application/json")
                 .tag(Server.class, server)
                 .build());
@@ -474,6 +536,10 @@ public final class UnigifClient {
             return null;
         }
         gif.status = string(object, "status");
+        // Missing on servers from before videos: those only have GIFs. An unknown kind is not shown anywhere.
+        String kind = string(object, "kind");
+        gif.kind = kind.isEmpty() ? UnigifModels.KIND_GIF : kind;
+        gif.hasAudio = gif.isVideo() && bool(object, "has_audio");
         JsonArray tags = array(object, "tags");
         if (tags != null) {
             for (JsonElement tag : tags) {

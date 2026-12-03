@@ -175,6 +175,7 @@ import app.retrogram.unigif.UnigifModels;
 import app.retrogram.unigif.UnigifQuery;
 import app.retrogram.unigif.UnigifResults;
 import app.retrogram.unigif.UnigifTagSuggestView;
+import app.retrogram.unigif.UnigifVideosView;
 import tw.nekomimi.nekogram.NekoConfig;
 import com.radolyn.ayugram.controllers.AyuGhostController;
 import xyz.nextalone.nagram.NaConfig;
@@ -201,6 +202,9 @@ public class EmojiView extends FrameLayout implements
     private final static int TAB_EMOJI = 0;
     private final static int TAB_GIFS = 1;
     private final static int TAB_STICKERS = 2;
+    /** Retrogram UniGif (WP U.11): the library's videos with sound. Always the last page, so it is pager item 3. */
+    private final static int TAB_VIDEOS = 3;
+    private final static int PAGE_VIDEOS = 3;
 
     public int emojiCacheType = AnimatedEmojiDrawable.CACHE_TYPE_KEYBOARD;
 
@@ -265,6 +269,10 @@ public class EmojiView extends FrameLayout implements
     private boolean unigifMode = UnigifConfig.isActive();
     // WP U.5: height of the hashtag row under the GIF search field while it is shown, else 0.
     private int unigifTagRowHeight;
+    // WP U.11: the Videos page; null when the panel has no GIF page. Its tab is shown only in UniGif mode.
+    private UnigifVideosView videosView;
+    private Tab videosTab;
+    private boolean lastAllowEmoji = true, lastAllowStickers = true, lastAllowGifs = true;
     private boolean shouldDrawBackground = true;
     public boolean shouldDrawStickerSettings;
     public boolean shouldLightenBackground = true;
@@ -302,6 +310,9 @@ public class EmojiView extends FrameLayout implements
     }
 
     public void setAllow(boolean allowEmoji, boolean allowStickers, boolean allowGifs, boolean animated) {
+        lastAllowEmoji = allowEmoji;
+        lastAllowStickers = allowStickers;
+        lastAllowGifs = allowGifs;
         currentTabs.clear();
         for (int i = 0; i < allTabs.size(); i++) {
             if (allTabs.get(i).type == TAB_EMOJI && allowEmoji) {
@@ -311,6 +322,10 @@ public class EmojiView extends FrameLayout implements
             }  if (allTabs.get(i).type == TAB_STICKERS && allowStickers) {
                 currentTabs.add(allTabs.get(i));
             }
+        }
+        // WP U.11: only next to all three pages, so that pager item 3 is always the Videos page.
+        if (videosTab != null && unigifMode && currentTabs.size() == 3) {
+            currentTabs.add(videosTab);
         }
         if (typeTabs != null) {
             AndroidUtilities.updateViewVisibilityAnimated(typeTabs, currentTabs.size() > 1, 1, animated);
@@ -761,6 +776,9 @@ public class EmojiView extends FrameLayout implements
             if (unigifMode && result != null && gifAdapter != null && gifSearchAdapter != null) {
                 gifAdapter.removeUnigif(result.id);
                 gifSearchAdapter.removeUnigif(result.id);
+                if (videosView != null) {
+                    videosView.remove(result.id);
+                }
             }
         }
 
@@ -2266,6 +2284,31 @@ public class EmojiView extends FrameLayout implements
                 gifGridView.setOnItemClickListener(gifOnItemClickListener);
                 gifContainer.addView(gifGridView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
+                // Retrogram UniGif (WP U.11): the Videos page. Built always; its tab is added by setAllow in UniGif mode.
+                videosView = new UnigifVideosView(context, resourcesProvider, new UnigifVideosView.Delegate() {
+                    @Override
+                    public void onVideoSelected(View cell, TLRPC.BotInlineResult result) {
+                        if (delegate != null) {
+                            delegate.onGifSelected(cell, result, null, null, !AyuGhostController.getInstance(UserConfig.selectedAccount).isSendWithoutSound(), 0, 0);
+                        }
+                    }
+
+                    @Override
+                    public boolean onInterceptTouch(MotionEvent event, RecyclerListView grid) {
+                        return ContentPreviewViewer.getInstance().onInterceptTouchEvent(event, grid, 0, contentPreviewViewerDelegate, resourcesProvider);
+                    }
+
+                    @Override
+                    public boolean onTouch(MotionEvent event, RecyclerListView grid, RecyclerListView.OnItemClickListener click) {
+                        return ContentPreviewViewer.getInstance().onTouch(event, grid, 0, click, contentPreviewViewerDelegate, resourcesProvider);
+                    }
+                });
+                videosView.setBottomPadding(AndroidUtilities.dp(44) + bottomInset);
+                glassEngine.addScrolledView(videosView.getGridView());
+                videosTab = new Tab();
+                videosTab.type = TAB_VIDEOS;
+                videosTab.view = videosView;
+
                 gifSearchField = new SearchField(context, 2) {
                     @Override
                     public void setTranslationY(float translationY) {
@@ -2790,6 +2833,10 @@ public class EmojiView extends FrameLayout implements
                         }
                     } else if (item == 1) {
                         gifGridView.smoothScrollToPosition(0);
+                    } else if (item == PAGE_VIDEOS) {
+                        if (videosView != null) {
+                            videosView.scrollToTop();
+                        }
                     } else {
                         stickersGridView.smoothScrollToPosition(1);
                     }
@@ -2892,11 +2939,13 @@ public class EmojiView extends FrameLayout implements
                         currentField = emojiSearchField;
                     } else if (p == 1) {
                         currentField = gifSearchField;
-                    } else {
+                    } else if (p == 2) {
                         currentField = stickersSearchField;
+                    } else {
+                        currentField = null; // the Videos page has no search field
                     }
-                    String currentFieldText = currentField.searchEditText.getText().toString();
-                    for (int a = 0; a < 3; a++) {
+                    String currentFieldText = currentField == null || currentField.searchEditText == null ? null : currentField.searchEditText.getText().toString();
+                    for (int a = 0; currentFieldText != null && a < 3; a++) {
                         SearchField field;
                         if (a == 0) {
                             field = emojiSearchField;
@@ -2920,6 +2969,9 @@ public class EmojiView extends FrameLayout implements
                     saveNewPage();
                     showBackspaceButton(position == 0, true);
                     showStickerSettingsButton(position == 2 && (shouldDrawBackground || shouldDrawStickerSettings), true);
+                    if (position == PAGE_VIDEOS && videosView != null) {
+                        videosView.onShown();
+                    }
                     if (delegate.isSearchOpened()) {
                         if (position == 0) {
                             if (emojiSearchField != null) {
@@ -2929,7 +2981,7 @@ public class EmojiView extends FrameLayout implements
                             if (gifSearchField != null) {
                                 gifSearchField.searchEditText.requestFocus();
                             }
-                        } else {
+                        } else if (position == 2) {
                             if (stickersSearchField != null) {
                                 stickersSearchField.searchEditText.requestFocus();
                             }
@@ -2958,8 +3010,10 @@ public class EmojiView extends FrameLayout implements
                     currentField = emojiSearchField;
                 } else if (currentItem == 1) {
                     currentField = gifSearchField;
-                } else {
+                } else if (currentItem == 2) {
                     currentField = stickersSearchField;
+                } else {
+                    currentField = null;
                 }
                 if (currentField == null) {
                     return;
@@ -3124,6 +3178,9 @@ public class EmojiView extends FrameLayout implements
             applyBottomInsetAsPadding(emojiGridView, AndroidUtilities.dp(44) + bottomInset);
             applyBottomInsetAsPadding(stickersGridView, AndroidUtilities.dp(44) + bottomInset);
             applyBottomInsetAsPadding(gifGridView, AndroidUtilities.dp(44) + bottomInset);
+            if (videosView != null) {
+                videosView.setBottomPadding(AndroidUtilities.dp(44) + bottomInset);
+            }
             if (bulletinContainer2 != null) {
                 bulletinContainer2.setTranslationY(-bottomInset);
             }
@@ -5721,7 +5778,9 @@ public class EmojiView extends FrameLayout implements
         }
         int newPage;
         int currentItem = pager.getCurrentItem();
-        if (currentItem == 2) {
+        if (currentItem == PAGE_VIDEOS) {
+            newPage = 3; // the Videos page keeps its pager number
+        } else if (currentItem == 2) {
             newPage = 1;
         } else if (currentItem == 1) {
             newPage = 2;
@@ -6076,6 +6135,9 @@ public class EmojiView extends FrameLayout implements
     }
 
     public void updateColors() {
+        if (videosView != null) {
+            videosView.updateColors();
+        }
         if (!shouldDrawBackground) {
             setBackground(null);
             bottomTabContainerBackground.setBackground(null);
@@ -6311,6 +6373,9 @@ public class EmojiView extends FrameLayout implements
 
     public void onOpen(boolean forceEmoji, boolean groupEmojiHintWasVisible) {
         checkUnigifMode();
+        if (currentPage == 3 && currentTabs.size() <= PAGE_VIDEOS) {
+            currentPage = 2; // the Videos page is gone (UniGif off, or not all pages allowed here): open the GIFs
+        }
         if (currentPage != 0 && stickersBanned) {
             currentPage = 0;
         }
@@ -6367,6 +6432,15 @@ public class EmojiView extends FrameLayout implements
             }
             if (gifSearchField != null && gifSearchField.categoriesListView != null) {
                 gifSearchField.categoriesListView.selectCategory(gifSearchField.recent);
+            }
+        } else if (currentPage == 3) {
+            showBackspaceButton(false, false);
+            showStickerSettingsButton(false, false);
+            if (pager.getCurrentItem() != PAGE_VIDEOS) {
+                pager.setCurrentItem(PAGE_VIDEOS, false);
+            }
+            if (videosView != null) {
+                videosView.onShown();
             }
         }
         showBottomTab(true, true);
@@ -6517,6 +6591,11 @@ public class EmojiView extends FrameLayout implements
             return;
         }
         unigifMode = active;
+        if (videosView != null) {
+            // WP U.11: the Videos tab comes and goes with UniGif mode.
+            videosView.reset();
+            setAllow(lastAllowEmoji, lastAllowStickers, lastAllowGifs, false);
+        }
         gifAdapter.resetForProviderChange();
         gifSearchAdapter.resetForProviderChange();
         gifCache.clear();
@@ -6578,6 +6657,10 @@ public class EmojiView extends FrameLayout implements
             currentChatId = chatId;
         } else {
             currentChatId = 0;
+        }
+        View videosTabView = typeTabs.getTab(PAGE_VIDEOS);
+        if (videosTabView != null) {
+            videosTabView.setAlpha(stickersBanned && currentChatId != 0 ? 0.15f : 1.0f); // WP U.11: banned like the GIFs
         }
         View view = typeTabs.getTab(stickersBanned ? 2 : 0);
         if (view != null) {
@@ -8895,6 +8978,10 @@ public class EmojiView extends FrameLayout implements
 
         @Override
         public boolean canScrollToTab(int position) {
+            if (position == PAGE_VIDEOS && stickersBanned) {
+                showStickerBanHint(true, false, true); // banned like the GIFs
+                return false;
+            }
             if ((position == 1 || position == 2) && stickersBanned) {
                 showStickerBanHint(true, false, position == 1);
                 return false;
@@ -8923,6 +9010,8 @@ public class EmojiView extends FrameLayout implements
                     return getString(R.string.AccDescrGIFs);
                 case 2:
                     return getString(R.string.AccDescrStickers);
+                case PAGE_VIDEOS:
+                    return getString(R.string.UnigifVideosTab);
             }
             return null;
         }

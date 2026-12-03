@@ -27,9 +27,18 @@ public final class UnigifModels {
         public long bytes;
     }
 
+    /** What a library item is. A server without videos sends no kind: every item is a GIF. */
+    public static final String KIND_GIF = "gif";
+    /** A video that keeps its sound; sent as a normal video, not as a GIF. */
+    public static final String KIND_VIDEO = "video";
+
     /** A library item. {@link #mp4} is null while the server is still processing it. */
     public static final class Gif {
         public String id = "";
+        /** {@link #KIND_GIF} or {@link #KIND_VIDEO}. */
+        public String kind = KIND_GIF;
+        /** A video whose MP4 has a sound track. Always false for a GIF. */
+        public boolean hasAudio;
         public String status = "";
         public final List<String> tags = new ArrayList<>();
         public int width;
@@ -41,6 +50,10 @@ public final class UnigifModels {
         public String posterUrl = "";
         /** Set on the answer to an upload: the file was already in the library. */
         public boolean duplicate;
+
+        public boolean isVideo() {
+            return KIND_VIDEO.equals(kind);
+        }
     }
 
     /** One page of {@code GET /gifs}. {@link #nextCursor} is "" on the last page. */

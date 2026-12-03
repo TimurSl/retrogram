@@ -129,7 +129,8 @@ public final class UnigifMediaCache {
                 break;
             }
             File file = files[i];
-            if (file.equals(keep)) {
+            // A ".part" file is a download still being written (a video can take minutes); it is not ours to delete.
+            if (file.equals(keep) || file.getName().endsWith(".part")) {
                 continue;
             }
             long length = file.length();

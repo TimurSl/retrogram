@@ -50,6 +50,32 @@ public class UnigifResultsTest {
     }
 
     @Test
+    public void videosGetTheirOwnIdPrefix() {
+        Gif gif = gif("vid");
+        gif.kind = UnigifModels.KIND_VIDEO;
+        gif.hasAudio = true;
+        TLRPC.TL_botInlineResult result = UnigifResults.toInlineResult(gif);
+        assertEquals("ugv:vid", result.id);
+        // Shown like a GIF (silent preview in the grid) ...
+        assertEquals("gif", result.type);
+        // ... but known as a UniGif video everywhere else.
+        assertTrue(UnigifResults.isUnigif(result));
+        assertTrue(UnigifResults.isVideo(result));
+        assertEquals("vid", UnigifResults.gifId(result));
+        assertEquals(gif, UnigifResults.gif(result));
+
+        TLRPC.TL_botInlineResult plain = UnigifResults.toInlineResult(gif("g"));
+        assertFalse(UnigifResults.isVideo(plain));
+        assertTrue(UnigifResults.isUnigif(plain));
+
+        TLRPC.TL_botInlineResult other = new TLRPC.TL_botInlineResult();
+        other.id = "ugvx";
+        assertFalse(UnigifResults.isUnigif(other));
+        assertFalse(UnigifResults.isVideo(other));
+        assertFalse(UnigifResults.isVideo(null));
+    }
+
+    @Test
     public void mapsEveryField() {
         TLRPC.TL_botInlineResult result = UnigifResults.toInlineResult(gif("abc"));
 
