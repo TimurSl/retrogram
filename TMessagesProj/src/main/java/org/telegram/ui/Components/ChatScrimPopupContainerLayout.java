@@ -163,6 +163,45 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
         if (needsRemeasure) {
             super.onMeasure(adjustedWidthSpec, constrainedHeightSpec);
         }
+        fitIntoMaxHeight();
+    }
+
+    /**
+     * LinearLayout measures children in order, so a long menu takes all of the allowed
+     * height and the views below it (grouped icons, hints) get squeezed and clipped.
+     * Give those views their full height and shrink the menu instead; it scrolls.
+     */
+    private void fitIntoMaxHeight() {
+        if (maxHeight <= 0 || bottomViews.isEmpty() || popupWindowLayout.getVisibility() == GONE) {
+            return;
+        }
+        boolean bottomChanged = false;
+        for (FrameLayout view : bottomViews) {
+            if (view == null || view.getVisibility() == GONE) {
+                continue;
+            }
+            int oldHeight = view.getMeasuredHeight();
+            view.measure(MeasureSpec.makeMeasureSpec(view.getMeasuredWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            bottomChanged |= oldHeight != view.getMeasuredHeight();
+        }
+        int total = getPaddingTop() + getPaddingBottom();
+        for (int i = 0, n = getChildCount(); i < n; i++) {
+            View child = getChildAt(i);
+            if (child.getVisibility() == GONE) {
+                continue;
+            }
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) child.getLayoutParams();
+            total += child.getMeasuredHeight() + lp.topMargin + lp.bottomMargin;
+        }
+        int overflow = total - maxHeight;
+        if (overflow > 0) {
+            int popupHeight = Math.max(0, popupWindowLayout.getMeasuredHeight() - overflow);
+            popupWindowLayout.measure(MeasureSpec.makeMeasureSpec(popupWindowLayout.getMeasuredWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(popupHeight, MeasureSpec.EXACTLY));
+            bottomChanged = true;
+        }
+        if (bottomChanged) {
+            setMeasuredDimension(getMeasuredWidth(), Math.min(maxHeight, total - Math.max(0, overflow)));
+        }
     }
 
     private void updatePopupTranslation() {

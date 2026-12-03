@@ -34936,8 +34936,10 @@ public class ChatActivity extends BaseFragment implements
             }
             int popupY;
             int minY = (int) (chatListView.getY() + dp(24));
-            int maxY = totalHeight - height - dp(8);
-            if (height < totalHeight) {
+            // Keep the menu above the navigation bar: the content view is drawn edge-to-edge.
+            int navBarInset = keyboardHeight > AndroidUtilities.dp(20) ? 0 : windowInsetsStateHolder.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            int maxY = totalHeight - height - dp(8) - navBarInset;
+            if (height < totalHeight - navBarInset) {
                 popupY = (int) (chatListView.getY() + v.getTop() + y);
                 if (isInsideContainer) {
                     int[] location = new int[2];
