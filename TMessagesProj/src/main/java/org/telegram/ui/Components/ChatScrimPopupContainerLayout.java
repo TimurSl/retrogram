@@ -171,6 +171,9 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
             super.onMeasure(adjustedWidthSpec, constrainedHeightSpec);
         }
         fitIntoMaxHeight();
+        if (tooSmall) {
+            setMeasuredDimension(getMeasuredWidthAndState() | MEASURED_STATE_TOO_SMALL, getMeasuredHeightAndState());
+        }
     }
 
     /**
@@ -208,9 +211,6 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
         }
         if (bottomChanged) {
             setMeasuredDimension(getMeasuredWidth(), Math.min(maxHeight, total - Math.max(0, overflow)));
-        }
-        if (tooSmall) {
-            setMeasuredDimension(getMeasuredWidthAndState() | MEASURED_STATE_TOO_SMALL, getMeasuredHeightAndState());
         }
     }
 

@@ -248,10 +248,6 @@ public class TextCheckCell extends FrameLayout {
         super.setPressed(pressed);
     }
 
-    public TextView getValueTextView() { // [AI-ALWAYS]
-        return valueTextView;
-    }
-
     public void setTextAndValueAndCheck(String text, String value, boolean checked, boolean multiline, boolean divider) {
         setTextAndValueAndCheck(text, value, checked, multiline, divider, false);
     }
