@@ -37,6 +37,9 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 dependencies {
     implementation(gradleApi())
     implementation("com.android.tools.build:gradle:9.5.2")
+    // Retrogram: TMessagesProj applies org.jetbrains.kotlin.android (android.builtInKotlin=false). AGP 9 brings KGP onto
+    // the classpath, so its version is pinned here instead of in the plugins block.
+    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.0")
 
     implementation("com.squareup.moshi:moshi:1.15.0")
     implementation("com.squareup.moshi:moshi-kotlin:1.15.0")

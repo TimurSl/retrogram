@@ -3,7 +3,8 @@ import org.gradle.internal.os.OperatingSystem
 
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android' version '2.3.0'
+    // KGP comes from buildSrc (pinned there): AGP 9 already puts it on the classpath, so no version here.
+    id 'org.jetbrains.kotlin.android'
     id 'com.google.gms.google-services'
     id 'com.google.firebase.crashlytics'
     id 'org.telegram.build-plugin'
