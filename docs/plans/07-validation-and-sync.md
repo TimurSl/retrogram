@@ -84,4 +84,9 @@ What changed upstream and how it was handled:
   the choke point). 58 hits remain in `ChatActivityEnterView`, `ChatActivity`, `ChatAttachAlert`, `SimpleActionBar`, `BaseFragment`,
   `MainTabsLayout`, `ItemOptions` and `DialogsActivity`. All of them are `BlurredBackgroundDrawable` factories or colors that the choke point
   flattens. The pill shapes (voice-live islands, pill menus) keep their geometry with a flat fill, and a classic re-skin is still to do.
-- Build tooling (AGP/Gradle, NDK 27.2) follows upstream. CI is the compiler: nothing here was run on a device.
+- Build tooling (AGP 9.5 / Gradle 9.9, NDK 27.2) follows upstream. KGP 2.3.0 is pinned in `buildSrc`, because AGP 9 already puts it
+  on the classpath. Native: `--exclude-libs` now takes colon-separated basenames. With `-Wl,` commas, every entry was also a link input,
+  and that broke once sqlite became prebuilt.
+- CI (`plugins=false`) is green from `420762041`: Kotlin, javac, unit tests, native build and APKs. Merge leftovers fixed on the way:
+  a stray `</resources>` in `values-ru-rRU/strings_neko.xml`, an extra brace in `SettingsActivity`, a half-merged `MainTabsActivity`,
+  and 17 javac errors. The `plugins=true` flavor and the app itself were not run on a device.
