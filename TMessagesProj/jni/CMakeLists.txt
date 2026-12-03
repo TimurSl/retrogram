@@ -12,28 +12,18 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -ffunction-sections -fdata-sections -fvi
 #These link flags apply to the main ${NATIVE_LIB} only (see target_link_options below);
 #keeping them out of global CMAKE_SHARED_LINKER_FLAGS lets other shared targets
 #(e.g. aliuhook) link without requiring the tmessages static archives.
-set(TMESSAGES_EXCLUDE_LIBS "libtgvoip.a,libtgcalls.a,libtgcalls_tp.a,libtgnet.a,libsqlite.a,"
-        "${CMAKE_HOME_DIRECTORY}/prebuild/${ANDROID_ABI}/libtlottie.a,"
-        "${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtgrust.a,"
-        "${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libsqlite.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libswscale.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavformat.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavcodec.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libavutil.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libswresample.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libvpx.a,"
-        "${CMAKE_HOME_DIRECTORY}/ffmpeg/${ANDROID_ABI}/libdav1d.a,"
-        "${CMAKE_HOME_DIRECTORY}/boringssl/lib/${ANDROID_ABI}/libssl.a,"
-        "${CMAKE_HOME_DIRECTORY}/boringssl/lib/${ANDROID_ABI}/libcrypto.a,"
-        "${CMAKE_HOME_DIRECTORY}/tde2e/${ANDROID_ABI}/libtde2e.a,"
-        "${CMAKE_HOME_DIRECTORY}/tde2e/${ANDROID_ABI}/libtdutils.a")
+#Archive basenames, colon-separated: -Wl, splits its argument at commas, which made lld open every listed path as an
+#extra input (the stale pre-13.4 ffmpeg/, boringssl/ and tde2e/ copies among them, ahead of the real prebuild/lib ones).
+set(TMESSAGES_EXCLUDE_LIBS "libtgvoip.a:libtgcalls.a:libtgcalls_tp.a:libtgnet.a:libtlottie.a:libtgrust.a:libsqlite.a:"
+        "libswscale.a:libavformat.a:libavcodec.a:libavutil.a:libswresample.a:libvpx.a:libdav1d.a:"
+        "libssl.a:libcrypto.a:libtde2e.a:libtdutils.a")
 string(CONCAT TMESSAGES_EXCLUDE_LIBS ${TMESSAGES_EXCLUDE_LIBS})
 set(TMESSAGES_LINKER_FLAGS
         -flto=full
         -Wl,--gc-sections
         -Wl,--icf=safe
         -Wl,-Bsymbolic
-        "-Wl,--exclude-libs,${TMESSAGES_EXCLUDE_LIBS}")
+        "-Wl,--exclude-libs=${TMESSAGES_EXCLUDE_LIBS}")
 
 if (${ANDROID_ABI} STREQUAL "armeabi-v7a" OR ${ANDROID_ABI} STREQUAL "arm64-v8a")
     enable_language(ASM)
