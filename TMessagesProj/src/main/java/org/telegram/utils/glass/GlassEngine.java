@@ -661,8 +661,11 @@ public class GlassEngine {
     private static int glassSettingsGenerationId;
 
     private static void checkGlassSettings() {
-        final boolean isBlurEnabled = LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
-        final boolean isLiquidGlassEnabled = LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+        // Retrogram choke point (WP 4.1, 13.2+ glass engine): in retro mode every glass drawable takes its static
+        // (flat color) source and BaseFragmentSimpleGlass stops capturing content, as the 12.1.1 UI had no blur.
+        final boolean retro = app.retrogram.RetroConfig.isRetroUi();
+        final boolean isBlurEnabled = !retro && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
+        final boolean isLiquidGlassEnabled = !retro && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
 
         final boolean glassSettingsInvalidated = glassSettings == null
             || glassSettings.isBlurEnabled != isBlurEnabled

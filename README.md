@@ -8,6 +8,8 @@ Detailed per-phase work packages: [docs/plans/](docs/plans/README.md).
 
 ## Upstream (Nagram XF)
 
+Current base: Telegram **13.4.3 (7403)** (DrKLO `ac44f6f2`, merged directly) on top of Nagram XF `dev` @ `b3eb3a75` (13.2.2).
+
 The text below is the README of the imported Nagram XF 13.1.1 tree. Build instructions apply to Retrogram until Phase 0.2 rebrands it.
 
 ## Nagram XF

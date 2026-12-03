@@ -40,6 +40,16 @@ Nothing here has been run on a device.
 | Summaries | ? | `Components/SummarizeDrawable` | `ChatMessageCell`, `ChatActivity`, `ItemOptions` (message/chat menus) | reachable (unverified) | ? | version not derived: class predates the added-file list or was modified, not added |
 | Stories albums | ? | (no new class) | `SharedMediaLayout`, `StoriesController`, `ProfileActivity` | reachable (unverified) | ? | |
 
+## Telegram 13.2 – 13.4.3 (sync of 2026-12-03)
+
+| Feature | Since | Representative class | Retro entry point | Reachable | Old-styled | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| News tab / news feed | 13.4.0 | `NewsActivity`, `FeedReports` | none yet | no | n/a | Telegram's tab bar shows News when `news_feed` allows it. NagramXF's `MainTabsConfigManager` has no NEWS type, and channels show "in news" via `ChannelMembershipMenu` |
+| Voice dictation (AI styles) | 13.3.0 | `Dictation/DictationController`, `DictationOverlay` | classic input bar (`ChatActivityEnterView` mic hold) | reachable (unverified) | flat (glass off) | style picker uses `PillMenu` |
+| Voice live clip | 13.4.0 | `VoiceLive/VoiceLiveController`, `VoiceFieldOverlay` | input bar | reachable (unverified) | flat (glass off) | |
+| Pill menus (channel membership, AI) | 13.4.0 | `Components/PillMenu`, `ChannelMembershipMenu`, `ActionBar/GlassPillMenuHost` | chat header / input bar | reachable (unverified) | flat (glass off) | morph from the pill is kept |
+| AI chat styles | 13.4.0 | `NotificationCenter.aiChatStyleUpdated` | input bar | ? | ? | |
+
 ## Glass-only chrome (not features, but the retro shell replaces them)
 
 `MainTabsActivity`/`MainTabsLayout`/`MainTabsActivityController` (12.4.0), `ProfileActivity2` (12.4.0),

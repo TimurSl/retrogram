@@ -37,6 +37,9 @@ Two caveats the PLAN did not mention:
 ## Work packages
 
 ### WP 4.1 — Choke point (M) — **can start right after WP 0.1**
+> **13.2+ (sync of 2026-12-03):** upstream moved the glass to `org.telegram.utils.glass`. The choke point for it is
+> `GlassEngine.checkGlassSettings()`, which forces `isBlurEnabled` and `isLiquidGlassEnabled` off in retro mode, so every
+> `BlurredBackgroundDrawable` takes its static color source and `BaseFragmentSimpleGlass` captures nothing. The hooks below still apply.
 > **Status: first cut written, not build-verified (2026-11-07).** In retro mode (`RetroConfig.isRetroUi()`, no separate `noBlur` flag):
 > - `BlurredBackgroundSourceRenderNode.createDrawable()` returns a `BlurredBackgroundDrawableSource` over a flat source whose color is the live
 >   `key_windowBackgroundWhite`; it is not registered in `drawables`. `draw()` paints that flat color; `updateDisplayListIfNeeded()` is a no-op.

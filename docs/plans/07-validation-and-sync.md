@@ -60,3 +60,28 @@ Days between DrKLO release and NagramXF merge (NagramXF's latest commit here is 
 the DrKLO release day); open `glass-guard` hits; size of the Retrogram diff vs NagramXF
 (`git diff --stat nagramxf/dev -- TMessagesProj | tail -1`) — if it grows past what a person can re-review in a day,
 move code into `app.retrogram.*`.
+
+### Sync log
+
+**2026-12-03: Telegram 13.4.3 (7403).** Two merge commits on `ccr-4b35288a-xleyy3`:
+1. `0a552f157`: NagramXF `dev` @ `b3eb3a75` (Telegram 13.2.2).
+2. `bac005a3d`: DrKLO `master` @ `ac44f6f2` directly (the fallback path above), because NagramXF had not merged 13.3/13.4 yet.
+
+What changed upstream and how it was handled:
+- About 260 `MessagesController` app-config fields moved to `AppGlobalConfig` (`getMessagesController().config.X.get()`).
+  NagramXF/Retrogram call sites were rewritten mechanically.
+- Camera2 is gone (Camera1 only). Retrogram/Nagram camera-type settings were reduced to "Camera 1", and the debug items for
+  the big round camera and the wallpaper shader were removed.
+- `MotionBackgroundDrawable` moved to `org.telegram.utils.wallpaper.drawable`, `org.webrtc` moved to the `:TMessagesProj_Modules:webrtc`
+  module, and `Theme.PatternsLoader` was removed.
+- **Retro choke point:** the 13.2+ glass engine reads `GlassEngine.checkGlassSettings()`, which now forces `isBlurEnabled` and
+  `isLiquidGlassEnabled` off in retro mode. Every `BlurredBackgroundDrawable` then takes its static (theme color) source, and
+  `BaseFragmentSimpleGlass` stops capturing. The older `BlurredBackgroundProviderImpl.checkBlurEnabled` and
+  `LiteMode` FLAG_LIQUID_GLASS hooks still apply.
+- `MainTabsActivity` keeps NagramXF's configurable tabs (`MainTabsConfigManager`). Telegram's News tab (`NewsActivity`,
+  `news_feed` app config) is **not wired in** yet, because adding a `NEWS` tab type to `MainTabsConfigManager` is follow-up work.
+- `tools/glass-guard.sh bac005a3d^1..bac005a3d`: 191 hits. The new 13.2–13.4 files are allow-listed (their glass is flattened by
+  the choke point). 58 hits remain in `ChatActivityEnterView`, `ChatActivity`, `ChatAttachAlert`, `SimpleActionBar`, `BaseFragment`,
+  `MainTabsLayout`, `ItemOptions` and `DialogsActivity`. All of them are `BlurredBackgroundDrawable` factories or colors that the choke point
+  flattens. The pill shapes (voice-live islands, pill menus) keep their geometry with a flat fill, and a classic re-skin is still to do.
+- Build tooling (AGP/Gradle, NDK 27.2) follows upstream. CI is the compiler: nothing here was run on a device.

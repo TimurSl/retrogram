@@ -57,7 +57,9 @@ contents are downloaded on demand. That keeps the old‑UI archaeology
 | 12.2.0 | `17b771ef` | 2025‑11‑18 | First glass: input bar, emoji panel, blurred round chat buttons |
 | 12.3.1 | `d7deedfa` | 2026‑01‑15 | Last release that still has the drawer |
 | 12.4.0 | `fa4e8aa0` | 2026‑02‑14 | Full Liquid Glass redesign (45 files added, 10 deleted, 347 modified) |
-| 13.1.1 | `3de37c8c` | 2026‑10‑25 | Current upstream = NagramXF base |
+| 13.1.1 | `3de37c8c` | 2026‑10‑25 | NagramXF base at import |
+| 13.2.0 | `55356b2a` | 2026‑11‑07 | Glass engine moves to `org.telegram.utils.glass` (`GlassEngine`, `GlassSettings`, `BaseFragmentSimpleGlass`) |
+| 13.4.3 | `ac44f6f2` | 2026‑12‑03 | **Current upstream**: merged directly (NagramXF stops at 13.2.2), see docs/plans/07 sync log |
 
 ---
 
