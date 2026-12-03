@@ -183,6 +183,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     private boolean wasPressed;
     private boolean disallowInterceptTouchEvents;
     private boolean instantClick;
+    private boolean clickBeforeDoubleTap;
     private Runnable clickRunnable;
     private boolean ignoreOnScroll;
 
@@ -1091,12 +1092,19 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         public RecyclerListViewItemClickListener(Context context) {
             gestureDetector = new GestureDetectorFixDoubleTap(context, new GestureDetectorFixDoubleTap.OnGestureListener() {
                 private View doubleTapView;
+                private boolean doubleTapViewClicked;
 
                 @Override
                 public boolean onSingleTapUp(MotionEvent e) {
                     if (currentChildView != null) {
                         if (onItemClickListenerExtended != null && onItemClickListenerExtended.hasDoubleTap(currentChildView, currentChildPosition)) {
                             doubleTapView = currentChildView;
+                            doubleTapViewClicked = clickBeforeDoubleTap;
+                            if (doubleTapViewClicked) {
+                                // Do not wait for the double tap timeout: click now.
+                                // A second tap still reaches onDoubleTap.
+                                onPressItem(currentChildView, e);
+                            }
                         } else {
                             onPressItem(currentChildView, e);
                             return false;
@@ -1107,6 +1115,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
                 @Override
                 public boolean onSingleTapConfirmed(MotionEvent e) {
+                    if (doubleTapView != null && doubleTapViewClicked) {
+                        doubleTapView = null;
+                        doubleTapViewClicked = false;
+                        return true;
+                    }
                     if (doubleTapView != null && onItemClickListenerExtended != null) {
                         if (onItemClickListenerExtended.hasDoubleTap(doubleTapView, currentChildPosition)) {
                             onPressItem(doubleTapView, e);
@@ -1122,6 +1135,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                     if (doubleTapView != null && onItemClickListenerExtended != null && onItemClickListenerExtended.hasDoubleTap(doubleTapView, currentChildPosition)) {
                         onItemClickListenerExtended.onDoubleTap(doubleTapView, currentChildPosition, e.getX(), e.getY());
                         doubleTapView = null;
+                        doubleTapViewClicked = false;
                         return true;
                     }
                     return false;
@@ -2338,6 +2352,15 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
     public void setInstantClick(boolean value) {
         instantClick = value;
+    }
+
+    /**
+     * Items with a double tap action get their click on the first tap, without
+     * waiting for the double tap timeout. The double tap callback still runs if a
+     * second tap follows.
+     */
+    public void setClickBeforeDoubleTap(boolean value) {
+        clickBeforeDoubleTap = value;
     }
 
     public void setDisallowInterceptTouchEvents(boolean value) {

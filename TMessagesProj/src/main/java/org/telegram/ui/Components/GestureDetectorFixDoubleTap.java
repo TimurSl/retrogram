@@ -10,6 +10,8 @@ import android.view.VelocityTracker;
 import android.view.ViewConfiguration;
 
 public class GestureDetectorFixDoubleTap {
+    public static final int DOUBLE_TAP_TIMEOUT = 220;
+
     interface GestureDetectorCompatImpl {
         boolean isLongpressEnabled();
         boolean onTouchEvent(MotionEvent ev);
@@ -25,7 +27,7 @@ public class GestureDetectorFixDoubleTap {
         private int mMaximumFlingVelocity;
 
         private static final int TAP_TIMEOUT = ViewConfiguration.getTapTimeout();
-        private static final int DOUBLE_TAP_TIMEOUT = 220;
+        private static final int DOUBLE_TAP_TIMEOUT = GestureDetectorFixDoubleTap.DOUBLE_TAP_TIMEOUT;
 
         // constants for Message.what used by GestureHandler below
         private static final int SHOW_PRESS = 1;

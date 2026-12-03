@@ -2089,6 +2089,11 @@ public class ChatActivity extends BaseFragment implements
         });
     }
 
+    private View menuDoubleTapView;
+    private int menuDoubleTapPosition;
+    private float menuDoubleTapX, menuDoubleTapY;
+    private long menuDoubleTapTime;
+
     RecyclerListView.OnItemClickListenerExtended onItemClickListener = new RecyclerListView.OnItemClickListenerExtended() {
         @Override
         public void onItemClick(View view, int position, float x, float y) {
@@ -2158,7 +2163,19 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             }
+            // The list clicks at once, not after the double tap timeout. Remember the tap
+            // so a quick second tap on the open menu still runs the double tap action.
+            if (hasDoubleTap(view, position)) {
+                menuDoubleTapView = view;
+                menuDoubleTapPosition = position;
+                menuDoubleTapX = x;
+                menuDoubleTapY = y;
+                menuDoubleTapTime = SystemClock.uptimeMillis();
+            } else {
+                menuDoubleTapView = null;
+            }
             createMenu(view, true, false, x, y, false);
+            menuDoubleTapView = null;
         }
 
         @Override
@@ -7120,6 +7137,7 @@ public class ChatActivity extends BaseFragment implements
         chatListView.setAccessibilityEnabled(false);
         chatListView.setNestedScrollingEnabled(false);
         chatListView.setInstantClick(true);
+        chatListView.setClickBeforeDoubleTap(true);
         chatListView.setDisableHighlightState(true);
         chatListView.setTag(1);
         chatListView.setVerticalScrollBarEnabled(!SharedConfig.chatBlurEnabled());
@@ -34854,6 +34872,32 @@ public class ChatActivity extends BaseFragment implements
             scrimPopupWindow.setDismissAnimationDuration(220);
             scrimPopupWindow.setOutsideTouchable(true);
             scrimPopupWindow.setClippingEnabled(true);
+            if (menuDoubleTapView == v && v != null) {
+                // The menu opened on the first tap of a possible double tap. A second tap
+                // within the double tap timeout closes it and runs the double tap action,
+                // instead of pressing whatever menu item is under the finger.
+                final View doubleTapView = v;
+                final int doubleTapPosition = menuDoubleTapPosition;
+                final float doubleTapX = menuDoubleTapX, doubleTapY = menuDoubleTapY;
+                final long firstTapTime = menuDoubleTapTime;
+                final ActionBarPopupWindow popupWindow = scrimPopupWindow;
+                popupWindow.setTouchInterceptor((iv, ev) -> {
+                    final int action = ev.getActionMasked();
+                    if ((action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_OUTSIDE) && ev.getEventTime() - firstTapTime <= GestureDetectorFixDoubleTap.DOUBLE_TAP_TIMEOUT) {
+                        popupWindow.setTouchInterceptor(null);
+                        if (scrimPopupWindow == popupWindow) {
+                            closeMenu();
+                        }
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (fragmentView != null && doubleTapView.getParent() == chatListView && onItemClickListener.hasDoubleTap(doubleTapView, doubleTapPosition)) {
+                                onItemClickListener.onDoubleTap(doubleTapView, doubleTapPosition, doubleTapX, doubleTapY);
+                            }
+                        });
+                        return true;
+                    }
+                    return false;
+                });
+            }
             if (!isReactionsAvailable || reactionsLayout == null || !ReactionsContainerLayout.allowSmoothEnterTransition()) {
                 scrimPopupWindow.setAnimationStyle(R.style.PopupContextAnimation);
             } else {
