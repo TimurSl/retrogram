@@ -2163,14 +2163,15 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
             }
-            // The list clicks at once, not after the double tap timeout. Remember the tap
-            // so a quick second tap on the open menu still runs the double tap action.
+            // The list may click before the double tap timeout ends (Message menu delay
+            // setting). Remember the tap so a quick second tap on the open menu still runs
+            // the double tap action.
             if (hasDoubleTap(view, position)) {
                 menuDoubleTapView = view;
                 menuDoubleTapPosition = position;
                 menuDoubleTapX = x;
                 menuDoubleTapY = y;
-                menuDoubleTapTime = SystemClock.uptimeMillis();
+                menuDoubleTapTime = chatListView.getLastTapUpTime();
             } else {
                 menuDoubleTapView = null;
             }
@@ -7137,7 +7138,7 @@ public class ChatActivity extends BaseFragment implements
         chatListView.setAccessibilityEnabled(false);
         chatListView.setNestedScrollingEnabled(false);
         chatListView.setInstantClick(true);
-        chatListView.setClickBeforeDoubleTap(true);
+        chatListView.setClickBeforeDoubleTapDelay(app.retrogram.RetroConfig.messageMenuDelayMs());
         chatListView.setDisableHighlightState(true);
         chatListView.setTag(1);
         chatListView.setVerticalScrollBarEnabled(!SharedConfig.chatBlurEnabled());
@@ -32130,6 +32131,10 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (chatListView != null) {
+            // Settings > Retrogram > Message menu delay may have changed while away.
+            chatListView.setClickBeforeDoubleTapDelay(app.retrogram.RetroConfig.messageMenuDelayMs());
+        }
         cachedIsGestureNavigation = AndroidUtil.isGestureNavigation(getContext());
         checkShowBlur(false);
         activityResumeTime = System.currentTimeMillis();

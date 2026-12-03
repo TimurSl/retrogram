@@ -70,6 +70,11 @@
     <string name="RetroAnimationSpeedFaster">Faster (2×)</string>
     <string name="RetroAnimationSpeedFastest">Fastest (3×)</string>
     <string name="RetroAnimationSpeedInfo">Quicker animations: menus, popups, dialogs, panels, buttons and screen transitions open and close faster, and the small delays before menu items appear are shortened too. Stickers, GIFs and videos keep their normal speed. Applies at once.</string>
+    <string name="RetroMessageMenuDelay">Message menu delay</string>
+    <string name="RetroMessageMenuDelayInstant">Instant</string>
+    <string name="RetroMessageMenuDelayShort">Short (100 ms)</string>
+    <string name="RetroMessageMenuDelayDoubleTap">Wait for double tap (220 ms)</string>
+    <string name="RetroMessageMenuDelayInfo">How long a tap on a message waits before its menu opens. With Instant or Short, a quick second tap still runs your double tap action: the menu closes again. Wait for double tap never shows the menu on a double tap, but every menu opens later.</string>
     <string name="RetroFontDefault">Default</string>
     <string name="RetroFontChoose">Choose font file…</string>
     <string name="RetroFontReset">Use default font</string>

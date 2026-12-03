@@ -183,7 +183,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     private boolean wasPressed;
     private boolean disallowInterceptTouchEvents;
     private boolean instantClick;
-    private boolean clickBeforeDoubleTap;
+    private int clickBeforeDoubleTapDelay = -1;
+    private Runnable delayedDoubleTapClick;
+    private long lastTapUpTime;
     private Runnable clickRunnable;
     private boolean ignoreOnScroll;
 
@@ -1099,11 +1101,30 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                     if (currentChildView != null) {
                         if (onItemClickListenerExtended != null && onItemClickListenerExtended.hasDoubleTap(currentChildView, currentChildPosition)) {
                             doubleTapView = currentChildView;
-                            doubleTapViewClicked = clickBeforeDoubleTap;
+                            lastTapUpTime = e.getEventTime();
+                            cancelDelayedDoubleTapClick();
+                            doubleTapViewClicked = clickBeforeDoubleTapDelay >= 0 && clickBeforeDoubleTapDelay < GestureDetectorFixDoubleTap.DOUBLE_TAP_TIMEOUT;
                             if (doubleTapViewClicked) {
-                                // Do not wait for the double tap timeout: click now.
-                                // A second tap still reaches onDoubleTap.
-                                onPressItem(currentChildView, e);
+                                // Do not wait out the double tap timeout: click now or after the
+                                // chosen delay. A second tap still reaches onDoubleTap.
+                                if (clickBeforeDoubleTapDelay == 0) {
+                                    onPressItem(currentChildView, e);
+                                } else {
+                                    final View view = currentChildView;
+                                    final int position = currentChildPosition;
+                                    final MotionEvent tap = MotionEvent.obtain(e);
+                                    AndroidUtilities.runOnUIThread(delayedDoubleTapClick = () -> {
+                                        delayedDoubleTapClick = null;
+                                        if (view.getParent() == RecyclerListView.this) {
+                                            // A newer touch may have moved currentChildPosition; click the tapped item.
+                                            final int touchPosition = currentChildPosition;
+                                            currentChildPosition = position;
+                                            onPressItem(view, tap);
+                                            currentChildPosition = touchPosition;
+                                        }
+                                        tap.recycle();
+                                    }, clickBeforeDoubleTapDelay);
+                                }
                             }
                         } else {
                             onPressItem(currentChildView, e);
@@ -1132,6 +1153,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
                 @Override
                 public boolean onDoubleTap(MotionEvent e) {
+                    cancelDelayedDoubleTapClick();
                     if (doubleTapView != null && onItemClickListenerExtended != null && onItemClickListenerExtended.hasDoubleTap(doubleTapView, currentChildPosition)) {
                         onItemClickListenerExtended.onDoubleTap(doubleTapView, currentChildPosition, e.getX(), e.getY());
                         doubleTapView = null;
@@ -2355,12 +2377,26 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     /**
-     * Items with a double tap action get their click on the first tap, without
-     * waiting for the double tap timeout. The double tap callback still runs if a
-     * second tap follows.
+     * For items with a double tap action: how long after the first tap the click
+     * fires, in ms. 0 clicks at once. -1 (default), or anything not shorter than the
+     * double tap timeout, waits for the timeout so a double tap never clicks.
+     * A second tap still reaches the double tap callback; one that comes before the
+     * delayed click cancels the click.
      */
-    public void setClickBeforeDoubleTap(boolean value) {
-        clickBeforeDoubleTap = value;
+    public void setClickBeforeDoubleTapDelay(int delay) {
+        clickBeforeDoubleTapDelay = delay;
+    }
+
+    /** Uptime of the last tap's up event on an item with a double tap action. */
+    public long getLastTapUpTime() {
+        return lastTapUpTime;
+    }
+
+    private void cancelDelayedDoubleTapClick() {
+        if (delayedDoubleTapClick != null) {
+            AndroidUtilities.cancelRunOnUIThread(delayedDoubleTapClick);
+            delayedDoubleTapClick = null;
+        }
     }
 
     public void setDisallowInterceptTouchEvents(boolean value) {

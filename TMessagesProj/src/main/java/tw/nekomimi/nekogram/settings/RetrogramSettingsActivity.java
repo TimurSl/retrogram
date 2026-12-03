@@ -81,6 +81,13 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
             getString(R.string.RetroAnimationSpeedFastest),
     }, null));
     private final AbstractConfigCell animationSpeedInfoRow = cellGroup.appendCell(new ConfigCellCustom("RetroAnimationSpeedInfo", CellGroup.ITEM_TYPE_TEXT, false));
+    // How long a tap on a message waits before its menu opens. Live (read when a chat resumes).
+    private final AbstractConfigCell messageMenuDelayRow = cellGroup.appendCell(new ConfigCellSelectBox(null, RetroConfig.messageMenuDelay, new String[]{
+            getString(R.string.RetroMessageMenuDelayInstant),
+            getString(R.string.RetroMessageMenuDelayShort),
+            getString(R.string.RetroMessageMenuDelayDoubleTap),
+    }, null));
+    private final AbstractConfigCell messageMenuDelayInfoRow = cellGroup.appendCell(new ConfigCellCustom("RetroMessageMenuDelayInfo", CellGroup.ITEM_TYPE_TEXT, false));
     private final AbstractConfigCell dividerAnimations = cellGroup.appendCell(new ConfigCellDivider());
 
     // XMPP client (app.retrogram.xmpp).
@@ -305,6 +312,7 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.editMessageButton.getKey().equals(key)
                 && !RetroConfig.saveMessageButton.getKey().equals(key)
                 && !RetroConfig.animationSpeed.getKey().equals(key)
+                && !RetroConfig.messageMenuDelay.getKey().equals(key)
                 && !isGifKey(key)) {
                 tooltip.showWithAction(0, UndoView.ACTION_NEED_RESTART, null, null);
             }
@@ -372,6 +380,8 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroFontInfo));
             } else if (cellGroup.rows.get(position) == animationSpeedInfoRow) {
                 ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroAnimationSpeedInfo));
+            } else if (cellGroup.rows.get(position) == messageMenuDelayInfoRow) {
+                ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroMessageMenuDelayInfo));
             } else if (cellGroup.rows.get(position) == unigifInfoRow) {
                 String info = getString(R.string.UnigifInfo);
                 if (UnigifConfig.isSelected() && UnigifConfig.isCleartext(UnigifConfig.normalizeUrl(RetroConfig.unigifUrl.String()))) {

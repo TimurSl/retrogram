@@ -78,6 +78,25 @@ public class RetroConfigTest {
     }
 
     @Test
+    public void messageMenuDelayDefaultsAndClamps() {
+        RetroConfig.loadMessageMenuDelay((key, def) -> def);
+        assertEquals(RetroConfig.MESSAGE_MENU_DELAY_INSTANT, RetroConfig.messageMenuDelay.Int());
+        assertEquals(0, RetroConfig.messageMenuDelayMs());
+
+        RetroConfig.loadMessageMenuDelay((key, def) -> key.equals("RetroMessageMenuDelay") ? RetroConfig.MESSAGE_MENU_DELAY_SHORT : def);
+        assertEquals(100, RetroConfig.messageMenuDelayMs());
+
+        RetroConfig.loadMessageMenuDelay((key, def) -> RetroConfig.MESSAGE_MENU_DELAY_DOUBLE_TAP);
+        assertEquals(-1, RetroConfig.messageMenuDelayMs());
+
+        // A value from a newer or broken build means instant.
+        RetroConfig.loadMessageMenuDelay((key, def) -> 9);
+        assertEquals(RetroConfig.MESSAGE_MENU_DELAY_INSTANT, RetroConfig.messageMenuDelay.Int());
+        RetroConfig.loadMessageMenuDelay((key, def) -> -1);
+        assertEquals(RetroConfig.MESSAGE_MENU_DELAY_INSTANT, RetroConfig.messageMenuDelay.Int());
+    }
+
+    @Test
     public void storedValuesSurviveReload() {
         store.put(RetroConfig.retroUi.getKey(), false);
         store.put(RetroConfig.remoteMetadata.getKey(), true);

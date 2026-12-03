@@ -107,6 +107,20 @@ object RetroConfig {
     @JvmField
     val animationSpeed = ConfigItem("RetroAnimationSpeed", ConfigItem.configTypeInt, 0)
 
+    /**
+     * How long a tap on a message waits before its context menu opens. Index into [MESSAGE_MENU_DELAYS_MS]:
+     * 0 = instant, 1 = short, 2 = wait out the double tap timeout (stock behaviour). Read live by open chats.
+     */
+    @JvmField
+    val messageMenuDelay = ConfigItem("RetroMessageMenuDelay", ConfigItem.configTypeInt, 0)
+
+    const val MESSAGE_MENU_DELAY_INSTANT = 0
+    const val MESSAGE_MENU_DELAY_SHORT = 1
+    const val MESSAGE_MENU_DELAY_DOUBLE_TAP = 2
+
+    /** Delay in ms for each [messageMenuDelay] choice. -1 waits for the double tap timeout to pass. */
+    private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
+
     private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton)
 
     const val GIF_PROVIDER_KLIPY = 0
@@ -150,6 +164,7 @@ object RetroConfig {
             { key, default -> prefs.getString(key, default) ?: default },
         )
         loadAnimationSpeed { key, default -> prefs.getInt(key, default) }
+        loadMessageMenuDelay { key, default -> prefs.getInt(key, default) }
         captureColdStart()
         RetroShell.applyForcedConfig()
     }
@@ -179,6 +194,17 @@ object RetroConfig {
         val speed = readInt(animationSpeed.key, animationSpeed.defaultValue as Int)
         animationSpeed.value = if (speed in 0..RetroAnimations.SPEED_MAX) speed else 0
     }
+
+    /** Reads [messageMenuDelay]; an unknown stored value means instant. */
+    @JvmStatic
+    fun loadMessageMenuDelay(readInt: (key: String, default: Int) -> Int) {
+        val delay = readInt(messageMenuDelay.key, messageMenuDelay.defaultValue as Int)
+        messageMenuDelay.value = if (delay in MESSAGE_MENU_DELAYS_MS.indices) delay else MESSAGE_MENU_DELAY_INSTANT
+    }
+
+    /** The current message menu delay in ms, or -1 to wait for the double tap timeout. */
+    @JvmStatic
+    fun messageMenuDelayMs(): Int = MESSAGE_MENU_DELAYS_MS.getOrElse(messageMenuDelay.Int()) { 0 }
 
     /** Freezes [isRetroUi] to the current value of [retroUi]; [upstreamUiDebug] wins when set. */
     @JvmStatic
