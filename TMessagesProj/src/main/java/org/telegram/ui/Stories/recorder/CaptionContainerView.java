@@ -1399,6 +1399,9 @@ public class CaptionContainerView extends FrameLayout {
             }
             hintTextPaint.setColor(0xff000000);
             hintTextPaint.setTextSize(dp(16));
+            if (app.retrogram.RetroFont.isActive()) {
+                hintTextPaint.setTypeface(AndroidUtilities.regular()); // Retrogram: "Add a caption..." in the picked font
+            }
             final String text = LocaleController.getString(R.string.AddCaption);
             final int w = (int) Math.ceil(hintTextPaint.measureText(text));
             final int h = (int) Math.ceil(hintTextPaint.getFontMetrics().descent - hintTextPaint.getFontMetrics().ascent);

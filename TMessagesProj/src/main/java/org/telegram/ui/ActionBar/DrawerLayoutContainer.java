@@ -220,7 +220,7 @@ public class DrawerLayoutContainer extends FrameLayout {
         if (USE_SPRING_ANIMATION) {
             currentSpringAnimation = new SpringAnimation(this, DRAWER_POSITION_PROPERTY)
                     .setSpring(new SpringForce()
-                            .setStiffness(getSpringStiffness(fast))
+                            .setStiffness(app.retrogram.RetroAnimations.springStiffness(getSpringStiffness(fast)))
                             .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)
                     )
                     .addEndListener(
@@ -258,7 +258,7 @@ public class DrawerLayoutContainer extends FrameLayout {
         if (USE_SPRING_ANIMATION) {
             currentSpringAnimation = new SpringAnimation(this, DRAWER_POSITION_PROPERTY)
                     .setSpring(new SpringForce()
-                            .setStiffness(getSpringStiffness(fast))
+                            .setStiffness(app.retrogram.RetroAnimations.springStiffness(getSpringStiffness(fast)))
                             .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)
                     )
                     .addEndListener(

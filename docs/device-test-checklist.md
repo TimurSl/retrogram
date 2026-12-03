@@ -98,6 +98,12 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Attach sheet, pick a photo: the caption field is a flat full-width bar (no rounded floating field); open the emoji panel from it: square top edge
 - [ ] Photo editor (attach → photo → tap it): the crop/paint/tune row has no pill behind it; the send button is a plain blue circle without a lighter ring
 
+**Caption font and animation speed (added 2026-12-03, not yet seen)**
+- [ ] With a custom font picked (Settings > Retrogram > Font, restart): the media caption field (attach sheet and photo viewer "Add a caption...") shows the hint and the typed text in that font, same as the chat input bar; with the default font nothing changes
+- [ ] Settings > Retrogram > Animations > Animation speed = Faster (2x): context menus, three-dots menus, attach/share sheets, dialogs, bulletins, the drawer and screen transitions open and close about twice as fast; menu items no longer trail in one by one slowly; applies without a restart
+- [ ] Back to Normal: everything returns to the usual speed. With Developer options > Animator duration scale = 0.5x the two multiply; with animations off it stays off
+- [ ] Stickers, GIFs, videos and voice playback keep their normal speed at Fastest (3x)
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)

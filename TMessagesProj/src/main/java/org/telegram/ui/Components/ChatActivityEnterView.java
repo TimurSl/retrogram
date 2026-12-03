@@ -4570,16 +4570,16 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 isLiveComment ? null :
                                 new SpringAnimation(senderSelectView, DynamicAnimation.SCALE_X)
                                         .setSpring(new SpringForce(0.5f)
-                                                .setStiffness(SenderSelectPopup.SPRING_STIFFNESS)
+                                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SenderSelectPopup.SPRING_STIFFNESS))
                                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)),
                                 isLiveComment ? null :
                                 new SpringAnimation(senderSelectView, DynamicAnimation.SCALE_Y)
                                         .setSpring(new SpringForce(0.5f)
-                                                .setStiffness(SenderSelectPopup.SPRING_STIFFNESS)
+                                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SenderSelectPopup.SPRING_STIFFNESS))
                                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)),
                                 new SpringAnimation(senderSelectView, DynamicAnimation.ALPHA)
                                         .setSpring(new SpringForce(0f)
-                                                .setStiffness(SenderSelectPopup.SPRING_STIFFNESS)
+                                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SenderSelectPopup.SPRING_STIFFNESS))
                                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
                                         .addEndListener((animation, canceled, value, velocity) -> {
                                             if (d.isShowing()) {
@@ -4653,11 +4653,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                                         }),
                                 new SpringAnimation(avatar, DynamicAnimation.SCALE_X)
                                         .setSpring(new SpringForce(endScale)
-                                                .setStiffness(1000f)
+                                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(1000f))
                                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)),
                                 new SpringAnimation(avatar, DynamicAnimation.SCALE_Y)
                                         .setSpring(new SpringForce(endScale)
-                                                .setStiffness(1000f)
+                                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(1000f))
                                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)));
                     }, wasSelected ? 0 : SimpleAvatarView.SELECT_ANIMATION_DURATION);
                 }, resourcesProvider) {

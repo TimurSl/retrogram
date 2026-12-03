@@ -5532,10 +5532,10 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         appearSpringAnimation = new SpringAnimation(super.containerView, DynamicAnimation.TRANSLATION_Y, 0);
         if (editingMessageObject != null) {
             appearSpringAnimation.getSpring().setDampingRatio(0.75f);
-            appearSpringAnimation.getSpring().setStiffness(350.0f);
+            appearSpringAnimation.getSpring().setStiffness(app.retrogram.RetroAnimations.springStiffness(350.0f));
         } else {
             appearSpringAnimation.getSpring().setDampingRatio(0.75f);
-            appearSpringAnimation.getSpring().setStiffness(350.0f);
+            appearSpringAnimation.getSpring().setStiffness(app.retrogram.RetroAnimations.springStiffness(350.0f));
         }
         appearSpringAnimation.start();
 
@@ -7200,7 +7200,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         }
                         appearSpringAnimation = new SpringAnimation(super.containerView, DynamicAnimation.TRANSLATION_Y, 0);
                         appearSpringAnimation.getSpring().setDampingRatio(1.5f);
-                        appearSpringAnimation.getSpring().setStiffness(1500.0f);
+                        appearSpringAnimation.getSpring().setStiffness(app.retrogram.RetroAnimations.springStiffness(1500.0f));
                         appearSpringAnimation.start();
                     })
                     .setOnPreDismissListener(di -> {

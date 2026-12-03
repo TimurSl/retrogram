@@ -236,6 +236,9 @@ public class EditTextBoldCursor extends EditTextEffects {
         hintAnimatedDrawable.setEllipsizeByGradient(true);
         hintAnimatedDrawable.setTextColor(hintColor);
         hintAnimatedDrawable.setTextSize(getPaint().getTextSize());
+        if (app.retrogram.RetroFont.isActive()) {
+            hintAnimatedDrawable.setTypeface(getTypeface()); // Retrogram: hint in the picked font too
+        }
 
         hintAnimatedDrawable2 = new AnimatedTextView.AnimatedTextDrawable() {
             @Override
@@ -246,6 +249,9 @@ public class EditTextBoldCursor extends EditTextEffects {
         hintAnimatedDrawable2.setGravity(Gravity.RIGHT);
         hintAnimatedDrawable2.setTextColor(hintColor);
         hintAnimatedDrawable2.setTextSize(getPaint().getTextSize());
+        if (app.retrogram.RetroFont.isActive()) {
+            hintAnimatedDrawable2.setTypeface(getTypeface());
+        }
     }
 
     @Override
@@ -335,6 +341,12 @@ public class EditTextBoldCursor extends EditTextEffects {
 
     @SuppressLint("PrivateApi")
     private void init() {
+        if (app.retrogram.RetroFont.isActive()) {
+            // Retrogram: text fields (chat input, media captions, search, dialogs) use the font picked in Settings →
+            // Retrogram → Font. A TextView starts with the system font; fields only picked the custom font up as a side
+            // effect of drawHint (it sets the paint to regular()), which the media caption field never got.
+            setTypeface(AndroidUtilities.regular());
+        }
         linePaint = new Paint();
         activeLinePaint = new Paint();
         errorPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);

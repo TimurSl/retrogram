@@ -302,6 +302,11 @@ public class ApplicationLoader extends Application {
         NekoConfig.init();
         NaConfig.init();
         app.retrogram.RetroConfig.init();
+        try {
+            app.retrogram.RetroAnimations.init(); // Retrogram: "Animation speed" (quicker animations)
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
         LastSeenHelper.preload();
         ExteraConfig.init();
         installPluginCrashHandler();

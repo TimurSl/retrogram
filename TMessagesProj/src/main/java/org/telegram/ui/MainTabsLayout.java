@@ -402,16 +402,16 @@ public class MainTabsLayout extends AnimatedLinearLayout {
 
     {
         selectedTabPositionOffsetX.setSpring(new SpringForce(1)
-            .setStiffness(SpringForce.STIFFNESS_MEDIUM)
+            .setStiffness(app.retrogram.RetroAnimations.springStiffness(SpringForce.STIFFNESS_MEDIUM))
             .setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY));
         scaleX.setSpring(new SpringForce(1f)
-            .setStiffness(250)
+            .setStiffness(app.retrogram.RetroAnimations.springStiffness(250))
             .setDampingRatio(0.25f));
         scaleY.setSpring(new SpringForce(1f)
-            .setStiffness(250)
+            .setStiffness(app.retrogram.RetroAnimations.springStiffness(250))
             .setDampingRatio(0.25f));
         selectedTabPositionX.setSpring(new SpringForce(1f)
-            .setStiffness(SpringForce.STIFFNESS_MEDIUM)
+            .setStiffness(app.retrogram.RetroAnimations.springStiffness(SpringForce.STIFFNESS_MEDIUM))
             .setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY));
     }
 

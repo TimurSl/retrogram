@@ -63,6 +63,21 @@ public class RetroConfigTest {
     }
 
     @Test
+    public void animationSpeedDefaultsAndClamps() {
+        RetroConfig.loadAnimationSpeed((key, def) -> def);
+        assertEquals(RetroAnimations.SPEED_NORMAL, RetroConfig.animationSpeed.Int());
+
+        RetroConfig.loadAnimationSpeed((key, def) -> key.equals("RetroAnimationSpeed") ? 2 : def);
+        assertEquals(2, RetroConfig.animationSpeed.Int());
+
+        // A value from a newer or broken build means normal speed.
+        RetroConfig.loadAnimationSpeed((key, def) -> 9);
+        assertEquals(RetroAnimations.SPEED_NORMAL, RetroConfig.animationSpeed.Int());
+        RetroConfig.loadAnimationSpeed((key, def) -> -1);
+        assertEquals(RetroAnimations.SPEED_NORMAL, RetroConfig.animationSpeed.Int());
+    }
+
+    @Test
     public void storedValuesSurviveReload() {
         store.put(RetroConfig.retroUi.getKey(), false);
         store.put(RetroConfig.remoteMetadata.getKey(), true);

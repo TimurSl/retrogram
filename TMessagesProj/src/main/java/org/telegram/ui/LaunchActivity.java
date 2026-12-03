@@ -8006,6 +8006,8 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     protected void onResume() {
         super.onResume();
         isResumed = true;
+        app.retrogram.RetroAnimations.reapplySoon(); // Retrogram: the system may have reset the animator scale
+
         pipActivityHandler.onResume();
         if (onResumeStaticCallback != null) {
             onResumeStaticCallback.run();

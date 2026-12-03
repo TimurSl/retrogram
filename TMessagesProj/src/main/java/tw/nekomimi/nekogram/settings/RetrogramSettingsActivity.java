@@ -72,6 +72,17 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell fontInfoRow = cellGroup.appendCell(new ConfigCellCustom("RetroFontInfo", CellGroup.ITEM_TYPE_TEXT, false));
     private final AbstractConfigCell dividerFont = cellGroup.appendCell(new ConfigCellDivider());
 
+    // Animation speed ("quicker animations", app.retrogram.RetroAnimations). Live.
+    private final AbstractConfigCell headerAnimations = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.RetrogramAnimations)));
+    private final AbstractConfigCell animationSpeedRow = cellGroup.appendCell(new ConfigCellSelectBox(null, RetroConfig.animationSpeed, new String[]{
+            getString(R.string.RetroAnimationSpeedNormal),
+            getString(R.string.RetroAnimationSpeedFast),
+            getString(R.string.RetroAnimationSpeedFaster),
+            getString(R.string.RetroAnimationSpeedFastest),
+    }, null));
+    private final AbstractConfigCell animationSpeedInfoRow = cellGroup.appendCell(new ConfigCellCustom("RetroAnimationSpeedInfo", CellGroup.ITEM_TYPE_TEXT, false));
+    private final AbstractConfigCell dividerAnimations = cellGroup.appendCell(new ConfigCellDivider());
+
     // XMPP client (app.retrogram.xmpp).
     private final AbstractConfigCell headerXmpp = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.RetrogramXmpp)));
     private final AbstractConfigCell xmppChatsRow = cellGroup.appendCell(new ConfigCellText("XmppSettingsChats", () -> presentFragment(new app.retrogram.xmpp.ui.XmppChatsActivity())));
@@ -293,8 +304,12 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.classicRoundButtons.getKey().equals(key)
                 && !RetroConfig.editMessageButton.getKey().equals(key)
                 && !RetroConfig.saveMessageButton.getKey().equals(key)
+                && !RetroConfig.animationSpeed.getKey().equals(key)
                 && !isGifKey(key)) {
                 tooltip.showWithAction(0, UndoView.ACTION_NEED_RESTART, null, null);
+            }
+            if (RetroConfig.animationSpeed.getKey().equals(key)) {
+                app.retrogram.RetroAnimations.update();
             }
             if (isGifKey(key)) {
                 // Live settings: show or hide the UniGif rows and refresh the cleartext warning in the info text.
@@ -355,6 +370,8 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
         protected void onBindCustomViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             if (cellGroup.rows.get(position) == fontInfoRow) {
                 ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroFontInfo));
+            } else if (cellGroup.rows.get(position) == animationSpeedInfoRow) {
+                ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroAnimationSpeedInfo));
             } else if (cellGroup.rows.get(position) == unigifInfoRow) {
                 String info = getString(R.string.UnigifInfo);
                 if (UnigifConfig.isSelected() && UnigifConfig.isCleartext(UnigifConfig.normalizeUrl(RetroConfig.unigifUrl.String()))) {

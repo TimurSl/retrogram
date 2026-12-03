@@ -433,21 +433,21 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
         List<SpringAnimation> newSpringAnimations = Arrays.asList(
                 new SpringAnimation(scrimPopupContainerLayout, DynamicAnimation.SCALE_X)
                         .setSpring(new SpringForce(1f)
-                            .setStiffness(SPRING_STIFFNESS)
+                            .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                             .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
                         .addUpdateListener((animation, value, velocity) -> recyclerContainer.setScaleX(1f / value)),
                 new SpringAnimation(scrimPopupContainerLayout, DynamicAnimation.SCALE_Y)
                         .setSpring(new SpringForce(1f)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
                         .addUpdateListener((animation, value, velocity) -> recyclerContainer.setScaleY(1f / value)),
                 new SpringAnimation(scrimPopupContainerLayout, DynamicAnimation.ALPHA)
                         .setSpring(new SpringForce(1f)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)),
                 new SpringAnimation(recyclerContainer, DynamicAnimation.ALPHA)
                         .setSpring(new SpringForce(1f)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
 //                new SpringAnimation(dimView, DynamicAnimation.ALPHA)
 //                        .setSpring(new SpringForce(1f)
@@ -487,21 +487,21 @@ public class SenderSelectPopup extends ActionBarPopupWindow {
         newSpringAnimations.addAll(Arrays.asList(
                 new SpringAnimation(scrimPopupContainerLayout, DynamicAnimation.SCALE_X)
                         .setSpring(new SpringForce(SCALE_START)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
                         .addUpdateListener((animation, value, velocity) -> recyclerContainer.setScaleX(1f / value)),
                 new SpringAnimation(scrimPopupContainerLayout, DynamicAnimation.SCALE_Y)
                         .setSpring(new SpringForce(SCALE_START)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
                         .addUpdateListener((animation, value, velocity) -> recyclerContainer.setScaleY(1f / value)),
                 new SpringAnimation(scrimPopupContainerLayout, DynamicAnimation.ALPHA)
                         .setSpring(new SpringForce(0f)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)),
                 new SpringAnimation(recyclerContainer, DynamicAnimation.ALPHA)
                         .setSpring(new SpringForce(SCALE_START)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY))
 //                new SpringAnimation(dimView, DynamicAnimation.ALPHA)
 //                        .setSpring(new SpringForce(0f)

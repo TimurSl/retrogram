@@ -1651,7 +1651,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             if (!backAnimation) {
                 currentSpringAnimation = new SpringAnimation(valueHolder)
                         .setSpring(new SpringForce(SPRING_MULTIPLIER)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY));
                 if (velX != 0) {
                     currentSpringAnimation.setStartVelocity(velX / 15f);
@@ -1659,7 +1659,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             } else {
                 currentSpringAnimation = new SpringAnimation(valueHolder)
                         .setSpring(new SpringForce(0f)
-                                .setStiffness(SPRING_STIFFNESS)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(SPRING_STIFFNESS))
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY));
             }
             currentSpringAnimation.addUpdateListener((animation, value, velocity) -> {
@@ -1921,7 +1921,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             FloatValueHolder valueHolder = new FloatValueHolder(0);
             currentSpringAnimation = new SpringAnimation(valueHolder)
                     .setSpring(new SpringForce(SPRING_MULTIPLIER)
-                            .setStiffness(preview ? open ? SPRING_STIFFNESS_PREVIEW : SPRING_STIFFNESS_PREVIEW_OUT : SPRING_STIFFNESS)
+                            .setStiffness(app.retrogram.RetroAnimations.springStiffness(preview ? open ? SPRING_STIFFNESS_PREVIEW : SPRING_STIFFNESS_PREVIEW_OUT : SPRING_STIFFNESS))
                             .setDampingRatio(preview ? 0.6f : 1f));
             currentSpringAnimation.addUpdateListener((animation, value, velocity) -> {
                 animationProgress = value / SPRING_MULTIPLIER;
@@ -2018,7 +2018,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     dt = 18;
                 }
                 lastFrameTime = newTime;
-                float duration = preview && open ? 190.0f : 150.0f;
+                float duration = app.retrogram.RetroAnimations.scale(preview && open ? 190.0f : 150.0f); // Retrogram: animation speed
                 animationProgress += dt / duration;
                 if (animationProgress > 1.0f) {
                     animationProgress = 1.0f;
@@ -2453,7 +2453,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                     if (delayedAnimationResumed) {
                                         delayedOpenAnimationRunnable.run();
                                     } else {
-                                        AndroidUtilities.runOnUIThread(delayedOpenAnimationRunnable, 200);
+                                        AndroidUtilities.runOnUIThread(delayedOpenAnimationRunnable, app.retrogram.RetroAnimations.scale(200)); // Retrogram: shorter wait for the next screen at quicker animation speeds
                                     }
                                 }
                             }
@@ -2487,7 +2487,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                                 startLayoutAnimation(true, true, preview);
                             }
                         };
-                        AndroidUtilities.runOnUIThread(delayedOpenAnimationRunnable, 200);
+                        AndroidUtilities.runOnUIThread(delayedOpenAnimationRunnable, app.retrogram.RetroAnimations.scale(200)); // Retrogram: shorter wait for the next screen at quicker animation speeds
                     } else {
                         startLayoutAnimation(true, true, preview);
                     }

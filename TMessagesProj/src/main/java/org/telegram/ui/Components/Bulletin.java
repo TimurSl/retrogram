@@ -302,7 +302,7 @@ public class Bulletin {
                             bottomOffsetSpring = new SpringAnimation(new FloatValueHolder(lastBottomOffset))
                                     .setSpring(new SpringForce()
                                             .setFinalPosition(newOffset)
-                                            .setStiffness(900f)
+                                            .setStiffness(app.retrogram.RetroAnimations.springStiffness(900f))
                                             .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY));
                             bottomOffsetSpring.addUpdateListener((animation, value, velocity) -> {
                                 lastBottomOffset = (int) value;
@@ -1134,7 +1134,7 @@ public class Bulletin {
                 }
                 final SpringAnimation springAnimation = new SpringAnimation(layout, IN_OUT_OFFSET_Y, 0);
                 springAnimation.getSpring().setDampingRatio(DAMPING_RATIO);
-                springAnimation.getSpring().setStiffness(STIFFNESS);
+                springAnimation.getSpring().setStiffness(app.retrogram.RetroAnimations.springStiffness(STIFFNESS));
                 if (endAction != null) {
                     springAnimation.addEndListener((animation, canceled, value, velocity) -> {
                         layout.setInOutOffset(0);
@@ -1156,7 +1156,7 @@ public class Bulletin {
             public void animateExit(@NonNull Layout layout, @Nullable Runnable startAction, @Nullable Runnable endAction, @Nullable Consumer<Float> onUpdate, int bottomOffset) {
                 final SpringAnimation springAnimation = new SpringAnimation(layout, IN_OUT_OFFSET_Y, layout.getHeight());
                 springAnimation.getSpring().setDampingRatio(DAMPING_RATIO);
-                springAnimation.getSpring().setStiffness(STIFFNESS);
+                springAnimation.getSpring().setStiffness(app.retrogram.RetroAnimations.springStiffness(STIFFNESS));
                 if (endAction != null) {
                     springAnimation.addEndListener((animation, canceled, value, velocity) -> {
                         if (!canceled) {

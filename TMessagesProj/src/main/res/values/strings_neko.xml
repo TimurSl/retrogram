@@ -63,6 +63,13 @@
     <string name="RetrogramFont">Font</string>
     <string name="RetroFont">App font</string>
     <string name="RetroFontInfo">Use your own font (.ttf or .otf) for text across the app. Bold text is made from the same file, and code blocks keep their monospaced font. Applied after restart. If a font looks wrong, choose the default font again.</string>
+    <string name="RetrogramAnimations">Animations</string>
+    <string name="RetroAnimationSpeed">Animation speed</string>
+    <string name="RetroAnimationSpeedNormal">Normal</string>
+    <string name="RetroAnimationSpeedFast">Fast (1.5×)</string>
+    <string name="RetroAnimationSpeedFaster">Faster (2×)</string>
+    <string name="RetroAnimationSpeedFastest">Fastest (3×)</string>
+    <string name="RetroAnimationSpeedInfo">Quicker animations: menus, popups, dialogs, panels, buttons and screen transitions open and close faster, and the small delays before menu items appear are shortened too. Stickers, GIFs and videos keep their normal speed. Applies at once.</string>
     <string name="RetroFontDefault">Default</string>
     <string name="RetroFontChoose">Choose font file…</string>
     <string name="RetroFontReset">Use default font</string>

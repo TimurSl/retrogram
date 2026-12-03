@@ -160,7 +160,7 @@ public abstract class RightSlidingDialogContainer extends FrameLayout {
         notificationsLocker.lock();
         replaceAnimation = new SpringAnimation(new FloatValueHolder(0f));
         replaceAnimation.setSpring(new SpringForce(1000f)
-                .setStiffness(400f)
+                .setStiffness(app.retrogram.RetroAnimations.springStiffness(400f))
                 .setDampingRatio(1f));
 
         setReplaceProgress(oldFragment, currentFragment, 0f);

@@ -101,6 +101,12 @@ object RetroConfig {
     @JvmField
     val fontName = ConfigItem("RetroFontName", ConfigItem.configTypeString, "")
 
+    /**
+     * "Quicker animations": 0 = normal speed, 1 = 1.5x, 2 = 2x, 3 = 3x (see [RetroAnimations]). Read live: a change applies at once.
+     */
+    @JvmField
+    val animationSpeed = ConfigItem("RetroAnimationSpeed", ConfigItem.configTypeInt, 0)
+
     private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton)
 
     const val GIF_PROVIDER_KLIPY = 0
@@ -143,6 +149,7 @@ object RetroConfig {
             { key, default -> prefs.getInt(key, default) },
             { key, default -> prefs.getString(key, default) ?: default },
         )
+        loadAnimationSpeed { key, default -> prefs.getInt(key, default) }
         captureColdStart()
         RetroShell.applyForcedConfig()
     }
@@ -164,6 +171,13 @@ object RetroConfig {
         unigifKey.value = readString(unigifKey.key, "")
         fontFile.value = readString(fontFile.key, "")
         fontName.value = readString(fontName.key, "")
+    }
+
+    /** Reads [animationSpeed]; an unknown stored value means normal speed. */
+    @JvmStatic
+    fun loadAnimationSpeed(readInt: (key: String, default: Int) -> Int) {
+        val speed = readInt(animationSpeed.key, animationSpeed.defaultValue as Int)
+        animationSpeed.value = if (speed in 0..RetroAnimations.SPEED_MAX) speed else 0
     }
 
     /** Freezes [isRetroUi] to the current value of [retroUi]; [upstreamUiDebug] wins when set. */

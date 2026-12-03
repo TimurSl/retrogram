@@ -164,8 +164,8 @@ public class AnimatedFloat {
     public float getValue() {
         if (transition) {
             final long now = SystemClock.elapsedRealtime();
-            final float t = MathUtils.clamp((now - transitionStart - transitionDelay) / (float) transitionDuration, 0, 1);
-            if (now - transitionStart >= transitionDelay) {
+            final float t = MathUtils.clamp((now - transitionStart - scaledDelay()) / (float) scaledDuration(), 0, 1);
+            if (now - transitionStart >= scaledDelay()) {
                 if (transitionInterpolator == null) {
                     value = AndroidUtilities.lerp(startValue, targetValue, t);
                 } else {
@@ -207,7 +207,7 @@ public class AnimatedFloat {
             return 0;
         }
         final long now = SystemClock.elapsedRealtime();
-        return MathUtils.clamp((now - transitionStart - transitionDelay) / (float) transitionDuration, 0, 1);
+        return MathUtils.clamp((now - transitionStart - scaledDelay()) / (float) scaledDuration(), 0, 1);
     }
 
     public float getTransitionProgressInterpolated() {
@@ -228,5 +228,14 @@ public class AnimatedFloat {
 
     public void setInvalidate(Runnable invalidate) {
         this.invalidate = invalidate;
+    }
+
+    // Retrogram: "Animation speed" (quicker animations) shortens custom-drawn transitions too, not only ValueAnimators.
+    private long scaledDuration() {
+        return Math.max(1, app.retrogram.RetroAnimations.scale(transitionDuration));
+    }
+
+    private long scaledDelay() {
+        return app.retrogram.RetroAnimations.scale(transitionDelay);
     }
 }

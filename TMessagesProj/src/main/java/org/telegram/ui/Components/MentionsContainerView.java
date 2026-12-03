@@ -513,7 +513,7 @@ public class MentionsContainerView extends FrameLayout implements NotificationCe
                         .setSpring(
                             new SpringForce(toTranslation)
                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)
-                                .setStiffness(550.0f)
+                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(550.0f))
                         );
                 listViewTranslationAnimator.addUpdateListener((anm, val, vel) -> {
                     listView.setTranslationY(val);

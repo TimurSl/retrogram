@@ -2094,7 +2094,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                                 int[] loc = new int[2];
                                 topicsAnimation = new SpringAnimation(new FloatValueHolder(0))
                                         .setSpring(new SpringForce(1000)
-                                                .setStiffness(parentFragment != null && parentFragment.shareAlertDebugTopicsSlowMotion ? 10f : 800f)
+                                                .setStiffness(app.retrogram.RetroAnimations.springStiffness(parentFragment != null && parentFragment.shareAlertDebugTopicsSlowMotion ? 10f : 800f))
                                                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY));
                                 topicsAnimation.addUpdateListener((animation, value, velocity) -> {
                                     value /= 1000;
@@ -2211,7 +2211,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
         View finalCell = cell;
         topicsAnimation = new SpringAnimation(new FloatValueHolder(1000))
                 .setSpring(new SpringForce(0)
-                        .setStiffness(parentFragment != null && parentFragment.shareAlertDebugTopicsSlowMotion ? 10f : 800f)
+                        .setStiffness(app.retrogram.RetroAnimations.springStiffness(parentFragment != null && parentFragment.shareAlertDebugTopicsSlowMotion ? 10f : 800f))
                         .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY));
         topicsAnimation.addUpdateListener((animation, value, velocity) -> {
             value /= 1000;
