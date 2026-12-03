@@ -52,6 +52,7 @@ import com.exteragram.messenger.feed.ui.FeedChannelsActivity;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ContactsController;
+import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
@@ -122,20 +123,50 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int DEFAULT_PAGER_POSITION = 0;
 
     public static final int TABS_COUNT = 4;
-    private static final int POSITION_CHATS = 0;
-    private static final int POSITION_CONTACTS = 1;
+    /**
+     * The first two pages follow the news_feed app config: News, Chats when it lets this user have News; Chats, Contacts
+     * when it doesn't. The app starts at Chats either way ({@link #getStartPosition}).
+     */
+    private int positionChats() {
+        return newsTabShown ? 1 : 0;
+    }
+    private int positionNewsOrContacts() {
+        return newsTabShown ? 0 : 1;
+    }
+    /** Settings, or Calls when the user asked for that tab; with News there is no Calls tab. */
     private static final int POSITION_CALLS_OR_SETTINGS = 2;
     private static final int POSITION_PROFILE = 3;
 
     private static final int INDEX_CHATS = 0;
-    private static final int INDEX_CONTACTS = 1;
-    private static final int INDEX_SETTINGS = 2;
-    private static final int INDEX_CALLS = 3;
-    private static final int INDEX_PROFILE = 4;
+    private static final int INDEX_NEWS = 1;
+    private static final int INDEX_CONTACTS = 2;
+    private static final int INDEX_SETTINGS = 3;
+    private static final int INDEX_CALLS = 4;
+    private static final int INDEX_PROFILE = 5;
 
-    private static int indexToPosition(int index) {
-        return index > 2 ? index - 1 : index;
+    /** The tabs left to right: News before Chats, Contacts after it (only one of the two is shown). */
+    private static final int[] TABS_ORDER = {INDEX_NEWS, INDEX_CHATS, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+
+    private int indexToPosition(int index) {
+        switch (index) {
+            case INDEX_CHATS: return positionChats();
+            case INDEX_NEWS:
+            case INDEX_CONTACTS: return positionNewsOrContacts();
+            case INDEX_SETTINGS:
+            case INDEX_CALLS: return POSITION_CALLS_OR_SETTINGS;
+            default: return POSITION_PROFILE;
+        }
     }
+
+    /**
+     * What the first two pages and the page at {@link #POSITION_CALLS_OR_SETTINGS} are now. Known from the constructor on:
+     * {@link #prepareDialogsActivity} places Chats before the fragment is created.
+     */
+    private boolean newsTabShown, callsTabShown;
+    /** A News change came while the pager moved: it is applied at the scroll's end. */
+    private boolean optionalTabsPending;
+    /** Pages of a kind that is no longer theirs: each is dropped once the pager rests on another page, see {@link #checkReplacedFragments}. */
+    private final boolean[] replaceFragmentAtPosition = new boolean[TABS_COUNT];
 
     private static final int ANIMATOR_ID_TABS_VISIBLE = 0;
     private static final int ANIMATOR_ID_TABS_SCROLL_HIDE = 1;
@@ -145,7 +176,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         this, CubicBezierInterpolator.EASE_OUT_QUINT, 300, false);
 
     private IUpdateLayout updateLayout;
-    private boolean dropCallsFragmentAfterPageScroll;
 
     private UpdateLayoutWrapper updateLayoutWrapper;
     private FrameLayout tabsViewWrapper;
@@ -170,6 +200,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
 
         iBlur3SourceColor = new GlassSourceColor();
+
+        // the pages are made by these two, and checkOptionalTabs() keeps them, the tabs and the pages together
+        newsTabShown = getMessagesController().newsFeedAllowed();
+        callsTabShown = getMessagesController().callsTabShown();
 
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
             @Override
@@ -285,7 +319,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return ColorUtils.blendARGB(
                 getThemedColor(Theme.key_windowBackgroundGray),
                 getThemedColor(Theme.key_windowBackgroundWhite),
-                viewPager != null ? viewPager.getPositionVisibility(0) : 1);
+                viewPager != null ? viewPager.getPositionVisibility(positionChats()) : 1);
+    }
+
+    /** The fade over the content behind the tabs; a menu's item lifted out of the content passes under it too. */
+    private static class FadeView extends View implements ItemOptions.ScrimOverlay {
+        FadeView(Context context) {
+            super(context);
+        }
     }
 
     private boolean tabletLayout;
@@ -304,6 +345,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         blur3_updateColors();
         checkContactsTabBadge();
         checkUnreadCount(true);
+        checkOptionalTabs();
+        checkReplacedFragments(false);
 
         showAccountChangeHint();
     }
@@ -391,7 +434,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
         iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
 
-        fadeView = new View(context);
+        fadeView = new FadeView(context);
         BlurredBackgroundWithFadeDrawable fadeDrawable = new BlurredBackgroundWithFadeDrawable(iBlur3FactoryFade.create(fadeView, null));
         fadeDrawable.setFadeHeight(dp(60), true);
         fadeView.setBackground(fadeDrawable);
@@ -612,6 +655,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         if (BuildVars.DEBUG_PRIVATE_VERSION) {
             o.add(R.drawable.menu_download_round, "Dump Canvas", () -> AndroidUtilities.runOnUIThread(this::dumpCanvas, 1000));
+            o.add(R.drawable.menu_feature_paid, "Test", () -> presentFragment(new NestedRecyclerCoordinatorTestActivity()));
         }
 
         if (accountNumbers.size() > 0) {
@@ -827,6 +871,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return createFragmentForTab(MainTabsConfigManager.TabType.CHATS);
     }
 
+    /** [NEWS-PREVIEW] A tab (News) hides the tab bar while its preview stands over the blurred screen. */
+    public void setTabsVisibleByTab(boolean visible) {
+        animatorTabsVisible.setValue(visible, true);
+    }
+
     public DialogsActivity getDialogsActivity() {
         return dialogsActivity;
     }
@@ -1028,6 +1077,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         }
 
+        default void onParentTabAppear() {
+
+        }
+
         default GlassSourceRenderNode getGlassSource() {
             return null;
         }
@@ -1194,7 +1247,6 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .add(NotificationCenter.fileLoadFailed)
             .add(NotificationCenter.notificationsCountUpdated)
             .add(NotificationCenter.updateInterfaces)
-            .add(NotificationCenter.callTabsVisibleToggled)
             .add(NotificationCenter.mainUserInfoChanged)
             .add(NotificationCenter.contactsPermissionBadgeCheck)
             .add(NotificationCenter.didReceiveNewMessages)
@@ -1205,11 +1257,18 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             .addGlobal(NotificationCenter.needSetDayNightTheme)
             .addGlobal(NotificationCenter.mainTabsLayoutChanged);
 
+        // newsTabShown and callsTabShown are set in the constructor (Chats may already be placed); a change since then
+        // goes through checkOptionalTabs(), which moves the pages with them
+        checkOptionalTabs();
+
         return super.onFragmentCreate();
     }
 
+    private boolean destroyed;
+
     @Override
     public void onFragmentDestroy() {
+        destroyed = true;
         Bulletin.removeDelegate(this);
         Bulletin.removeDelegate(contentView);
 

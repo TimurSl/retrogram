@@ -23,8 +23,9 @@ idea {
             file('jni/third_party/libvpx'),
             file('jni/third_party/libyuv'),
             file('jni/third_party/openh264'),
+            file('jni/third_party/libsrtp'),
+            file('jni/third_party/sframe'),
             file('jni/third_party/xiph'),
-            file('jni/third_party/wamr'),
             file('jni/third_party/libprisma'),
             file('jni/third_party/boost-regex'),
             file('jni/tgcalls'),
@@ -150,12 +151,13 @@ android {
     }
 
     // emoji.pack is mmap'd via AssetManager.openFd; compressed assets have no fd
-    aaptOptions {
+    androidResources {
         noCompress += "pack"
     }
 
     buildFeatures {
         aidl true
+        buildConfig true
     }
 
     // splits.abi is not flavor-aware; the plugin flavor prunes x86_64 and universal below.
@@ -368,11 +370,21 @@ dependencies {
     implementation 'androidx.interpolator:interpolator:1.0.0'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'androidx.webkit:webkit:1.14.0'
-    implementation project(':TMessagesProj_Modules:media3:media-lib-exoplayer')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-exoplayer-dash')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-exoplayer-hls')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-decoder-ffmpeg')
-    implementation project(':TMessagesProj_Modules:media3:media-lib-session')
+    // Telegram 13.4: used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
+    // with the runtime one, so the version that ships in the APK has to be declared here.
+    implementation 'androidx.collection:collection:1.4.2'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.0.0'
+    // media3 is built from TMessagesProj_Modules/media, an included build since 1.11 (see settings.gradle):
+    // androidx.media3 coordinates resolve to its modules, the version number is ignored.
+    def media3Version = '1.11.1'
+    implementation "androidx.media3:media3-exoplayer:$media3Version"
+    implementation "androidx.media3:media3-exoplayer-dash:$media3Version"
+    implementation "androidx.media3:media3-exoplayer-hls:$media3Version"
+    implementation "androidx.media3:media3-decoder-ffmpeg:$media3Version"
+    implementation "androidx.media3:media3-session:$media3Version"
+    // Telegram 13.4: the Java side of WebRTC (org.webrtc, org.jni_zero) lives in its own module; its native side
+    // is still built into libtmessages.
+    implementation project(':TMessagesProj_Modules:webrtc')
     // vendored zxing sources were removed upstream; QR now goes through the maven artifact
     implementation 'com.google.zxing:core:3.5.4'
     implementation 'com.neovisionaries:nv-websocket-client:2.14'

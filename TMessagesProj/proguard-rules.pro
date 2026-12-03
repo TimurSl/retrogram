@@ -19,6 +19,19 @@
 -keep class org.telegram.messenger.BuildConfig { *; }
 # Plugins resolve messenger classes and members reflectively across all subpackages.
 -keep class org.telegram.messenger.** { *; }
+
+# Telegram 13.4: R8 removes the constructor call of an unused library object but keeps its new-instance.
+# ART registers the finalizer at allocation, so such a Path is finalized with mNativePath == 0,
+# and on Android 6-7.1 the native Path finalizer dereferences it (SIGSEGV in FinalizerDaemon).
+# Calls to kept constructors are never dropped, and kept Path fields keep their constructed values.
+-keepclassmembers class * extends android.graphics.Path {
+    <init>(...);
+}
+-keepclassmembers,allowobfuscation class * {
+    android.graphics.Path *;
+    android.graphics.Path[] *;
+}
+# org.webrtc and org.jni_zero are also kept by TMessagesProj_Modules/webrtc/consumer-rules.pro
 -keep class org.telegram.SQLite.** { *; }
 -keep class org.telegram.tgnet.ConnectionsManager { *; }
 -keep class org.telegram.tgnet.NativeByteBuffer { *; }
@@ -67,6 +80,8 @@
 -keep class org.telegram.utils.twidget.WidgetSandboxBackend { *; }
 # The isolated engine process's backend (WidgetEngineService): the same JNI callbacks.
 -keep class org.telegram.utils.twidget.WidgetEngineBackend { *; }
+# The app zygote instantiates it by the name in the manifest (android:zygotePreloadName).
+-keep class org.telegram.utils.twidget.WidgetEnginePreload { *; }
 
 # Methods accessed via reflection in DefaultExtractorsFactory
 -dontnote com.google.android.exoplayer2.ext.flac.FlacLibrary

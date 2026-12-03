@@ -551,7 +551,7 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
     }
 
     private boolean isUsingCamera2Setting() {
-        return SharedConfig.isUsingCamera2(currentAccount);
+        return false; // Telegram 13.4 removed the Camera2 round/in-app camera: Camera 1 only, its extensions do not apply
     }
 
     private Context getCameraCapabilityContext() {
@@ -560,6 +560,7 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
     }
 
     private void syncAyuCameraRows() {
+        removeIfPresent(cameraTypeRow); // the Camera 1 / Camera 2 choice is gone with Camera2 (13.4)
         boolean useCamera2 = isUsingCamera2Setting();
         Context context = getCameraCapabilityContext();
         if (useCamera2 && !DualCameraView.dualAvailableStatic(context)) {
@@ -894,13 +895,7 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
             builder.setNegativeButton(getString(R.string.Cancel), null);
             showDialog(builder.create());
         } else if (position == cellGroup.rows.indexOf(cameraTypeRow)) {
-            showSingleChoiceDialog(getParentActivity(), R.string.CameraType, new String[]{"Camera 1", "Camera 2"}, SharedConfig.isUsingCamera2(currentAccount) ? 1 : 0, getResourceProvider(), i -> {
-                boolean useCamera2 = i == 1;
-                if (SharedConfig.isUsingCamera2(currentAccount) != useCamera2) {
-                    SharedConfig.toggleUseCamera2(currentAccount);
-                }
-                syncAyuCameraRowsAnimated();
-            });
+            syncAyuCameraRowsAnimated(); // unreachable: the row is removed (Camera2 gone in 13.4)
         } else if (position == cellGroup.rows.indexOf(emojiSetsRow)) {
             presentFragment(new NekoEmojiSettingsActivity());
         } else if (position == cellGroup.rows.indexOf(transcribeProviderCfCredentialsRow)) {
@@ -1137,7 +1132,7 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
                 } else if (position == cellGroup.rows.indexOf(cameraTypeRow)) {
                     textCell.setTextAndValue(
                             getString(R.string.CameraType),
-                            SharedConfig.isUsingCamera2(currentAccount) ? "Camera 2" : "Camera 1",
+                            "Camera 1",
                             true,
                             cellGroup.needSetDivider(cameraTypeRow));
                 } else if (position == cellGroup.rows.indexOf(doubleTapActionRow)) {
