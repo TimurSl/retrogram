@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.lerp;
 import static org.telegram.messenger.LocaleController.formatPluralString;
 import static org.telegram.messenger.LocaleController.getString;
 
+import org.telegram.messenger.FileLog;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -49,6 +50,7 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Adapters.FiltersView;
 import org.telegram.ui.Cells.DialogCell;
 import org.telegram.ui.Cells.TextCheckCell2;
@@ -668,11 +670,11 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private void init(Context context) {
-        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.chatInfoDidLoad);
-        NotificationCenter.getInstance(currentAccount).addObserver(this, NotificationCenter.updateInterfaces);
+        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.chatInfoDidLoad);
+        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.updateInterfaces);
 
         backgroundPaint.setColor(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider));
-        fixNavigationBar(Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider));
+        fixNavigationBarKey(Theme.key_windowBackgroundGray);
 
         containerView = new ContainerView(context);
 
@@ -734,11 +736,14 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
 
 
             actionBar = new ActionBar(context, resourcesProvider);
+            // a sheet header keeps its title on the leading edge, the centered title setting is
+            // meant for chat and page headers
+            actionBar.setForceLeftTitle(true);
             actionBar.setOccupyStatusBar(false);
-            actionBar.setTitleColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-            actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarActionModeDefaultSelector), false);
+            ThemeBind.actionBarTitleColor(actionBar, Theme.key_windowBackgroundWhiteBlackText, CommunitySheet.this.resourcesProvider);
+            ThemeBind.actionBarItemsBackgroundColor(actionBar, Theme.key_actionBarActionModeDefaultSelector, CommunitySheet.this.resourcesProvider, false);
             actionBar.setBackButtonImage(R.drawable.ic_ab_back);
-            actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), false);
+            ThemeBind.actionBarItemsColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, CommunitySheet.this.resourcesProvider, false);
             actionBar.setTitle(DialogObject.getName(currentCommunity));
             actionBar.getTitleTextView().setTranslationX(-dp(18));
             actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
@@ -866,12 +871,15 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
             contentView.addView(chatsPageFadeView, LayoutHelper.createFrameMatchParent());
 
             actionBar = new ActionBar(context, resourcesProvider);
+            // a sheet header keeps its title on the leading edge, the centered title setting is
+            // meant for chat and page headers
+            actionBar.setForceLeftTitle(true);
             actionBar.setOccupyStatusBar(false);
-            actionBar.setTitleColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-            actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarActionModeDefaultSelector), false);
+            ThemeBind.actionBarTitleColor(actionBar, Theme.key_windowBackgroundWhiteBlackText, CommunitySheet.this.resourcesProvider);
+            ThemeBind.actionBarItemsBackgroundColor(actionBar, Theme.key_actionBarActionModeDefaultSelector, CommunitySheet.this.resourcesProvider, false);
             actionBar.setBackButtonImage(onlyChatsMode ? R.drawable.ic_ab_close : R.drawable.ic_ab_back);
-            actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), false);
-            actionBar.setTitle(getString(R.string.CommunityAddAChatToCommunity));
+            ThemeBind.actionBarItemsColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, CommunitySheet.this.resourcesProvider, false);
+            actionBar.setTitle(getString(R.string.CommunityAddAChatToCommunityHeader));
             actionBar.getTitleTextView().setTranslationX(-dp(18));
             actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
                 @Override
@@ -947,11 +955,14 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
             contentView.addView(listView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
             actionBar = new ActionBar(context, resourcesProvider);
+            // a sheet header keeps its title on the leading edge, the centered title setting is
+            // meant for chat and page headers
+            actionBar.setForceLeftTitle(true);
             actionBar.setOccupyStatusBar(false);
-            actionBar.setTitleColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
-            actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarActionModeDefaultSelector), false);
+            ThemeBind.actionBarTitleColor(actionBar, Theme.key_windowBackgroundWhiteBlackText, CommunitySheet.this.resourcesProvider);
+            ThemeBind.actionBarItemsBackgroundColor(actionBar, Theme.key_actionBarActionModeDefaultSelector, CommunitySheet.this.resourcesProvider, false);
             actionBar.setBackButtonImage(R.drawable.ic_ab_back);
-            actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), false);
+            ThemeBind.actionBarItemsColor(actionBar, Theme.key_actionBarActionModeDefaultIcon, CommunitySheet.this.resourcesProvider, false);
             actionBar.setTitle(getString(R.string.CommunityPendingRequestsTitle));
             actionBar.getTitleTextView().setTranslationX(-dp(18));
             actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
@@ -974,6 +985,9 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
             buttonDeclineAllView.setColor(ColorUtils.blendARGB(getThemedColor(Theme.key_windowBackgroundWhite), getThemedColor(Theme.key_windowBackgroundWhiteBlackText), 0.125f));
             buttonDeclineAllView.setText(getString(R.string.CommunityPendingRequestDeclineAll));
             buttonDeclineAllView.setRound();
+            if (buttonDeclineAllView.getBackground() != null) {
+                ThemeBind.fillBackground(buttonDeclineAllView, buttonDeclineAllView.getBackground(), ThemeBind.blend(Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhiteBlackText, 0.125f), resourcesProvider);
+            }
             buttonDeclineAllView.setOnClickListener(v -> pendingRequestsList.onResolveAllJoinRequests(false));
             buttonsLayout.addView(buttonDeclineAllView, LayoutHelper.createLinear(0, 48, 1f, Gravity.NO_GRAVITY, 4, 0, 4, 0));
 
@@ -1393,5 +1407,23 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
     @Override
     public void openHiddenStories() {
 
+    }
+
+    @Override
+    public void onThemeColorsChanged() {
+        try {
+            super.onThemeColorsChanged();
+            final int gray = Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider);
+            if (backgroundPaint.getColor() != gray) {
+                setBackgroundColor(gray);
+                backgroundPaint.setColor(gray);
+                // navigation bar: follows the theme through fixNavigationBarKey (BottomSheet)
+                if (containerView != null) {
+                    containerView.invalidate();
+                }
+            }
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
     }
 }

@@ -10,8 +10,12 @@
     <string name="DeletedMessage">已刪除</string>
     <string name="EnableSaveEditsHistory">儲存編輯歷史</string>
     <string name="AyuSaveExclusions">儲存排除</string>
-    <string name="AyuSaveExclusionsInfoAlways">已刪除訊息與編輯歷史預設全部儲存，只有你排除的會話不儲存。下方開關決定預設排除哪類會話。</string>
-    <string name="AyuSaveExclusionsInfoNever">已刪除訊息與編輯歷史只儲存在你加入的會話。下方開關決定預設包含哪類會話。</string>
+    <string name="AyuSaveExclusionsTopInfo">選擇儲存已刪除訊息與編輯歷史的會話。</string>
+    <string name="AyuSaveExclusionsInfoAlways">已刪除訊息與編輯歷史會在所有會話中儲存，但下方排除的會話除外。</string>
+    <string name="AyuSaveExclusionsInfoNever">已刪除訊息與編輯歷史只在下方所選的會話中儲存。</string>
+    <string name="AyuSaveExclusionsNothingSaved">**至少新增一個會話或分類後才會儲存訊息。**</string>
+    <string name="AyuSaveExclusionsInfo">新增個別會話或整類會話。</string>
+    <string name="AyuSaveExclusionsDiscardAlert">你已變更會話名單，是否套用變更？</string>
     <string name="AyuSaveExclusionsMode">模式</string>
     <string name="AyuSaveExclusionsModeAlways">全部儲存，僅排除所選</string>
     <string name="AyuSaveExclusionsModeNever">僅儲存所選，其餘不儲存</string>
@@ -389,7 +393,9 @@
     <string name="Plugins">外掛</string>
     <string name="PluginsEngine">外掛引擎</string>
     <string name="EnablePluginsEngine">啟用外掛引擎</string>
-    <string name="PluginsInfo">可在此安裝與管理 .plugin 檔案。</string>
+    <string name="PluginsEmptyTitle">還沒有外掛</string>
+    <string name="PluginsEmptyChannelHint">前往 NagramXF 外掛頻道，尋找受信任的外掛。</string>
+    <string name="PluginsOpenChannel">開啟外掛頻道</string>
     <string name="PluginsNotFound">找不到外掛</string>
     <string name="PluginDelete">刪除外掛？</string>
     <string name="PluginDeleteInfo">要刪除外掛 &lt;b&gt;%1$s&lt;/b&gt; 嗎？此操作無法復原。</string>
@@ -484,4 +490,16 @@
     <string name="ChatHistory_ChatsRemoved_one">已移除 %1$d 個聊天</string>
     <string name="ChatHistory_ChatsRemoved_other">已移除 %1$d 個聊天</string>
 
+    <string name="AppIconNagram">Nagram</string>
+    <string name="AppIconTelegram">Telegram</string>
+    <string name="AyuMoments">AyuMoments</string>
+    <string name="BackAnimationSpring">彈性</string>
+    <string name="ChatHistory_ChatsRemoved_few">已移除 %1$d 個聊天</string>
+    <string name="ChatHistory_ChatsRemoved_many">已移除 %1$d 個聊天</string>
+    <string name="LlmApiUrl">API 位址</string>
+    <string name="MapPreviewProviderYandexNax">Yandex</string>
+    <string name="OpenAiApiBaseUrlHint">API 位址 ([…]/chat/completions)</string>
+    <string name="TranscribeProviderGemini">Gemini</string>
+    <string name="TranscribeProviderOpenAI">OpenAI 相容 API</string>
+    <string name="TranscribeProviderWorkersAI">Whisper (Workers AI)</string>
 </resources>

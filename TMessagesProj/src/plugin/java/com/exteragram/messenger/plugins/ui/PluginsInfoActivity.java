@@ -52,6 +52,11 @@ public class PluginsInfoActivity extends BasePreferencesActivity implements Noti
     }
 
     @Override
+    protected boolean useSimpleActionBar() {
+        return true;
+    }
+
+    @Override
     public boolean onFragmentCreate() {
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.pluginsPySdkInfoChanged);
         return super.onFragmentCreate();
@@ -213,13 +218,16 @@ public class PluginsInfoActivity extends BasePreferencesActivity implements Noti
                 break;
             case ITEM_PYSDK_RESTORE:
                 PythonPluginsEngine.Updater.restoreSdkFromApk();
-                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.RestartPluginSystemToApplyUpdate)).show();
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check,
+                        LocaleController.getString(R.string.RestartAppToTakeEffect),
+                        LocaleController.getString(R.string.RestartApp),
+                        PythonPluginsEngine.Updater::restartApp).show();
                 break;
             case ITEM_DOCUMENTATION:
                 Browser.openUrl(getParentActivity(), "https://plugins.exteragram.app/");
                 break;
             case ITEM_TRUSTED:
-                Browser.openUrl(getParentActivity(), "https://t.me/NagramXF_T_Plugins");
+                Browser.openUrl(getParentActivity(), PluginsConstants.TRUSTED_PLUGINS_URL);
                 break;
             case ITEM_INSTALL_SMOKE_TEST:
                 installSmokeTestPlugin();

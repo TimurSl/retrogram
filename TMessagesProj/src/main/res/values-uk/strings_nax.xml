@@ -14,8 +14,12 @@
     <string name="DeletedMessage">видалено</string>
     <string name="EnableSaveEditsHistory">Зберігати історію змін</string>
     <string name="AyuSaveExclusions">Винятки збереження</string>
-    <string name="AyuSaveExclusionsInfoAlways">Видалені повідомлення та історія змін зберігаються всюди, крім виключених чатів. Перемикачі нижче визначають, які типи чатів виключаються.</string>
-    <string name="AyuSaveExclusionsInfoNever">Видалені повідомлення та історія змін зберігаються лише у вибраних чатах. Перемикачі нижче визначають, які типи чатів включаються.</string>
+    <string name="AyuSaveExclusionsTopInfo">Виберіть, у яких чатах зберігати видалені повідомлення та історію змін.</string>
+    <string name="AyuSaveExclusionsInfoAlways">Видалені повідомлення та історія змін зберігаються всюди, крім чатів, виключених нижче.</string>
+    <string name="AyuSaveExclusionsInfoNever">Видалені повідомлення та історія змін зберігаються лише в чатах, вибраних нижче.</string>
+    <string name="AyuSaveExclusionsNothingSaved">**Нічого не зберігається, доки ви не додасте хоча б один чат або категорію.**</string>
+    <string name="AyuSaveExclusionsInfo">Додайте окремі чати або цілі типи чатів.</string>
+    <string name="AyuSaveExclusionsDiscardAlert">Ви змінили список чатів. Застосувати зміни?</string>
     <string name="AyuSaveExclusionsMode">Режим</string>
     <string name="AyuSaveExclusionsModeAlways">Зберігати всюди, крім виключених</string>
     <string name="AyuSaveExclusionsModeNever">Зберігати лише у вибраних</string>
@@ -502,7 +506,9 @@
     <string name="Plugins">Плагіни</string>
     <string name="PluginsEngine">Механізм плагінів</string>
     <string name="EnablePluginsEngine">Увімкнути механізм плагінів</string>
-    <string name="PluginsInfo">Тут можна встановлювати та керувати файлами .plugin.</string>
+    <string name="PluginsEmptyTitle">Плагінів ще немає</string>
+    <string name="PluginsEmptyChannelHint">Перевірені плагіни можна знайти в каналі плагінів NagramXF.</string>
+    <string name="PluginsOpenChannel">Відкрити канал плагінів</string>
     <string name="PluginsNotFound">Плагіни не знайдено</string>
     <string name="PluginDelete">Видалити плагін?</string>
     <string name="PluginDeleteInfo">Видалити плагін &lt;b&gt;%1$s&lt;/b&gt;? Цю дію неможливо скасувати.</string>
