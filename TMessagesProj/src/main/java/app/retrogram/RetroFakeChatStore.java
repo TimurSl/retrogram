@@ -37,6 +37,10 @@ final class RetroFakeChatStore {
     private static final String AVATAR_DIR = "retro_fake_chat";
     /** Avatars are stored as square JPEGs of this size. */
     private static final int AVATAR_SIZE = 320;
+    /** Attached photos are stored as JPEGs whose longer side is at most this, like a sent photo. */
+    private static final int PHOTO_SIZE = 1280;
+    private static final String AVATAR_PREFIX = "avatar_";
+    private static final String PHOTO_PREFIX = "photo_";
 
     static final class Person {
         String name = "";
@@ -47,14 +51,45 @@ final class RetroFakeChatStore {
 
     static final class Message {
         int author;
+        /** The text, or the caption of a photo; may be empty for a photo. */
         String text;
         /** Unix time in seconds. */
         int date;
+        /** Absolute path of the attached photo (a copy in the app's private files), or empty for a text message. */
+        String photo = "";
+        int photoWidth;
+        int photoHeight;
+        /**
+         * The reaction each person put on the message ({@link #THEM}, {@link #ME}), or null: "e:" and an emoji, or "c:"
+         * and a custom emoji document id.
+         */
+        final String[] reactions = new String[2];
 
         Message(int author, String text, int date) {
             this.author = author;
             this.text = text;
             this.date = date;
+        }
+
+        boolean hasPhoto() {
+            return !TextUtils.isEmpty(photo);
+        }
+
+        boolean hasReactions() {
+            return reactions[THEM] != null || reactions[ME] != null;
+        }
+    }
+
+    /** A photo copied in by {@link #importPhoto}. */
+    static final class Photo {
+        final String path;
+        final int width;
+        final int height;
+
+        Photo(String path, int width, int height) {
+            this.path = path;
+            this.width = width;
+            this.height = height;
         }
     }
 
@@ -95,7 +130,21 @@ final class RetroFakeChatStore {
             if (messages != null) {
                 for (int i = 0; i < messages.length(); i++) {
                     JSONObject m = messages.getJSONObject(i);
-                    store.messages.add(new Message(m.optInt("a") == THEM ? THEM : ME, m.optString("t"), m.optInt("d")));
+                    Message message = new Message(m.optInt("a") == THEM ? THEM : ME, m.optString("t"), m.optInt("d"));
+                    String photo = m.optString("p", "");
+                    if (!TextUtils.isEmpty(photo) && new File(photo).exists()) {
+                        message.photo = photo;
+                        message.photoWidth = m.optInt("pw", 500);
+                        message.photoHeight = m.optInt("ph", 500);
+                    } else if (TextUtils.isEmpty(message.text)) {
+                        // A photo without a caption whose file is gone: nothing left to show.
+                        continue;
+                    }
+                    for (int r = 0; r < 2; r++) {
+                        String reaction = m.optString("r" + r, "");
+                        message.reactions[r] = TextUtils.isEmpty(reaction) ? null : reaction;
+                    }
+                    store.messages.add(message);
                 }
             }
         } catch (Exception e) {
@@ -123,6 +172,16 @@ final class RetroFakeChatStore {
                 m.put("a", message.author);
                 m.put("t", message.text);
                 m.put("d", message.date);
+                if (message.hasPhoto()) {
+                    m.put("p", message.photo);
+                    m.put("pw", message.photoWidth);
+                    m.put("ph", message.photoHeight);
+                }
+                for (int r = 0; r < 2; r++) {
+                    if (message.reactions[r] != null) {
+                        m.put("r" + r, message.reactions[r]);
+                    }
+                }
                 messages.put(m);
             }
             root.put("messages", messages);
@@ -166,12 +225,8 @@ final class RetroFakeChatStore {
         canvas.drawBitmap(decoded, matrix, new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
         decoded.recycle();
 
-        File dir = new File(context.getFilesDir(), AVATAR_DIR);
-        if (!dir.isDirectory() && !dir.mkdirs()) {
-            throw new IllegalStateException("cannot create " + dir);
-        }
         // A new name each time, so image caches never show the previous picture.
-        File file = new File(dir, "avatar_" + person + "_" + System.currentTimeMillis() + ".jpg");
+        File file = new File(dir(), AVATAR_PREFIX + person + "_" + System.currentTimeMillis() + ".jpg");
         try (FileOutputStream out = new FileOutputStream(file)) {
             square.compress(Bitmap.CompressFormat.JPEG, 90, out);
         }
@@ -179,16 +234,86 @@ final class RetroFakeChatStore {
         return file.getAbsolutePath();
     }
 
+    /**
+     * Copies a picked gallery photo into the app's private files, scaled down like a sent photo and turned upright, so the
+     * message keeps it when the original is moved or deleted. Off the UI thread.
+     *
+     * @param orientation clockwise rotation in degrees the picture needs to be shown upright (0 for an edited picture,
+     *                    which is saved upright)
+     */
+    static Photo importPhoto(String sourcePath, int orientation) throws Exception {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(sourcePath, bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw new IllegalArgumentException("not an image");
+        }
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        int longer = Math.max(bounds.outWidth, bounds.outHeight);
+        options.inSampleSize = 1;
+        while (longer / (options.inSampleSize * 2) >= PHOTO_SIZE) {
+            options.inSampleSize *= 2;
+        }
+        Bitmap decoded = BitmapFactory.decodeFile(sourcePath, options);
+        if (decoded == null) {
+            throw new IllegalArgumentException("not an image");
+        }
+        float scale = Math.min(1f, PHOTO_SIZE / (float) Math.max(decoded.getWidth(), decoded.getHeight()));
+        Matrix matrix = new Matrix();
+        matrix.postScale(scale, scale);
+        if (orientation % 360 != 0) {
+            matrix.postRotate(orientation);
+        }
+        Bitmap result = Bitmap.createBitmap(decoded, 0, 0, decoded.getWidth(), decoded.getHeight(), matrix, true);
+        if (result != decoded) {
+            decoded.recycle();
+        }
+        File file = new File(dir(), PHOTO_PREFIX + System.currentTimeMillis() + "_" + Math.abs(sourcePath.hashCode()) + ".jpg");
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            result.compress(Bitmap.CompressFormat.JPEG, 87, out);
+        }
+        Photo photo = new Photo(file.getAbsolutePath(), result.getWidth(), result.getHeight());
+        result.recycle();
+        return photo;
+    }
+
+    private static File dir() {
+        File dir = new File(ApplicationLoader.applicationContext.getFilesDir(), AVATAR_DIR);
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new IllegalStateException("cannot create " + dir);
+        }
+        return dir;
+    }
+
     /** Deletes avatar files that no person uses any more. */
     void cleanAvatars() {
-        File dir = new File(ApplicationLoader.applicationContext.getFilesDir(), AVATAR_DIR);
-        File[] files = dir.listFiles();
+        File[] files = new File(ApplicationLoader.applicationContext.getFilesDir(), AVATAR_DIR).listFiles();
         if (files == null) {
             return;
         }
         for (File file : files) {
             String path = file.getAbsolutePath();
-            if (!path.equals(persons[THEM].avatar) && !path.equals(persons[ME].avatar)) {
+            if (file.getName().startsWith(AVATAR_PREFIX) && !path.equals(persons[THEM].avatar) && !path.equals(persons[ME].avatar)) {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+        }
+    }
+
+    /** Deletes photo files that no message uses any more. */
+    void cleanPhotos() {
+        File[] files = new File(ApplicationLoader.applicationContext.getFilesDir(), AVATAR_DIR).listFiles();
+        if (files == null) {
+            return;
+        }
+        java.util.HashSet<String> used = new java.util.HashSet<>();
+        for (Message message : messages) {
+            if (message.hasPhoto()) {
+                used.add(message.photo);
+            }
+        }
+        for (File file : files) {
+            if (file.getName().startsWith(PHOTO_PREFIX) && !used.contains(file.getAbsolutePath())) {
                 //noinspection ResultOfMethodCallIgnored
                 file.delete();
             }

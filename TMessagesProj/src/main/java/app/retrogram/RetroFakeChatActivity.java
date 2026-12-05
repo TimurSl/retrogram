@@ -11,13 +11,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -34,11 +35,15 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenu;
@@ -52,29 +57,45 @@ import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
 import org.telegram.ui.Components.BulletinFactory;
-import org.telegram.ui.Components.ChatActivityEnterViewAnimatedIconView;
+import org.telegram.ui.Components.ChatActivityEnterView;
+import org.telegram.ui.Components.ChatAttachAlert;
 import org.telegram.ui.Components.ChatAvatarContainer;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.ReactionsContainerLayout;
+import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
 import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
+import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
+import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
+import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+
+import xyz.nextalone.nagram.NaConfig;
 
 /**
  * Fake message creator (chat list menu → Fake message): a screen that looks exactly like a private chat with a basic
  * user, for screenshots. Nothing is sent anywhere; the conversation is kept on this device only.
  *
- * It is built from Telegram's own pieces so it matches a real chat: the chat header ({@link ChatAvatarContainer}), the
- * wallpaper behind the action bar, {@link ChatMessageCell} bubbles fed with local {@link MessageObject}s (as in the theme
- * preview), {@link ChatActionCell} date pills, the message popup menu style ({@link ItemOptions}) and the classic input
- * bar's icons, including its "Edit message" panel.
+ * It is built from the chat screen's own pieces, set up the way ChatActivity sets them up, so it follows the same
+ * Retrogram settings (classic chat header, classic input bar, classic emoji panel...):
+ * <ul>
+ *     <li>the chat header ({@link ChatAvatarContainer}) on a solid or glass action bar, with the wallpaper behind it;</li>
+ *     <li>{@link ChatMessageCell} bubbles fed with local {@link MessageObject}s (text, photos with captions, reactions)
+ *     and {@link ChatActionCell} date pills;</li>
+ *     <li>the real input bar ({@link ChatActivityEnterView}) with its emoji panel, attach button and "edit message"
+ *     mode; sending only adds the message here (the text never reaches the network);</li>
+ *     <li>the attach sheet ({@link ChatAttachAlert}) to put gallery or camera photos into the chat;</li>
+ *     <li>the message menu with the reactions bar ({@link ReactionsContainerLayout}) on top.</li>
+ * </ul>
  *
  * Two people take part: the one in the header ("them", incoming) and the other one (outgoing, with read checks). Each has
  * a nickname and an avatar picked from the gallery (or a letter avatar); the header person also has a status line. The
- * input bar sends as one of them: "Swap roles" in the three dots menu switches to writing as the other person.
+ * input bar sends (and reactions are put) as one of them: "Swap roles" in the three dots menu switches to the other.
  */
 public class RetroFakeChatActivity extends BaseFragment {
 
@@ -88,8 +109,15 @@ public class RetroFakeChatActivity extends BaseFragment {
     /** Messages of one sender less than this far apart are drawn as one run (no tail in between), as in ChatActivity. */
     private static final int GROUP_SECONDS = 5 * 60;
 
-    /** AvatarDrawable ids that give the two letter avatars different colours. */
-    private static final long[] AVATAR_COLOR_IDS = {5, 1};
+    /**
+     * Made-up user ids for the two people, far above any real one. A bubble's reactions show the avatar of who put them,
+     * which ReactionsLayoutInBubble looks up as a user; the ids also give the two letter avatars different colours (the
+     * colour comes from the id modulo 7: 5 and 1).
+     */
+    private static final long FAKE_USER_BASE = 7_777_777_777_777_770L;
+    private static final long[] FAKE_USER_IDS = {FAKE_USER_BASE + 5, FAKE_USER_BASE + 1};
+    /** One user object per person for the whole process, so the copy registered with MessagesController stays current. */
+    private static final TLRPC.User[] fakeUsers = new TLRPC.User[2];
 
     private RetroFakeChatStore store;
     private final Bitmap[] avatarBitmaps = new Bitmap[2];
@@ -102,15 +130,17 @@ public class RetroFakeChatActivity extends BaseFragment {
     private RecyclerListView listView;
     private ListAdapter adapter;
     private ChatAvatarContainer avatarContainer;
-    private EditTextBoldCursor input;
-    private View attachButton;
-    private View micButton;
-    private ImageView sendButton;
+    private ChatActivityEnterView enterView;
     private LinearLayout editPanel;
     private TextView editPanelText;
+    private ChatAttachAlert chatAttachAlert;
     private ActionBarMenuSubItem swapItem;
     private ActionBarMenuSubItem editThemItem;
     private ActionBarMenuSubItem editMeItem;
+
+    /** The Retrogram settings this screen was built with: solid header, flat full-width input bar. */
+    private boolean classicHeader;
+    private boolean classicInput;
 
     /** The message being edited in the input bar, or null. */
     private RetroFakeChatStore.Message editing;
@@ -129,18 +159,71 @@ public class RetroFakeChatActivity extends BaseFragment {
         store = RetroFakeChatStore.load(getString(R.string.RetroFakeChatDefaultThem), getString(R.string.Lately), myName);
         loadAvatar(RetroFakeChatStore.THEM);
         loadAvatar(RetroFakeChatStore.ME);
+        updateFakeUsers();
         return super.onFragmentCreate();
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        super.onFragmentDestroy();
+        if (enterView != null) {
+            enterView.onDestroy();
+        }
+        if (chatAttachAlert != null) {
+            chatAttachAlert.dismissInternal();
+            chatAttachAlert.onDestroy();
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
         AndroidUtilities.requestAdjustResize(getParentActivity(), classGuid);
+        if (enterView != null) {
+            enterView.onResume();
+        }
+        if (chatAttachAlert != null) {
+            chatAttachAlert.onResume();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (enterView != null) {
+            enterView.onPause();
+        }
+        if (chatAttachAlert != null) {
+            chatAttachAlert.onPause();
+        }
+    }
+
+    @Override
+    public boolean onBackPressed(boolean invoked) {
+        if (enterView != null && enterView.isPopupShowing()) {
+            if (invoked) {
+                enterView.hidePopup(true);
+            }
+            return false;
+        }
+        if (editing != null) {
+            if (invoked) {
+                stopEditing();
+            }
+            return false;
+        }
+        return super.onBackPressed(invoked);
+    }
+
+    private int headerHeight() {
+        return ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
     }
 
     @Override
     public View createView(Context context) {
         Theme.createChatResources(context, false);
+        classicHeader = RetroConfig.isClassicChatHeader();
+        classicInput = RetroConfig.isClassicInput();
 
         // As in ChatActivity: the action bar lives inside the content view, so the wallpaper also runs behind it and
         // lines up with the service (date) pills, which read it.
@@ -161,26 +244,109 @@ public class RetroFakeChatActivity extends BaseFragment {
         editMeItem = otherItem.addSubItem(MENU_EDIT_ME, R.drawable.msg_edit, "");
         otherItem.addSubItem(MENU_CLEAR, R.drawable.msg_clear, getString(R.string.ClearHistory));
 
-        avatarContainer = new ChatAvatarContainer(context, null, false);
+        // The chat header, configured like ChatActivity's.
+        final boolean centerTitle = NaConfig.INSTANCE.getCenterActionBarTitle().Bool();
+        avatarContainer = new ChatAvatarContainer(context, null, false) {
+            @Override
+            protected boolean isCentered() {
+                return centerTitle;
+            }
+        };
+        avatarContainer.setGlassMode();
+        avatarContainer.allowShorterStatus = true;
+        avatarContainer.setClipChildren(false);
         avatarContainer.setOccupyStatusBar(!AndroidUtilities.isTablet());
         avatarContainer.setOnClickListener(v -> editPerson(RetroFakeChatStore.THEM));
         actionBar.addView(avatarContainer, 0, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.LEFT, 52, 0, 52, 0));
+        actionBar.createMenu().bringToFront();
+        if (classicHeader) {
+            // Retrogram's classic chat header: the solid action bar.
+            actionBar.setBackgroundColor(Theme.getColor(Theme.key_actionBarDefault));
+        } else {
+            // The floating glass pills of the new chat header. There is no live blur source here, so the pills are
+            // filled with the header colour.
+            BlurredBackgroundSourceColor source = new BlurredBackgroundSourceColor();
+            source.setColor(0);
+            actionBar.setupGlass(new BlurredBackgroundDrawableViewFactory(source), BlurredBackgroundProviderImpl.topPanelChatActivity(null), false);
+        }
+        actionBar.setChatAvatarContainer(avatarContainer);
 
         contentView = new SizeNotifierFrameLayout(context, parentLayout) {
+            /**
+             * Laid out like the old chat screen: the message column (list + input bar) gives up the room the emoji panel
+             * takes while the keyboard is closed, the panel sits under it, and everything else (wallpaper, action bar)
+             * keeps the full height.
+             */
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                int top = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
-                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) column.getLayoutParams();
-                if (lp.topMargin != top) {
-                    lp.topMargin = top;
+                int widthSize = MeasureSpec.getSize(widthMeasureSpec);
+                int heightSize = MeasureSpec.getSize(heightMeasureSpec);
+                setMeasuredDimension(widthSize, heightSize);
+
+                FrameLayout.LayoutParams columnParams = (FrameLayout.LayoutParams) column.getLayoutParams();
+                columnParams.topMargin = classicHeader ? headerHeight() : 0;
+                int columnHeight = heightSize - emojiPadding();
+                for (int i = 0; i < getChildCount(); i++) {
+                    View child = getChildAt(i);
+                    if (child.getVisibility() == GONE) {
+                        continue;
+                    }
+                    if (enterView != null && enterView.isPopupView(child)) {
+                        int height = Math.max(0, child.getLayoutParams().height);
+                        child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+                    } else if (child == column) {
+                        measureChildWithMargins(child, widthMeasureSpec, 0, MeasureSpec.makeMeasureSpec(Math.max(0, columnHeight), MeasureSpec.EXACTLY), 0);
+                    } else {
+                        measureChildWithMargins(child, widthMeasureSpec, 0, MeasureSpec.makeMeasureSpec(heightSize, MeasureSpec.EXACTLY), 0);
+                    }
                 }
-                super.onMeasure(widthMeasureSpec, heightMeasureSpec);
             }
 
             @Override
-            protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-                super.onLayout(changed, left, top, right, bottom);
+            protected void onLayout(boolean changed, int l, int t, int r, int b) {
+                int width = r - l;
+                int height = b - t;
+                int paddingBottom = emojiPadding();
+                for (int i = 0; i < getChildCount(); i++) {
+                    View child = getChildAt(i);
+                    if (child.getVisibility() == GONE) {
+                        continue;
+                    }
+                    FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) child.getLayoutParams();
+                    int childWidth = child.getMeasuredWidth();
+                    int childHeight = child.getMeasuredHeight();
+                    int gravity = lp.gravity == -1 ? Gravity.TOP | Gravity.LEFT : lp.gravity;
+                    int childLeft;
+                    switch (gravity & Gravity.HORIZONTAL_GRAVITY_MASK) {
+                        case Gravity.CENTER_HORIZONTAL:
+                            childLeft = (width - childWidth) / 2 + lp.leftMargin - lp.rightMargin;
+                            break;
+                        case Gravity.RIGHT:
+                            childLeft = width - childWidth - lp.rightMargin;
+                            break;
+                        default:
+                            childLeft = lp.leftMargin;
+                    }
+                    int bottom = child == column ? height - paddingBottom : height;
+                    int childTop;
+                    if (enterView != null && enterView.isPopupView(child)) {
+                        childTop = height - paddingBottom;
+                    } else if ((gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.BOTTOM) {
+                        childTop = bottom - childHeight - lp.bottomMargin;
+                    } else if ((gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.CENTER_VERTICAL) {
+                        childTop = (bottom - childHeight) / 2 + lp.topMargin - lp.bottomMargin;
+                    } else {
+                        childTop = lp.topMargin;
+                    }
+                    child.layout(childLeft, childTop, childLeft + childWidth, childTop + childHeight);
+                }
+                notifyHeightChanged();
                 updateVisibleParts();
+            }
+
+            /** Room the emoji panel takes below the input bar while the keyboard is closed. */
+            private int emojiPadding() {
+                return enterView != null && measureKeyboardHeight() <= dp(20) ? enterView.getEmojiPadding() : 0;
             }
         };
         contentView.setBackgroundImage(Theme.getCachedWallpaper(), Theme.isWallpaperMotion());
@@ -197,7 +363,8 @@ public class RetroFakeChatActivity extends BaseFragment {
         listView.setLayoutManager(layoutManager);
         listView.setVerticalScrollBarEnabled(true);
         listView.setClipToPadding(false);
-        listView.setPadding(0, dp(4), 0, dp(3));
+        // Under the glass header the messages scroll behind the action bar, as in the chat.
+        listView.setPadding(0, dp(4) + (classicHeader ? 0 : headerHeight()), 0, dp(3));
         listView.setItemAnimator(null);
         listView.setSelectorDrawableColor(0);
         adapter = new ListAdapter(context);
@@ -219,27 +386,56 @@ public class RetroFakeChatActivity extends BaseFragment {
         createInputBar(context);
 
         updatePeople();
-        updateInputButtons();
         rebuild(true);
         return fragmentView;
     }
 
-    /** The classic input bar of a private chat: emoji button, "Message" field, attach and voice buttons, send when typing. */
+    /**
+     * The chat's own input bar ({@link ChatActivityEnterView}, as the popup reply window uses it without a chat). It
+     * follows Retrogram's input settings by itself; here it is only placed like ChatActivity places it: flat and full
+     * width for the classic bar, a rounded island floating over the wallpaper otherwise. Sending never reaches the
+     * network: {@link #onSend} takes the text before anything else sees it.
+     */
     private void createInputBar(Context context) {
-        View barShadow = new View(context);
-        barShadow.setBackgroundResource(R.drawable.compose_panel_shadow);
-        column.addView(barShadow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 2));
+        enterView = new ChatActivityEnterView(getParentActivity(), contentView, null, true) {
+            @Override
+            public boolean processSendingText(CharSequence text, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, SendMessageInternalParams internalParams) {
+                return onSend(text);
+            }
 
-        LinearLayout panel = new LinearLayout(context);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setBackgroundColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
-        column.addView(panel, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+            @Override
+            public void doneEditingMessage() {
+                finishEditing();
+            }
 
-        // "Edit message" panel above the field, shown while a message is being edited.
+            @Override
+            public void doneEditingMessage(boolean withMarkdown) {
+                finishEditing();
+            }
+
+            @Override
+            public void drawBackground(Canvas canvas, boolean withComposeShadowDrawable) {
+                // The island draws its own rounded background.
+                if (classicInput) {
+                    super.drawBackground(canvas, withComposeShadowDrawable);
+                }
+            }
+        };
+        enterView.setDelegate(new EnterViewDelegate());
+        enterView.setMinimumHeight(dp(51));
+        // Emoji only: a sticker or GIF picked from the panel would be sent for real.
+        enterView.setAllowStickersAndGifs(true, false, false);
+        // No schedule / silent send popup, and no voice or video recording: there is nowhere to send them.
+        enterView.setOnSendButtonLongClick(v -> true);
+        View recordButton = enterView.getAudioVideoButtonContainer();
+        if (recordButton != null) {
+            recordButton.setOnTouchListener((v, event) -> true);
+        }
+
+        // "Edit message" panel above the field, shown while a message is being edited (ChatActivity's top view).
         editPanel = new LinearLayout(context);
         editPanel.setOrientation(LinearLayout.HORIZONTAL);
         editPanel.setGravity(Gravity.CENTER_VERTICAL);
-        editPanel.setVisibility(View.GONE);
         ImageView editIcon = new ImageView(context);
         editIcon.setImageResource(R.drawable.group_edit);
         editIcon.setScaleType(ImageView.ScaleType.CENTER);
@@ -271,78 +467,227 @@ public class RetroFakeChatActivity extends BaseFragment {
         editClose.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), 1));
         editClose.setOnClickListener(v -> stopEditing());
         editPanel.addView(editClose, LayoutHelper.createLinear(52, 46));
-        panel.addView(editPanel, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 46));
+        enterView.addTopView(editPanel, 48);
 
-        LinearLayout bar = new LinearLayout(context);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.BOTTOM);
-        panel.addView(bar, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        if (classicInput) {
+            column.addView(enterView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        } else {
+            // The input island: rounded, inset from the sides and the bottom (ChatInputViewsContainer's sizes).
+            FrameLayout island = new FrameLayout(context);
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(Theme.getColor(Theme.key_chat_messagePanelBackground));
+            background.setCornerRadius(dp(22));
+            island.setBackground(background);
+            island.setClipToOutline(true);
+            island.addView(enterView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+            column.addView(island, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 7, 0, 7, 9));
+        }
+    }
 
-        int iconColor = Theme.getColor(Theme.key_glass_defaultIcon);
-        ChatActivityEnterViewAnimatedIconView emojiButton = new ChatActivityEnterViewAnimatedIconView(context);
-        emojiButton.setState(ChatActivityEnterViewAnimatedIconView.State.SMILE, false);
-        int padding = dp(7.5f);
-        emojiButton.setPadding(padding, padding, padding, padding);
-        emojiButton.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
-        emojiButton.setBackground(Theme.createInsetRoundRectDrawable(Theme.getColor(Theme.key_listSelector), dp(19), dp(1), dp(3)));
-        emojiButton.setContentDescription(getString(R.string.AccDescrEmojiButton));
-        emojiButton.setOnClickListener(v -> {
-            input.requestFocus();
-            AndroidUtilities.showKeyboard(input);
+    private class EnterViewDelegate implements ChatActivityEnterView.ChatActivityEnterViewDelegate {
+        @Override
+        public void onMessageSend(CharSequence message, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars) {
+        }
+
+        @Override
+        public void needSendTyping() {
+        }
+
+        @Override
+        public void onTextChanged(CharSequence text, boolean bigChange, boolean fromDraft) {
+        }
+
+        @Override
+        public void onTextSelectionChanged(int start, int end) {
+        }
+
+        @Override
+        public void onTextSpansChanged(CharSequence text) {
+        }
+
+        @Override
+        public void onAttachButtonHidden() {
+        }
+
+        @Override
+        public void onAttachButtonShow() {
+        }
+
+        @Override
+        public void onWindowSizeChanged(int size) {
+        }
+
+        @Override
+        public void onStickersTab(boolean opened) {
+        }
+
+        @Override
+        public void onMessageEditEnd(boolean loading) {
+        }
+
+        @Override
+        public void didPressAttachButton() {
+            openAttachMenu();
+        }
+
+        @Override
+        public void needStartRecordVideo(int state, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int ttl, long effectId, long stars) {
+        }
+
+        @Override
+        public void toggleVideoRecordingPause() {
+        }
+
+        @Override
+        public boolean isVideoRecordingPaused() {
+            return false;
+        }
+
+        @Override
+        public void needChangeVideoPreviewState(int state, float seekProgress) {
+        }
+
+        @Override
+        public void onSwitchRecordMode(boolean video) {
+        }
+
+        @Override
+        public void onPreAudioVideoRecord() {
+        }
+
+        @Override
+        public void needStartRecordAudio(int state) {
+        }
+
+        @Override
+        public void needShowMediaBanHint() {
+        }
+
+        @Override
+        public void onStickersExpandedChange() {
+        }
+
+        @Override
+        public void onUpdateSlowModeButton(View button, boolean show, CharSequence time) {
+        }
+
+        @Override
+        public void onSendLongClick() {
+        }
+
+        @Override
+        public void onAudioVideoInterfaceUpdated() {
+        }
+    }
+
+    // ---- attachments ----
+
+    /** The chat's attach sheet; picked photos (with the caption typed there) become photo messages. */
+    private void openAttachMenu() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        if (chatAttachAlert == null) {
+            chatAttachAlert = new ChatAttachAlert(getParentActivity(), this, false, false);
+            chatAttachAlert.setDelegate(new ChatAttachAlert.ChatAttachViewDelegate() {
+                @Override
+                public void didPressedButton(int button, boolean arg, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia, boolean forceDocument, long payStars) {
+                    if (getParentActivity() == null || chatAttachAlert == null) {
+                        return;
+                    }
+                    if (button == 8 || button == 7) {
+                        if (button != 8) {
+                            chatAttachAlert.dismiss(true);
+                        }
+                        HashMap<Object, Object> selected = chatAttachAlert.getPhotoLayout().getSelectedPhotos();
+                        ArrayList<Object> order = chatAttachAlert.getPhotoLayout().getSelectedPhotosOrder();
+                        ArrayList<MediaController.PhotoEntry> photos = new ArrayList<>();
+                        for (int a = 0; a < order.size(); a++) {
+                            Object object = selected.get(order.get(a));
+                            if (object instanceof MediaController.PhotoEntry) {
+                                photos.add((MediaController.PhotoEntry) object);
+                            }
+                        }
+                        addPhotos(photos);
+                    } else {
+                        chatAttachAlert.dismissWithButtonClick(button);
+                    }
+                }
+
+                @Override
+                public void doOnIdle(Runnable runnable) {
+                    NotificationCenter.getInstance(currentAccount).doOnIdle(runnable);
+                }
+            });
+        }
+        chatAttachAlert.setMaxSelectedPhotos(10, true);
+        chatAttachAlert.getPhotoLayout().loadGalleryPhotos();
+        if (enterView != null) {
+            enterView.closeKeyboard();
+            enterView.hidePopup(false);
+        }
+        chatAttachAlert.init();
+        showDialog(chatAttachAlert);
+    }
+
+    /** Copies the picked photos in (off the UI thread) and adds one photo message per picture, as the sender. */
+    private void addPhotos(ArrayList<MediaController.PhotoEntry> entries) {
+        if (entries.isEmpty()) {
+            return;
+        }
+        ArrayList<String> paths = new ArrayList<>();
+        ArrayList<Integer> orientations = new ArrayList<>();
+        ArrayList<String> captions = new ArrayList<>();
+        for (MediaController.PhotoEntry entry : entries) {
+            if (entry.isVideo) {
+                continue;
+            }
+            boolean edited = entry.imagePath != null;
+            paths.add(edited ? entry.imagePath : entry.path);
+            orientations.add(edited ? 0 : entry.orientation);
+            captions.add(entry.caption != null ? entry.caption.toString().trim() : "");
+            entry.reset();
+        }
+        if (paths.isEmpty()) {
+            BulletinFactory.of(this).createErrorBulletin(getString(R.string.RetroFakeChatPhotoError)).show();
+            return;
+        }
+        final int author = store.sender;
+        Utilities.globalQueue.postRunnable(() -> {
+            ArrayList<RetroFakeChatStore.Photo> imported = new ArrayList<>();
+            for (int i = 0; i < paths.size(); i++) {
+                RetroFakeChatStore.Photo photo = null;
+                try {
+                    photo = RetroFakeChatStore.importPhoto(paths.get(i), orientations.get(i));
+                } catch (Exception e) {
+                    FileLog.e("Retrogram: could not use the picked photo", e);
+                }
+                imported.add(photo);
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (store == null) {
+                    return;
+                }
+                boolean failed = false;
+                for (int i = 0; i < imported.size(); i++) {
+                    RetroFakeChatStore.Photo photo = imported.get(i);
+                    if (photo == null) {
+                        failed = true;
+                        continue;
+                    }
+                    RetroFakeChatStore.Message message = new RetroFakeChatStore.Message(author, captions.get(i), nextDate());
+                    message.photo = photo.path;
+                    message.photoWidth = photo.width;
+                    message.photoHeight = photo.height;
+                    store.messages.add(message);
+                }
+                store.save();
+                rebuild(true);
+                if (failed) {
+                    BulletinFactory.of(this).createErrorBulletin(getString(R.string.RetroFakeChatPhotoError)).show();
+                }
+            });
         });
-        bar.addView(emojiButton, LayoutHelper.createLinear(48, 48, Gravity.BOTTOM, 3, 0, 0, 0));
-
-        input = new EditTextBoldCursor(context);
-        input.setHint(getString(R.string.TypeMessage));
-        input.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setMaxLines(6);
-        input.setBackground(null);
-        input.setPadding(0, dp(11), 0, dp(12));
-        input.setTextColor(Theme.getColor(Theme.key_chat_messagePanelText));
-        input.setHintTextColor(Theme.getColor(Theme.key_chat_messagePanelHint));
-        input.setCursorColor(Theme.getColor(Theme.key_chat_messagePanelCursor));
-        input.setCursorSize(dp(20));
-        input.setCursorWidth(1.5f);
-        input.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                updateInputButtons();
-            }
-        });
-        bar.addView(input, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.BOTTOM, 3, 0, 0, 0));
-
-        // Look only, like the bar of a real chat: attachments and voice messages have nothing to do here.
-        ImageView attach = new ImageView(context);
-        attach.setImageResource(R.drawable.msg_input_attach2);
-        attach.setScaleType(ImageView.ScaleType.CENTER);
-        attach.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
-        attach.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        attachButton = attach;
-        bar.addView(attach, LayoutHelper.createLinear(48, 48, Gravity.BOTTOM));
-
-        ChatActivityEnterViewAnimatedIconView mic = new ChatActivityEnterViewAnimatedIconView(context, 24);
-        mic.setState(ChatActivityEnterViewAnimatedIconView.State.VOICE, false);
-        mic.setScaleType(ImageView.ScaleType.CENTER);
-        mic.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
-        mic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        micButton = mic;
-        bar.addView(mic, LayoutHelper.createLinear(48, 48, Gravity.BOTTOM));
-
-        sendButton = new ImageView(context);
-        sendButton.setScaleType(ImageView.ScaleType.CENTER);
-        sendButton.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_chat_messagePanelSend), PorterDuff.Mode.SRC_IN));
-        sendButton.setContentDescription(getString(R.string.Send));
-        sendButton.setOnClickListener(v -> send());
-        bar.addView(sendButton, LayoutHelper.createLinear(48, 48, Gravity.BOTTOM));
     }
 
     private void onMenu(int id) {
@@ -370,6 +715,7 @@ public class RetroFakeChatActivity extends BaseFragment {
                     stopEditing();
                     store.messages.clear();
                     store.save();
+                    store.cleanPhotos();
                     rebuild(false);
                 });
                 builder.setNegativeButton(getString(R.string.Cancel), null);
@@ -400,6 +746,7 @@ public class RetroFakeChatActivity extends BaseFragment {
         if (avatarContainer == null) {
             return;
         }
+        updateFakeUsers();
         RetroFakeChatStore.Person them = store.persons[RetroFakeChatStore.THEM];
         avatarContainer.setTitle(them.name);
         if (TextUtils.isEmpty(them.status)) {
@@ -414,6 +761,8 @@ public class RetroFakeChatActivity extends BaseFragment {
         swapItem.setSubtext(formatString(R.string.RetroFakeChatTypingAs, store.persons[store.sender].name));
         editThemItem.setText(formatString(R.string.RetroFakeChatEditPerson, them.name));
         editMeItem.setText(formatString(R.string.RetroFakeChatEditPerson, store.persons[RetroFakeChatStore.ME].name));
+        // Reactions show the people's names and avatars.
+        rebuild(false);
     }
 
     private void setAvatar(BackupImageView view, int person) {
@@ -596,54 +945,88 @@ public class RetroFakeChatActivity extends BaseFragment {
         });
     }
 
-    // ---- messages ----
 
-    private void updateInputButtons() {
-        if (sendButton == null) {
-            return;
+    /**
+     * The fake users behind the two people, for the avatars on reactions: the header person is registered (in memory
+     * only) because a bubble looks up the chat's user for reactions put by the other side.
+     */
+    private void updateFakeUsers() {
+        for (int person = 0; person < 2; person++) {
+            TLRPC.User user = fakeUsers[person];
+            if (user == null) {
+                user = new TLRPC.TL_user();
+                user.id = FAKE_USER_IDS[person];
+                fakeUsers[person] = user;
+            }
+            user.first_name = store.persons[person].name;
+            user.last_name = null;
+            if (avatarBitmaps[person] != null) {
+                // No file location: the image receiver shows this bitmap in place of a downloaded photo.
+                TLRPC.TL_userProfilePhoto photo = new TLRPC.TL_userProfilePhoto();
+                photo.strippedBitmap = new BitmapDrawable(org.telegram.messenger.ApplicationLoader.applicationContext.getResources(), avatarBitmaps[person]);
+                user.photo = photo;
+            } else {
+                user.photo = null;
+            }
         }
-        boolean has = input.length() > 0 && input.getText().toString().trim().length() > 0;
-        boolean showSend = has || editing != null;
-        sendButton.setImageResource(editing != null ? R.drawable.input_done : R.drawable.ic_send);
-        sendButton.setVisibility(showSend ? View.VISIBLE : View.GONE);
-        attachButton.setVisibility(showSend ? View.GONE : View.VISIBLE);
-        micButton.setVisibility(showSend ? View.GONE : View.VISIBLE);
+        MessagesController controller = MessagesController.getInstance(currentAccount);
+        if (controller.getUser(FAKE_USER_IDS[RetroFakeChatStore.THEM]) == null) {
+            controller.putUser(fakeUsers[RetroFakeChatStore.THEM], true);
+        }
     }
 
-    private void send() {
-        String text = input.getText().toString().trim();
-        if (editing != null) {
-            if (!text.isEmpty()) {
-                editing.text = text;
-                store.save();
-            }
-            stopEditing();
-            rebuild(false);
-            return;
-        }
-        if (text.isEmpty()) {
-            return;
-        }
+    // ---- messages ----
+
+    /** Time for a new message: now, but not before the last one, so the conversation stays in order. */
+    private int nextDate() {
         int now = (int) (System.currentTimeMillis() / 1000);
-        // Keep the conversation in order when an earlier message was given a later time.
         if (!store.messages.isEmpty()) {
             now = Math.max(now, store.messages.get(store.messages.size() - 1).date);
         }
-        store.messages.add(new RetroFakeChatStore.Message(store.sender, text, now));
-        store.save();
-        input.setText("");
-        rebuild(true);
+        return now;
     }
 
+    /** Called by the input bar in place of sending: adds the message as the current sender. */
+    private boolean onSend(CharSequence text) {
+        String value = text == null ? "" : text.toString().trim();
+        if (value.isEmpty() || store == null) {
+            return false;
+        }
+        store.messages.add(new RetroFakeChatStore.Message(store.sender, value, nextDate()));
+        store.save();
+        rebuild(true);
+        return true;
+    }
+
+    /** Puts the input bar into its "edit message" mode for a message (its text, or a photo's caption). */
     private void startEditing(RetroFakeChatStore.Message message) {
+        if (enterView == null) {
+            return;
+        }
+        if (editing != null) {
+            stopEditing();
+        }
         editing = message;
-        editPanelText.setText(Emoji.replaceEmoji(message.text.replace('\n', ' '), editPanelText.getPaint().getFontMetricsInt(), false));
-        editPanel.setVisibility(View.VISIBLE);
-        input.setText(message.text);
-        input.setSelection(input.length());
-        input.requestFocus();
-        AndroidUtilities.showKeyboard(input);
-        updateInputButtons();
+        CharSequence preview = TextUtils.isEmpty(message.text) ? getString(R.string.AttachPhoto) : message.text.replace('\n', ' ');
+        editPanelText.setText(Emoji.replaceEmoji(preview, editPanelText.getPaint().getFontMetricsInt(), false));
+        enterView.setEditingMessageObject(createMessageObject(message, 1), null, message.hasPhoto());
+        enterView.showTopView(true, true);
+    }
+
+    /** The input bar's done (check) button: keeps the new text. */
+    private void finishEditing() {
+        if (editing == null) {
+            enterView.setEditingMessageObject(null, null, false);
+            return;
+        }
+        CharSequence field = enterView.getFieldText();
+        String text = field == null ? "" : field.toString().trim();
+        if (!text.isEmpty() || editing.hasPhoto()) {
+            editing.text = text;
+            store.save();
+        }
+        stopEditing();
+        rebuild(false);
     }
 
     private void stopEditing() {
@@ -651,12 +1034,16 @@ public class RetroFakeChatActivity extends BaseFragment {
             return;
         }
         editing = null;
-        editPanel.setVisibility(View.GONE);
-        input.setText("");
-        updateInputButtons();
+        if (enterView != null) {
+            enterView.setEditingMessageObject(null, null, false);
+            enterView.hideTopView(true);
+        }
     }
 
-    /** Telegram's message menu (popup over the dimmed chat, the message on top of the dim). */
+    /**
+     * Telegram's message menu: the message lifted over the dimmed chat, the reactions bar and the actions under it.
+     * Reactions are put as the person the input bar sends as.
+     */
     private void showMessageMenu(View view, int position) {
         if (!(view instanceof ChatMessageCell) || position < 0 || position >= rowSource.size()) {
             return;
@@ -666,11 +1053,14 @@ public class RetroFakeChatActivity extends BaseFragment {
             return;
         }
         int other = message.author == RetroFakeChatStore.ME ? RetroFakeChatStore.THEM : RetroFakeChatStore.ME;
+        boolean right = message.author == RetroFakeChatStore.ME;
         ItemOptions options = ItemOptions.makeOptions(this, view);
-        options.add(R.drawable.msg_copy, getString(R.string.Copy), () -> {
-            AndroidUtilities.addToClipboard(message.text);
-            BulletinFactory.of(this).createCopyBulletin(getString(R.string.TextCopied)).show();
-        });
+        if (!TextUtils.isEmpty(message.text)) {
+            options.add(R.drawable.msg_copy, getString(R.string.Copy), () -> {
+                AndroidUtilities.addToClipboard(message.text);
+                BulletinFactory.of(this).createCopyBulletin(getString(R.string.TextCopied)).show();
+            });
+        }
         options.add(R.drawable.msg_edit, getString(R.string.Edit), () -> startEditing(message));
         options.add(R.drawable.msg_recent, getString(R.string.RetroFakeChatChangeTime), () -> changeTime(message));
         options.add(R.drawable.msg_replace, formatString(R.string.RetroFakeChatSendAs, store.persons[other].name), () -> {
@@ -684,12 +1074,119 @@ public class RetroFakeChatActivity extends BaseFragment {
             }
             store.messages.remove(message);
             store.save();
+            store.cleanPhotos();
             rebuild(false);
         });
-        if (message.author == RetroFakeChatStore.ME) {
+        if (right) {
             options.setGravity(Gravity.RIGHT);
         }
+        ReactionsContainerLayout reactionsLayout = null;
+        try {
+            reactionsLayout = addReactionsBar(options, message, rows.get(position), right);
+        } catch (Exception e) {
+            FileLog.e("Retrogram: no reactions bar for the fake chat", e);
+        }
         options.show();
+        if (reactionsLayout != null) {
+            reactionsLayout.startEnterAnimation(false);
+        }
+    }
+
+    /**
+     * Puts the chat's reactions bar above the menu card, sized as in the chat (a little wider than the card, scrolling
+     * past that), its bubbles hanging over the card's top edge.
+     */
+    private ReactionsContainerLayout addReactionsBar(ItemOptions options, RetroFakeChatStore.Message message, MessageObject object, boolean right) {
+        Context context = getContext();
+        ViewGroup card = options.getLayout();
+        if (context == null || card == null) {
+            return null;
+        }
+        ReactionsContainerLayout reactionsLayout = new ReactionsContainerLayout(ReactionsContainerLayout.TYPE_DEFAULT, this, context, currentAccount, getResourceProvider());
+        reactionsLayout.setPadding(dp(4), dp(4), dp(4), dp(22));
+        reactionsLayout.setDelegate(new ReactionsContainerLayout.ReactionsContainerDelegate() {
+            @Override
+            public void onReactionClicked(View v, ReactionsLayoutInBubble.VisibleReaction visibleReaction, boolean longpress, boolean addToRecent) {
+                options.dismiss();
+                toggleReaction(message, visibleReaction);
+            }
+
+            @Override
+            public void hideMenu() {
+                options.dismiss();
+            }
+        });
+        reactionsLayout.setMessage(object, null, true);
+        TLRPC.Reaction current = reactionFromKey(message.reactions[store.sender]);
+        reactionsLayout.setSelectedReaction(current != null ? ReactionsLayoutInBubble.VisibleReaction.fromTL(current) : null);
+
+        card.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int menuWidth = card.getMeasuredWidth();
+        // Turns the menu into a column of cards; the empty card it starts is not needed.
+        options.addSpaceGap();
+        ViewGroup layout = options.getLayout();
+        if (!(layout instanceof LinearLayout) || layout == card) {
+            return null;
+        }
+        layout.getChildAt(layout.getChildCount() - 1).setVisibility(View.GONE);
+        LinearLayout.LayoutParams cardParams = (LinearLayout.LayoutParams) card.getLayoutParams();
+        cardParams.width = LayoutHelper.WRAP_CONTENT;
+        cardParams.gravity = right ? Gravity.RIGHT : Gravity.LEFT;
+        card.setLayoutParams(cardParams);
+
+        int width = Math.min(reactionsLayout.getTotalWidth() + dp(8), menuWidth + dp(68));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(width, dp(52 + 22));
+        params.gravity = right ? Gravity.RIGHT : Gravity.LEFT;
+        params.bottomMargin = -dp(20);
+        layout.addView(reactionsLayout, 0, params);
+        return reactionsLayout;
+    }
+
+    /** Puts (or, if it is already there, takes back) the sender's reaction on a message. */
+    private void toggleReaction(RetroFakeChatStore.Message message, ReactionsLayoutInBubble.VisibleReaction reaction) {
+        String key = reactionKey(reaction);
+        if (key == null) {
+            return;
+        }
+        int person = store.sender;
+        message.reactions[person] = key.equals(message.reactions[person]) ? null : key;
+        store.save();
+        rebuild(false);
+    }
+
+    private static String reactionKey(ReactionsLayoutInBubble.VisibleReaction reaction) {
+        if (reaction == null) {
+            return null;
+        }
+        if (reaction.emojicon != null) {
+            return "e:" + reaction.emojicon;
+        }
+        if (reaction.documentId != 0) {
+            return "c:" + reaction.documentId;
+        }
+        return null;
+    }
+
+    private static TLRPC.Reaction reactionFromKey(String key) {
+        if (key == null || key.length() < 3) {
+            return null;
+        }
+        String value = key.substring(2);
+        if (key.startsWith("e:")) {
+            TLRPC.TL_reactionEmoji emoji = new TLRPC.TL_reactionEmoji();
+            emoji.emoticon = value;
+            return emoji;
+        }
+        if (key.startsWith("c:")) {
+            try {
+                TLRPC.TL_reactionCustomEmoji custom = new TLRPC.TL_reactionCustomEmoji();
+                custom.document_id = Long.parseLong(value);
+                return custom;
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     private void changeTime(RetroFakeChatStore.Message message) {
@@ -735,23 +1232,74 @@ public class RetroFakeChatActivity extends BaseFragment {
         }
     }
 
-    /** A text message the way ThemePreviewActivity builds its sample messages: local only, already read, no avatar. */
+    /**
+     * A message the way ThemePreviewActivity builds its sample messages (local only, already read, no avatar), in the
+     * header person's private chat. A photo points straight at its file (AyuGram's file location); reactions are laid
+     * out as in a private chat, each with the avatar of who put it.
+     */
     private MessageObject createMessageObject(RetroFakeChatStore.Message message, int id) {
         long selfId = UserConfig.getInstance(currentAccount).getClientUserId();
         boolean out = message.author == RetroFakeChatStore.ME;
         TLRPC.TL_message m = new TLRPC.TL_message();
         m.message = message.text;
         m.date = message.date;
-        m.dialog_id = 1;
+        m.dialog_id = FAKE_USER_IDS[RetroFakeChatStore.THEM];
         m.id = id;
         m.flags = out ? 259 : 256;
-        m.media = new TLRPC.TL_messageMediaEmpty();
         m.out = out;
         m.unread = false;
         m.from_id = new TLRPC.TL_peerUser();
         m.from_id.user_id = out ? selfId : 0;
         m.peer_id = new TLRPC.TL_peerUser();
         m.peer_id.user_id = selfId;
+        if (message.hasPhoto()) {
+            TLRPC.TL_photoSize size = new TLRPC.TL_photoSize();
+            size.type = "y";
+            size.w = message.photoWidth > 0 ? message.photoWidth : 500;
+            size.h = message.photoHeight > 0 ? message.photoHeight : 500;
+            size.size = (int) new java.io.File(message.photo).length();
+            size.location = new com.radolyn.ayugram.utils.AyuFileLocation(message.photo);
+            TLRPC.TL_messageMediaPhoto media = new TLRPC.TL_messageMediaPhoto();
+            media.flags = 1;
+            media.photo = new TLRPC.TL_photo();
+            media.photo.id = id;
+            media.photo.date = message.date;
+            media.photo.has_stickers = false;
+            media.photo.file_reference = new byte[0];
+            media.photo.sizes.add(size);
+            m.media = media;
+            m.flags |= TLRPC.MESSAGE_FLAG_HAS_MEDIA;
+            m.attachPath = message.photo;
+        } else {
+            m.media = new TLRPC.TL_messageMediaEmpty();
+        }
+        if (message.hasReactions()) {
+            String mine = message.reactions[RetroFakeChatStore.ME];
+            String theirs = message.reactions[RetroFakeChatStore.THEM];
+            boolean same = mine != null && mine.equals(theirs);
+            TLRPC.TL_messageReactions reactions = new TLRPC.TL_messageReactions();
+            TLRPC.Reaction myReaction = reactionFromKey(mine);
+            if (myReaction != null) {
+                // Own reactions are the "chosen" (highlighted) ones.
+                TLRPC.TL_reactionCount count = new TLRPC.TL_reactionCount();
+                count.reaction = myReaction;
+                count.count = same ? 2 : 1;
+                count.chosen = true;
+                count.chosen_order = 1;
+                count.flags |= 1;
+                reactions.results.add(count);
+            }
+            TLRPC.Reaction theirReaction = same ? null : reactionFromKey(theirs);
+            if (theirReaction != null) {
+                TLRPC.TL_reactionCount count = new TLRPC.TL_reactionCount();
+                count.reaction = theirReaction;
+                count.count = 1;
+                reactions.results.add(count);
+            }
+            if (!reactions.results.isEmpty()) {
+                m.reactions = reactions;
+            }
+        }
         MessageObject object = new MessageObject(currentAccount, m, true, false) {
             @Override
             public boolean needDrawAvatar() {
@@ -759,8 +1307,34 @@ public class RetroFakeChatActivity extends BaseFragment {
             }
         };
         object.eventId = 1;
+        object.reactionsChanged = true;
         object.resetLayout();
+        if (message.hasPhoto()) {
+            object.checkMediaExistance();
+        }
         return object;
+    }
+
+    /**
+     * The bubble shows the account's own avatar on the "chosen" reaction; it is the other made-up person who put it.
+     * Same number of avatars, so the reaction keeps its size.
+     */
+    private void applyReactionAvatars(ChatMessageCell cell, RetroFakeChatStore.Message message) {
+        String mine = message.reactions[RetroFakeChatStore.ME];
+        TLRPC.Reaction reaction = reactionFromKey(mine);
+        if (reaction == null || UserConfig.getInstance(currentAccount).getCurrentUser() == null) {
+            return;
+        }
+        ReactionsLayoutInBubble.ReactionButton button = cell.reactionsLayoutInBubble.getReactionButton(ReactionsLayoutInBubble.VisibleReaction.fromTL(reaction));
+        if (button == null) {
+            return;
+        }
+        ArrayList<TLObject> users = new ArrayList<>();
+        users.add(fakeUsers[RetroFakeChatStore.ME]);
+        if (mine.equals(message.reactions[RetroFakeChatStore.THEM])) {
+            users.add(fakeUsers[RetroFakeChatStore.THEM]);
+        }
+        button.setUsers(users);
     }
 
     /** The date pill object ChatActivity puts before the first message of a day. */
@@ -865,6 +1439,10 @@ public class RetroFakeChatActivity extends BaseFragment {
             cell.setFullyDraw(true);
             // bottomNear: the next (newer) message belongs to the same run; topNear: the previous one does.
             cell.setMessageObject(object, null, groupedWith(position, position + 1), groupedWith(position, position - 1), false);
+            RetroFakeChatStore.Message message = rowSource.get(position);
+            if (message != null && message.hasReactions()) {
+                applyReactionAvatars(cell, message);
+            }
         }
     }
 }
