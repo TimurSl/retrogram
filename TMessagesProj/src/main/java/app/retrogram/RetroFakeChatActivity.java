@@ -773,7 +773,7 @@ public class RetroFakeChatActivity extends BaseFragment {
             view.setImageBitmap(avatarBitmaps[person]);
         } else {
             AvatarDrawable drawable = new AvatarDrawable();
-            drawable.setInfo(AVATAR_COLOR_IDS[person], store.persons[person].name, null);
+            drawable.setInfo(FAKE_USER_IDS[person], store.persons[person].name, null);
             view.setImageDrawable(drawable);
         }
     }
