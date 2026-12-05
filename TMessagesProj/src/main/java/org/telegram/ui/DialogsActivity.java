@@ -14891,7 +14891,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final float factor1 = 1f - animatorSearchVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();
         final float factor3 = 1f - animatorDoneButtonVisible.getFloatValue();
-        final float factor = useHomeDrawer() ? 0f : factor1 * factor2 * factor3;
+        // Retrogram: the classic shell always has the drawer on, yet keeps the three-dots menu (RetroMainMenu) beside it.
+        final float factor = useHomeDrawer() && !app.retrogram.RetroLook.enabled() ? 0f : factor1 * factor2 * factor3;
         FragmentFloatingButton.setAnimatedVisibility(optionsItem, factor);
         updateHomeDrawerAvailability();
     }
