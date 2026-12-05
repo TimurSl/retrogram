@@ -4249,6 +4249,8 @@ public class ChatActivity extends BaseFragment implements
                 } else if (id == copy) {
                     SpannableStringBuilder str = new SpannableStringBuilder();
                     long previousUid = 0;
+                    // Retrogram: several messages are copied in Telegram Desktop's format (app.retrogram.RetroCopyFormat).
+                    ArrayList<MessageObject> retroCopyMessages = new ArrayList<>();
                     for (int a = 1; a >= 0; a--) {
                         ArrayList<Integer> ids = new ArrayList<>();
                         for (int b = 0; b < selectedMessagesCanCopyIds[a].size(); b++) {
@@ -4267,7 +4269,11 @@ public class ChatActivity extends BaseFragment implements
                             }
                             str.append(getMessageContent(messageObject, previousUid, ids.size() != 1 && (currentUser == null || !currentUser.self)));
                             previousUid = messageObject.getFromChatId();
+                            retroCopyMessages.add(messageObject);
                         }
+                    }
+                    if (retroCopyMessages.size() > 1 && app.retrogram.RetroCopyFormat.enabled()) {
+                        str = new SpannableStringBuilder(app.retrogram.RetroCopyFormat.format(retroCopyMessages));
                     }
                     if (str.length() != 0) {
                         AndroidUtilities.addToClipboard(str);

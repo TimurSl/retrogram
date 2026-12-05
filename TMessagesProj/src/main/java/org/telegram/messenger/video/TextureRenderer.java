@@ -1406,6 +1406,11 @@ public class TextureRenderer {
         } else if (entity.subType == 3) {
             editText.setFrameColor(0);
             editText.setTextColor(entity.color);
+        } else if (entity.subType == org.telegram.ui.Components.Paint.Views.TextPaintView.TYPE_CHAR_OUTLINE) {
+            // Retrogram: outline around each character, same colours as TextPaintView.updateColor().
+            editText.setFrameColor(0);
+            editText.setTextColor(entity.color);
+            editText.setStrokeColor(AndroidUtilities.computePerceivedBrightness(entity.color) >= .25f ? Color.BLACK : Color.WHITE);
         }
 
         editText.measure(View.MeasureSpec.makeMeasureSpec(entity.viewWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(entity.viewHeight, View.MeasureSpec.EXACTLY));

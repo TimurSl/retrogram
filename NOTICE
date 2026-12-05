@@ -26,6 +26,18 @@ Provenance notes
   * Graph Messenger is used only as a behavioural reference. No code from it is
     copied or decompiled.
 
+Bundled fonts
+-------------
+
+  TMessagesProj/src/main/assets/fonts/impact.ttf      Anton Regular (googlefonts/AntonFont),
+                                                      Copyright 2020 The Anton Project Authors, SIL OFL 1.1
+  TMessagesProj/src/main/assets/fonts/impact_cyr.ttf  Oswald at weight 700, cut down to the Cyrillic blocks
+                                                      (googlefonts/OswaldFont), Copyright 2016 The Oswald Project
+                                                      Authors, SIL OFL 1.1
+
+  These are the photo editor's "Impact" choice, an Impact look-alike; Microsoft's Impact font is not bundled.
+  The license text ships next to them as fonts/impact_OFL.txt. Neither font declares a Reserved Font Name.
+
 Third-party components (git submodules)
 ---------------------------------------
 

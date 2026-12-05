@@ -47,6 +47,24 @@ public class EditTextOutline extends EditTextBoldCursor {
         isFrameDirty = true;
         setFrameRoundRadius(dp(16));
         textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+        // Retrogram: round joins, so the character outline has no spikes at sharp corners.
+        textPaint.setStrokeJoin(Paint.Join.ROUND);
+        textPaint.setStrokeCap(Paint.Cap.ROUND);
+    }
+
+    // Retrogram: the cached outline must follow font and size changes, not only text and view size changes.
+    @Override
+    public void setTypeface(android.graphics.Typeface tf) {
+        super.setTypeface(tf);
+        mUpdateCachedBitmap = true;
+        invalidate();
+    }
+
+    @Override
+    public void setTextSize(int unit, float size) {
+        super.setTextSize(unit, size);
+        mUpdateCachedBitmap = true;
+        invalidate();
     }
 
     private float lastFrameRoundRadius;
@@ -85,6 +103,9 @@ public class EditTextOutline extends EditTextBoldCursor {
     }
 
     public void setStrokeColor(int strokeColor) {
+        if (mStrokeColor == strokeColor) {
+            return;
+        }
         mStrokeColor = strokeColor;
         mUpdateCachedBitmap = true;
         invalidate();
@@ -134,7 +155,8 @@ public class EditTextOutline extends EditTextBoldCursor {
                 mCanvas.setBitmap(mCache);
                 mCanvas.drawColor(0, PorterDuff.Mode.CLEAR);
 
-                float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f);
+                // Retrogram: thicker default (was textSize / 11.5), close to the classic meme outline.
+                float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 7f);
                 textPaint.setStrokeWidth(strokeWidth);
                 textPaint.setColor(mStrokeColor);
                 textPaint.setTextSize(getTextSize());

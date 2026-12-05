@@ -29,6 +29,7 @@ import xyz.nextalone.nagram.helper.MainMenuActions;
  * The chat list's "three dots" menu in retro mode, with the set of shortcuts the project owner asked for after Graph
  * Messenger (behaviour described from screenshots only, no Graph code): Saved Messages, Archive, Feed, Hashtags+,
  * Bookmarks, Games, Scan QR code, In-app browser. Graph's "AI chat bot" entry is left out on purpose.
+ * "Fake message" (the fake chat creator, {@link RetroFakeChatActivity}) was asked for separately.
  */
 public final class RetroMainMenu {
 
@@ -50,6 +51,8 @@ public final class RetroMainMenu {
                 () -> MainMenuActions.openItem(DrawerLayoutAdapter.nkbtnBookmarks, fragment, currentAccount));
         io.add(R.drawable.retro_menu_games, getString(R.string.RetroGames),
                 () -> fragment.presentFragment(new RetroGamesActivity()));
+        io.add(R.drawable.msg_message, getString(R.string.RetroFakeChat),
+                () -> fragment.presentFragment(new RetroFakeChatActivity()));
         io.add(R.drawable.msg_qrcode, getString(R.string.AuthAnotherClientScan),
                 () -> scanQr(fragment, currentAccount));
         io.add(R.drawable.web_browser, getString(R.string.InappBrowser),

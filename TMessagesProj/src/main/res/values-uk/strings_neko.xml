@@ -282,4 +282,20 @@
     <string name="RetroGames">Ігри</string>
     <string name="RetroGamesEmpty">У ваших чатах поки немає ігор. Тут з’являються ігри, які боти надсилали в чати, відкриті на цьому пристрої.</string>
     <string name="RetroGamesInfo">Ігри з чатів, збережених на цьому пристрої. Натисніть на гру, щоб відкрити її повідомлення, потім натисніть «Грати».</string>
+    <string name="RetroDesktopCopyFormat">Формат копіювання як у Desktop</string>
+    <string name="RetroDesktopCopyFormatInfo">Під час копіювання кількох повідомлень виходить такий самий текст, як у Telegram Desktop: заголовки «[дата] Ім’я in reply to Інший:» і цитати відповідей, повідомлення поспіль. Вимкнено: формат Android.</string>
+    <string name="RetroFakeChat">Фейкове повідомлення</string>
+    <string name="RetroFakeChatEmpty">Введіть повідомлення внизу. Натисніть на аватар біля поля введення або «Помінятися ролями» в меню, щоб писати від імені іншої людини. Натисніть на повідомлення, щоб змінити його.</string>
+    <string name="RetroFakeChatSwapRoles">Помінятися ролями</string>
+    <string name="RetroFakeChatTypingAs">Тепер ви пишете як %1$s</string>
+    <string name="RetroFakeChatEditPerson">Змінити: %1$s</string>
+    <string name="RetroFakeChatPersonThem">Співрозмовник</string>
+    <string name="RetroFakeChatPersonMe">Друга людина</string>
+    <string name="RetroFakeChatNickname">Нікнейм</string>
+    <string name="RetroFakeChatStatus">Статус (наприклад, у мережі)</string>
+    <string name="RetroFakeChatChangeTime">Змінити час</string>
+    <string name="RetroFakeChatSendAs">Відправник: %1$s</string>
+    <string name="RetroFakeChatPhotoError">Не вдалося використати це зображення.</string>
+    <string name="RetroFakeChatDefaultThem">Друг</string>
+    <string name="RetroFakeChatDefaultMe">Я</string>
 </resources>

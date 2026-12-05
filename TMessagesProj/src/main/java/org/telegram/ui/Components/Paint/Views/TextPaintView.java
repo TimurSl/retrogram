@@ -362,9 +362,15 @@ public class TextPaintView extends EntityView {
         return currentType;
     }
 
+    /** Retrogram: text type with a stroke around each character (meme style) instead of a frame behind the lines. */
+    public static final int TYPE_CHAR_OUTLINE = 4;
+    /** Number of text types the editors' style button cycles through: 0-2 frames, 3 plain, {@link #TYPE_CHAR_OUTLINE}. */
+    public static final int TYPE_COUNT = 5;
+
     public void updateColor() {
         editText.setShadowLayer(0, 0, 0, 0);
         int textColor = swatch.color;
+        editText.setStrokeColor(currentType == TYPE_CHAR_OUTLINE ? (AndroidUtilities.computePerceivedBrightness(swatch.color) >= .25f ? Color.BLACK : Color.WHITE) : Color.TRANSPARENT);
         if (currentType == 0) {
             editText.setFrameColor(swatch.color);
             textColor = AndroidUtilities.computePerceivedBrightness(swatch.color) >= .721f ? Color.BLACK : Color.WHITE;
