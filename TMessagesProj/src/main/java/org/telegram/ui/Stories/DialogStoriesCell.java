@@ -617,7 +617,7 @@ public class DialogStoriesCell extends FrameLayout implements NotificationCenter
         ArrayList<TL_stories.PeerStories> allStories = type == TYPE_ARCHIVE ? storiesController.getHiddenList() : storiesController.getDialogListStories();
         for (int i = 0; i < allStories.size(); i++) {
             long dialogId = DialogObject.getPeerDialogId(allStories.get(i).peer);
-            if (dialogId != UserConfig.getInstance(currentAccount).getClientUserId()) {
+            if (dialogId != UserConfig.getInstance(currentAccount).getClientUserId() && !app.retrogram.graph.PrivateChats.isHidden(currentAccount, dialogId)) { // Retrogram: hidden chats (WP 6.2)
                 items.add(new Item(dialogId));
             }
         }

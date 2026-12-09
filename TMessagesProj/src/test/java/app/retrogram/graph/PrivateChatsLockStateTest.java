@@ -116,6 +116,17 @@ public class PrivateChatsLockStateTest {
     }
 
     @Test
+    public void ownActivityDoesNotLock() {
+        PrivateChatsLockState s = new PrivateChatsLockState(0);
+        s.unlock("a", 0);
+        s.onOpened("a", 0);
+        s.onBackground(10);
+        s.cancelBackground();
+        assertFalse(s.onForeground(10 * MIN));
+        assertTrue(s.isUnlocked("a", 10 * MIN));
+    }
+
+    @Test
     public void lockAllAndLockOne() {
         PrivateChatsLockState s = new PrivateChatsLockState(MIN);
         s.unlock("a", 0);

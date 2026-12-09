@@ -132,6 +132,11 @@ public final class PrivateChatsLockState {
         return false;
     }
 
+    /** Forget the last {@link #onBackground}: the app only showed one of its own activities (picker, camera, permission dialog). */
+    public synchronized void cancelBackground() {
+        backgroundAt = 0;
+    }
+
     public synchronized void lockAll() {
         unlocked.clear();
     }

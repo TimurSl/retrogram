@@ -11,6 +11,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.UserConfig;
@@ -289,6 +290,15 @@ public final class PrivateChats {
     }
 
     private static void refresh(int account, long dialogId) {
+        // Folder / archive unread counters are kept by MessagesStorage; recount them without (or with) the hidden chats.
+        MessagesStorage storage = MessagesStorage.getInstance(account);
+        storage.getStorageQueue().postRunnable(() -> {
+            try {
+                storage.resetAllUnreadCounters(false);
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+        });
         AndroidUtilities.runOnUIThread(() -> {
             MessagesController mc = MessagesController.getInstance(account);
             mc.sortDialogs(null);
@@ -489,6 +499,14 @@ public final class PrivateChats {
         if (loaded && lockEnabled) {
             state.onBackground(now());
         }
+    }
+
+    /**
+     * {@code LaunchActivity.onActivityResult} / {@code onRequestPermissionsResult}: the pause was a picker, camera or permission
+     * dialog the app opened itself (they report back before onResume), so it does not lock chats. Telegram's own passcode does the same.
+     */
+    public static void onReturnedFromOwnActivity() {
+        state.cancelBackground();
     }
 
     /** {@code LaunchActivity.onResume()}: locks chats again after the timeout and covers a locked chat that is still on screen. */

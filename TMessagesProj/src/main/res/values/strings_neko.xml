@@ -624,7 +624,7 @@
     <string name="RetroPrivateChatUnlocked">Lock removed</string>
     <string name="RetroPrivateHiddenChats">Hidden chats</string>
     <string name="RetroPrivateHiddenEnabled">Hide chats</string>
-    <string name="RetroPrivateHiddenInfo">Hide a chat from its ⋮ menu. It disappears from the chat list, folders, the archive, search and the share list, and keeps receiving messages. To see hidden chats, long-press the chat list title or come back here, then enter the code. Unread counters of folders, stories and your other devices still show them.</string>
+    <string name="RetroPrivateHiddenInfo">Hide a chat from its ⋮ menu. It disappears from the chat list, folders, the archive, search and the share list, and keeps receiving messages. To see hidden chats, long-press the chat list title or come back here, then enter the code. Your other devices still show them.</string>
     <string name="RetroPrivateHiddenListInfo">Only you can open this list, with the code. Long-press a chat to unhide or lock it.</string>
     <string name="RetroPrivateHiddenWarning">Hidden chats are left out of this app\'s lists only. They stay in your account and are visible on your other devices and in other apps.</string>
     <string name="RetroPrivateHiddenNotifications">Notifications</string>

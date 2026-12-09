@@ -43,7 +43,7 @@ and reassess; until then everything below is clean-room.
 > | Wrong codes | 5 free tries, then 30 s × extra tries, max 10 min (in memory). |
 > | Fingerprint | Optional, `BiometricPrompt` with `BIOMETRIC_WEAK`, no crypto object (it only gates UI). |
 > | Locked chat notifications | Shown like chats behind the app passcode: no name, photo, text, reply action (`NotificationsController`: both message-string builders, `showOrUpdateNotification`, `showExtraNotifications` per dialog). |
-> | Hidden chats | Kept in `allDialogs` / `dialogs_dict` (still loaded, still receive messages) but skipped in `MessagesController.sortDialogs` for every derived list (folders, archive, forward, groups/users/channels) and in both filter-sort loops, plus `ShareAlert`, `DialogsChannelsAdapter`, `DialogsSearchAdapter` (local, global, recent, message search) and `MediaDataController.hints` (top people). Not filtered: folder unread badges, the stories row, the contacts list, other devices. |
+> | Hidden chats | Kept in `allDialogs` / `dialogs_dict` (still loaded, still receive messages) but skipped in `MessagesController.sortDialogs` for every derived list (folders, archive, forward, groups/users/channels) and in both filter-sort loops, plus `ShareAlert`, `DialogsChannelsAdapter`, `DialogsSearchAdapter` (local, global, recent, message search), `MediaDataController.hints` (top people), the stories row (`DialogStoriesCell`) and the folder / archive unread counters (`MessagesStorage.calcUnreadCounters` and `updateFiltersReadCounter`; hiding or unhiding recounts them). Not filtered: the contacts list, swiping between peers inside the story viewer, other devices. |
 > | Hidden chat notifications | Off (default: `getNotifyOverride` returns muted and `processNewMessages` skips them) or without name and text. |
 > | Revealing | Long-press the main chat list title (can be turned off), or Settings → Retrogram → Locked and hidden chats; both ask for the code. No drawer entry, so nothing on screen hints that hidden chats exist. |
 > | Settings | The page itself is behind the code once one is set. Turning a feature on without a code asks to set one first. |
@@ -51,8 +51,9 @@ and reassess; until then everything below is clean-room.
 >
 > Known gaps / to check on a device: callers that call methods on a `ChatActivity` right after `presentFragment` returned true now
 > talk to a fragment that is not created yet (the gate is on screen). The calls found are null-guarded, so nothing crashes, but
-> forwarding messages *into* a locked chat opens it after the code without the forward panel (the forward is dropped); returning from an external picker (gallery, files) counts as
-> leaving the app, so with "When I leave the chat" a locked chat is covered after attaching a file from the system picker.
+> a reply / forward panel asked for before the chat exists (forwarding *into* a locked chat) is kept and shown when the chat first resumes
+> (`ChatActivity.retroPendingFieldPanel`). Coming back from a picker, the camera or a permission dialog the app opened
+> (`onActivityResult` / `onRequestPermissionsResult`) does not count as leaving the app, as with Telegram's own passcode.
 
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 

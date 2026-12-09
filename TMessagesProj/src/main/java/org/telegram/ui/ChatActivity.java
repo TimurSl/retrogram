@@ -615,6 +615,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item toTheMessage;
     private ActionBarMenuItem.Item hideTitleItem;
     private ActionBarMenuItem.Item retroLockItem, retroHideItem; // Retrogram (WP 6.1 / 6.2)
+    private Runnable retroPendingFieldPanel; // Retrogram: a reply/forward panel asked for before the chat was created (WP 6.1)
     private ActionBarMenuItem.Item bookmarksItem;
     private ClippingImageView animatingImageView;
     private ThanosEffect chatListThanosEffect;
@@ -16262,6 +16263,19 @@ public class ChatActivity extends BaseFragment implements
 
     public void showFieldPanel(boolean show, MessageObject messageObjectToReply, MessageObject messageObjectToEdit, ArrayList<MessageObject> messageObjectsToForward, TLRPC.WebPage webPage, boolean notify, int scheduleDate, ReplyQuote quote, boolean cancel, long payStars, MessageSuggestionParams suggestionParams, boolean animated) {
         if (chatActivityEnterView == null) {
+            if (fragmentView == null && show) {
+                // Retrogram: asked before this chat exists (it waits behind the lock screen, app.retrogram.graph, WP 6.1),
+                // e.g. a forward into a locked chat: show the panel once the chat is created.
+                final MessageObject pReply = messageObjectToReply, pEdit = messageObjectToEdit;
+                final ArrayList<MessageObject> pForward = messageObjectsToForward;
+                final TLRPC.WebPage pWebPage = webPage;
+                final boolean pNotify = notify;
+                final int pSchedule = scheduleDate;
+                final ReplyQuote pQuote = quote;
+                final long pStars = payStars;
+                final MessageSuggestionParams pSuggestion = suggestionParams;
+                retroPendingFieldPanel = () -> showFieldPanel(true, pReply, pEdit, pForward, pWebPage, pNotify, pSchedule, pQuote, false, pStars, pSuggestion, false);
+            }
             return;
         }
 
@@ -32148,6 +32162,11 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (retroPendingFieldPanel != null && chatActivityEnterView != null) { // Retrogram (WP 6.1)
+            final Runnable pending = retroPendingFieldPanel;
+            retroPendingFieldPanel = null;
+            AndroidUtilities.runOnUIThread(pending);
+        }
         if (chatListView != null) {
             // Settings > Retrogram > Message menu delay may have changed while away.
             chatListView.setClickBeforeDoubleTapDelay(app.retrogram.RetroConfig.messageMenuDelayMs());

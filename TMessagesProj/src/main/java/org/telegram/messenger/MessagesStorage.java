@@ -2824,6 +2824,9 @@ public class MessagesStorage extends BaseController {
             while (cursor.next()) {
                 int folderId = cursor.intValue(1);
                 long did = cursor.longValue(0);
+                if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, did)) {
+                    continue; // Retrogram: hidden chats add nothing to folder or archive unread counters (WP 6.2)
+                }
                 int unread;
                 int mentions = 0;
                 if (isForum(did, FORUM_TYPE_CHAT | FORUM_TYPE_BOT | FORUM_TYPE_DIRECT)) {
@@ -6266,6 +6269,9 @@ public class MessagesStorage extends BaseController {
                     continue;
                 }
                 long did = array.keyAt(a);
+                if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, did)) {
+                    continue; // Retrogram: hidden chats are never counted (WP 6.2), see calcUnreadCounters
+                }
                 if (read) {
                     if (b == 0) {
                         dialogsWithUnread.remove(did);
