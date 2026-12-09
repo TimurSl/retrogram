@@ -93,6 +93,22 @@ and reassess; until then everything below is clean-room.
 > | UI | Settings → Retrogram → Voice changer (off by default). While on, the chat ⋮ menu has "Voice effect" (chats where you may send voice), which picks the effect and confirms with a bulletin. |
 > | Not changed | Round video messages, voice chats / calls, audio files. |
 
+> **WP 6.6 (special contacts / change log): written, unit tests for the change detection and the log (`ContactWatchTest`),
+> not run on a device.** Built without a device spec; no Graph Messenger code, resources or strings used.
+>
+> Code: `app.retrogram.graph` (`ContactWatchState` = last known profile per person and change detection; `ContactWatchLog` =
+> capped log and its file format; `ContactWatch` = settings, hooks, storage, notifications; `ContactWatchActivity` = settings
+> and log, or one person's log; `ContactWatchListActivity` = watched people; `ContactWatchUi` = chat menu entry).
+>
+> | Decision | Choice |
+> | :--- | :--- |
+> | What is logged | Name, username, profile photo (set / changed / removed or hidden), phone, online / offline transitions. Not bio (needs `users.getFullUser`, i.e. polling). |
+> | Source | Push only, nothing polled: `MessagesController.putUser` (server objects, not the cache, UI thread), and the main-thread handlers of `updateUserStatus`, `updateUserName`, `updateUserPhoto`, `updateUserPhone`. A contact's name is taken only from `updateUserName`, because the user object carries the name you saved. "Last seen recently" statuses (privacy) say nothing. Min users give only what they carry. |
+> | Baseline | The first value seen of each field logs nothing; adding a person takes the cached profile as baseline; online state is not stored, so the first status after a restart is a new baseline. An empty name or phone counts as unknown (privacy), a missing photo as "removed or hid". |
+> | Storage | `retro_contact_watch` prefs: watched set and last known profiles per Telegram user id; the log in `files/retro_contact_watch_<user id>.log`, one line per entry, appended on `Utilities.globalQueue`, capped at 2000 entries. Stopping watching keeps the person's log; the page's delete button clears it. |
+> | Notifications | Own channel "Contact watch". Profile changes on by default, coming online off. Never for hidden or locked chats (WP 6.1 / 6.2). Tapping opens the chat. |
+> | UI | Settings → Retrogram → Contact watch (off by default): switch, watched people, notification switches, the log (newest first, 500 shown, tap → profile). While on, a private chat's ⋮ menu has "Watch changes" / "Stop watching", with a bulletin linking to that person's log. Not in the drawer (yet). |
+
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 
 Verified against NagramXF (grep for the names in the first column returned nothing in `src/main`):

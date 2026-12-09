@@ -98,6 +98,8 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell autoReplyRow = cellGroup.appendCell(new ConfigCellText("RetroAutoReply", () -> presentFragment(new app.retrogram.graph.AutoReplySettingsActivity())));
     // Voice changer (app.retrogram.graph, WP 6.4).
     private final AbstractConfigCell voiceChangerRow = cellGroup.appendCell(new ConfigCellText("RetroVoiceChanger", () -> presentFragment(new app.retrogram.graph.VoiceChangerSettingsActivity())));
+    // Contact watch / change log (app.retrogram.graph, WP 6.6).
+    private final AbstractConfigCell contactWatchRow = cellGroup.appendCell(new ConfigCellText("RetroWatch", () -> presentFragment(new app.retrogram.graph.ContactWatchActivity(0))));
     private final AbstractConfigCell dividerPrivateChats = cellGroup.appendCell(new ConfigCellDivider());
 
     // XMPP client (app.retrogram.xmpp).

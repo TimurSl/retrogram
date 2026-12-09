@@ -6996,6 +6996,9 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         fromCache = fromCache && user.id / 1000 != 333 && user.id != 777000;
         TLRPC.User oldUser = users.get(user.id);
+        if (!fromCache && Looper.myLooper() == Looper.getMainLooper()) {
+            app.retrogram.graph.ContactWatch.onUser(currentAccount, user, false); // Retrogram: change log (WP 6.6)
+        }
         if (NaConfig.INSTANCE.getSaveLocalLastSeen().Bool() && user.id != getUserConfig().getClientUserId() && user.status instanceof TLRPC.TL_userStatusOffline) {
             int lastSeen = user.status.expires;
             if (lastSeen > 0) {
@@ -20557,6 +20560,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             currentUser.id = update.user_id;
                             currentUser.status = update.status;
                         }
+                        app.retrogram.graph.ContactWatch.onStatus(currentAccount, update.user_id, update.status); // Retrogram (WP 6.6)
                         TLRPC.User toDbUser = new TLRPC.TL_user();
                         toDbUser.id = update.user_id;
                         toDbUser.status = update.status;
@@ -20592,6 +20596,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TL_update.TL_updateUserName) {
                         TL_update.TL_updateUserName update = (TL_update.TL_updateUserName) baseUpdate;
                         TLRPC.User currentUser = getUser(update.user_id);
+                        app.retrogram.graph.ContactWatch.onName(currentAccount, update.user_id, update.first_name, update.last_name, update.usernames); // Retrogram (WP 6.6)
                         if (currentUser != null) {
                             if (!UserObject.isContact(currentUser)) {
                                 currentUser.first_name = update.first_name;
@@ -20671,6 +20676,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TL_update.TL_updateUserPhoto) {
                         TL_update.TL_updateUserPhoto update = (TL_update.TL_updateUserPhoto) baseUpdate;
                         TLRPC.User currentUser = getUser(update.user_id);
+                        app.retrogram.graph.ContactWatch.onPhoto(currentAccount, update.user_id, update.photo); // Retrogram (WP 6.6)
                         if (currentUser != null) {
                             currentUser.photo = update.photo;
                         }
@@ -20745,6 +20751,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     } else if (baseUpdate instanceof TL_update.TL_updateUserPhone) {
                         TL_update.TL_updateUserPhone update = (TL_update.TL_updateUserPhone) baseUpdate;
                         TLRPC.User currentUser = getUser(update.user_id);
+                        app.retrogram.graph.ContactWatch.onPhone(currentAccount, update.user_id, update.phone); // Retrogram (WP 6.6)
                         if (currentUser != null) {
                             currentUser.phone = update.phone;
                             Utilities.phoneBookQueue.postRunnable(() -> getContactsController().addContactToPhoneBook(currentUser, true));

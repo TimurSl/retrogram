@@ -141,6 +141,16 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Round video messages and calls keep your own voice
 - [ ] Long recording (2 min) with Chipmunk: no stutter in the recording timer, phone does not get warm (note device)
 
+**Contact watch (Settings > Retrogram > Contact watch; added 2026-12-09, not yet seen; use a second account as the watched person)**
+- [ ] Turn it on; in the chat with the second account ⋮ > Watch changes: a bulletin with "Change log" opens that person's (empty) log; the menu entry now reads Stop watching
+- [ ] On the second account change the first name, the username, the profile photo, then remove the photo: each appears in the log with old → new, newest first, and as a notification (Notify about profile changes on)
+- [ ] Second account in your contacts under another name: changing their real name is still logged (the saved name stays in the chat list)
+- [ ] Notify when they come online on: opening Telegram on the second account notifies "came online"; closing it logs "went offline" (when their last seen is visible to you)
+- [ ] Second account hides last seen: no online / offline entries appear
+- [ ] Hide or lock the chat with the second account: changes are still logged but no notification appears
+- [ ] Restart the app: the log and the watched list are still there; no burst of fake changes after the restart
+- [ ] Watched people: tap shows the person's log, long-press > Stop watching keeps their log; the delete button on a log clears it
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)

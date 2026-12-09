@@ -528,6 +528,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int retro_lock_chat = 2044; // Retrogram locked chats (WP 6.1)
     private final static int retro_hide_chat = 2045; // Retrogram hidden chats (WP 6.2)
     private final static int retro_voice_effect = 2046; // Retrogram voice changer (WP 6.4)
+    private final static int retro_watch_user = 2047; // Retrogram contact watch (WP 6.6)
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -616,6 +617,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item toTheMessage;
     private ActionBarMenuItem.Item hideTitleItem;
     private ActionBarMenuItem.Item retroLockItem, retroHideItem; // Retrogram (WP 6.1 / 6.2)
+    private ActionBarMenuItem.Item retroWatchItem; // Retrogram (WP 6.6)
     private Runnable retroPendingFieldPanel; // Retrogram: a reply/forward panel asked for before the chat was created (WP 6.1)
     private ActionBarMenuItem.Item bookmarksItem;
     private ClippingImageView animatingImageView;
@@ -5133,6 +5135,9 @@ public class ChatActivity extends BaseFragment implements
                 }
                 if (app.retrogram.graph.PrivateChats.isHiddenEnabled()) {
                     retroHideItem = headerItem.lazilyAddSubItem(retro_hide_chat, R.drawable.msg_archive_hide, app.retrogram.graph.PrivateChatsUi.hideItemText(currentAccount, dialog_id));
+                }
+                if (app.retrogram.graph.ContactWatch.isEnabled() && currentUser != null && !currentUser.bot && !UserObject.isUserSelf(currentUser) && !UserObject.isService(currentUser.id)) {
+                    retroWatchItem = headerItem.lazilyAddSubItem(retro_watch_user, R.drawable.msg_view_file, app.retrogram.graph.ContactWatchUi.itemText(currentAccount, currentUser.id)); // Retrogram (WP 6.6)
                 }
                 if (app.retrogram.graph.VoiceChanger.isEnabled() && (currentChat == null || ChatObject.canSendVoice(currentChat))) {
                     headerItem.lazilyAddSubItem(retro_voice_effect, R.drawable.msg_voice_unmuted, getString(R.string.RetroVoiceEffect)); // Retrogram (WP 6.4)
@@ -48563,6 +48568,8 @@ public class ChatActivity extends BaseFragment implements
             app.retrogram.graph.PrivateChatsUi.toggleLock(ChatActivity.this, dialog_id, retroLockItem);
         } else if (id == retro_hide_chat) {
             app.retrogram.graph.PrivateChatsUi.toggleHidden(ChatActivity.this, dialog_id, retroHideItem);
+        } else if (id == retro_watch_user) {
+            app.retrogram.graph.ContactWatchUi.toggle(ChatActivity.this, currentUser, retroWatchItem);
         } else if (id == retro_voice_effect) {
             app.retrogram.graph.VoiceChangerSettingsActivity.chooseEffect(ChatActivity.this);
         } else if (id == nkheaderbtn_zibi) {
