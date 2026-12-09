@@ -83,6 +83,8 @@ public class ChatLockGateActivity extends BaseFragment {
     private ImageView fingerprintButton;
     private boolean checking;
     private boolean done;
+    /** The fingerprint prompt opens by itself once per screen (on some devices it is an activity: cancelling it resumes us). */
+    private boolean biometricAutoShown;
 
     // setup
     private int setupType = PrivateChatsCode.TYPE_PIN;
@@ -546,7 +548,8 @@ public class ChatLockGateActivity extends BaseFragment {
         if (done || field == null) {
             return;
         }
-        if (canUseBiometric()) {
+        if (canUseBiometric() && !biometricAutoShown) {
+            biometricAutoShown = true;
             AndroidUtilities.runOnUIThread(this::showBiometricPrompt, 300);
         } else {
             AndroidUtilities.runOnUIThread(() -> {

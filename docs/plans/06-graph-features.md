@@ -50,7 +50,8 @@ and reassess; until then everything below is clean-room.
 > | Entry points to lock / hide | Chat ⋮ menu (only while the feature is on) and "Add chats" on both list screens. Not in the chat list's multi-select bar (yet). |
 >
 > Known gaps / to check on a device: callers that call methods on a `ChatActivity` right after `presentFragment` returned true now
-> talk to a fragment that is not created yet (the gate is on screen); returning from an external picker (gallery, files) counts as
+> talk to a fragment that is not created yet (the gate is on screen). The calls found are null-guarded, so nothing crashes, but
+> forwarding messages *into* a locked chat opens it after the code without the forward panel (the forward is dropped); returning from an external picker (gallery, files) counts as
 > leaving the app, so with "When I leave the chat" a locked chat is covered after attaching a file from the system picker.
 
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
