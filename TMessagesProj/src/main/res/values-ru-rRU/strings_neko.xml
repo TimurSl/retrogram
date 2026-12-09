@@ -408,4 +408,24 @@
     <string name="RetroAutoReplyErrorKeywords">Добавьте ключевое слово.</string>
     <string name="RetroAutoReplyErrorDays">Выберите хотя бы один день.</string>
     <string name="RetroAutoReplySaveChanges">Сохранить изменения?</string>
+    <string name="RetroVoiceChanger">Изменение голоса</string>
+    <string name="RetroVoiceChangerInfo">Меняет ваш голос во всех голосовых сообщениях, записанных в Retrogram. Эффект применяется до кодирования, поэтому предпрослушивание (закрепите запись, остановите, прослушайте) уже воспроизводит его. Пока функция включена, в меню ⋮ чата есть «Эффект голоса» для быстрого переключения. Видеосообщения в кружках не меняются.</string>
+    <string name="RetroVoiceEffect">Эффект голоса</string>
+    <string name="RetroVoiceEffectInfo">«Без эффекта» оставляет ваш голос, а пункт меню остаётся на месте.</string>
+    <string name="RetroVoiceEffectNone">Без эффекта</string>
+    <string name="RetroVoiceEffectHigher">Выше</string>
+    <string name="RetroVoiceEffectChipmunk">Бурундук</string>
+    <string name="RetroVoiceEffectLower">Ниже</string>
+    <string name="RetroVoiceEffectGiant">Великан</string>
+    <string name="RetroVoiceEffectRobot">Робот</string>
+    <string name="RetroVoiceEffectEcho">Эхо</string>
+    <string name="RetroVoiceEffectRadio">Старое радио</string>
+    <string name="RetroVoiceEffectOn">Голосовые сообщения: %1$s</string>
+    <string name="RetroVoiceEffectOff">Голосовые сообщения: ваш голос</string>
+    <string name="RetroVoiceTest">Попробовать</string>
+    <string name="RetroVoiceTestStart">Записать пробу</string>
+    <string name="RetroVoiceTestRecording">Запись… нажмите, чтобы прослушать</string>
+    <string name="RetroVoiceTestPlaying">Воспроизведение… нажмите, чтобы остановить</string>
+    <string name="RetroVoiceTestInfo">Записывает до %1$d секунд и воспроизводит их с выбранным эффектом. Ничего не сохраняется и не отправляется.</string>
+    <string name="RetroVoiceTestFailed">Не удалось использовать микрофон.</string>
 </resources>

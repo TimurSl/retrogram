@@ -407,4 +407,24 @@
     <string name="RetroAutoReplyErrorKeywords">Додайте ключове слово.</string>
     <string name="RetroAutoReplyErrorDays">Виберіть хоча б один день.</string>
     <string name="RetroAutoReplySaveChanges">Зберегти зміни?</string>
+    <string name="RetroVoiceChanger">Зміна голосу</string>
+    <string name="RetroVoiceChangerInfo">Змінює ваш голос у всіх голосових повідомленнях, записаних у Retrogram. Ефект застосовується до кодування, тож попереднє прослуховування (закріпіть запис, зупиніть, прослухайте) вже відтворює його. Поки функцію ввімкнено, у меню ⋮ чату є «Ефект голосу» для швидкого перемикання. Відеоповідомлення в кружечках не змінюються.</string>
+    <string name="RetroVoiceEffect">Ефект голосу</string>
+    <string name="RetroVoiceEffectInfo">«Без ефекту» залишає ваш голос, а пункт меню лишається на місці.</string>
+    <string name="RetroVoiceEffectNone">Без ефекту</string>
+    <string name="RetroVoiceEffectHigher">Вище</string>
+    <string name="RetroVoiceEffectChipmunk">Бурундук</string>
+    <string name="RetroVoiceEffectLower">Нижче</string>
+    <string name="RetroVoiceEffectGiant">Велетень</string>
+    <string name="RetroVoiceEffectRobot">Робот</string>
+    <string name="RetroVoiceEffectEcho">Луна</string>
+    <string name="RetroVoiceEffectRadio">Старе радіо</string>
+    <string name="RetroVoiceEffectOn">Голосові повідомлення: %1$s</string>
+    <string name="RetroVoiceEffectOff">Голосові повідомлення: ваш голос</string>
+    <string name="RetroVoiceTest">Спробувати</string>
+    <string name="RetroVoiceTestStart">Записати пробу</string>
+    <string name="RetroVoiceTestRecording">Запис… натисніть, щоб прослухати</string>
+    <string name="RetroVoiceTestPlaying">Відтворення… натисніть, щоб зупинити</string>
+    <string name="RetroVoiceTestInfo">Записує до %1$d секунд і відтворює їх з вибраним ефектом. Нічого не зберігається й не надсилається.</string>
+    <string name="RetroVoiceTestFailed">Не вдалося використати мікрофон.</string>
 </resources>

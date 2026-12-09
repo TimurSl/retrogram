@@ -1166,6 +1166,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private Runnable recordStartRunnable;
     private DispatchQueue recordQueue;
     private DispatchQueue fileEncodingQueue;
+    private app.retrogram.graph.VoiceEffect retroVoiceEffect; // Retrogram: voice changer (WP 6.4), one per recording
     private Runnable recordRunnable = new Runnable() {
         @Override
         public void run() {
@@ -1182,6 +1183,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 int len = audioRecorder.read(buffer, buffer.capacity());
                 if (len > 0) {
                     buffer.limit(len);
+                    if (retroVoiceEffect != null) {
+                        retroVoiceEffect.process(buffer, len); // Retrogram: voice changer, before the waveform and the encoder (WP 6.4)
+                    }
                     double sum = 0;
                     try {
                         long newSamplesCount = samplesCount + len / 2;
@@ -5247,6 +5251,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 //                        MediaDataController.getInstance(recordingCurrentAccount).pushDraftVoiceMessage(recordDialogId, recordTopicId, null);
 //
                         audioRecorder = new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
+                        retroVoiceEffect = app.retrogram.graph.VoiceChanger.newEffect(sampleRate); // Retrogram: voice changer (WP 6.4)
                         recordStartTime = System.currentTimeMillis();
                         writtenFrame = 0;
                         samplesCount = 0;
@@ -5350,6 +5355,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
                 audioRecorderPaused = false;
                 audioRecorder = new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
+                retroVoiceEffect = app.retrogram.graph.VoiceChanger.newEffect(sampleRate); // Retrogram: voice changer (WP 6.4)
                 recordStartTime = System.currentTimeMillis();
                 recordTimeCount = 0;
                 writtenFrame = 0;

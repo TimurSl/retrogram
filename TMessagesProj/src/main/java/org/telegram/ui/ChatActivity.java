@@ -527,6 +527,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_unigif_add_video = 2043; // Retrogram UniGif (WP U.11)
     private final static int retro_lock_chat = 2044; // Retrogram locked chats (WP 6.1)
     private final static int retro_hide_chat = 2045; // Retrogram hidden chats (WP 6.2)
+    private final static int retro_voice_effect = 2046; // Retrogram voice changer (WP 6.4)
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -5132,6 +5133,9 @@ public class ChatActivity extends BaseFragment implements
                 }
                 if (app.retrogram.graph.PrivateChats.isHiddenEnabled()) {
                     retroHideItem = headerItem.lazilyAddSubItem(retro_hide_chat, R.drawable.msg_archive_hide, app.retrogram.graph.PrivateChatsUi.hideItemText(currentAccount, dialog_id));
+                }
+                if (app.retrogram.graph.VoiceChanger.isEnabled() && (currentChat == null || ChatObject.canSendVoice(currentChat))) {
+                    headerItem.lazilyAddSubItem(retro_voice_effect, R.drawable.msg_voice_unmuted, getString(R.string.RetroVoiceEffect)); // Retrogram (WP 6.4)
                 }
             }
             if (muteItem == null) {
@@ -48559,6 +48563,8 @@ public class ChatActivity extends BaseFragment implements
             app.retrogram.graph.PrivateChatsUi.toggleLock(ChatActivity.this, dialog_id, retroLockItem);
         } else if (id == retro_hide_chat) {
             app.retrogram.graph.PrivateChatsUi.toggleHidden(ChatActivity.this, dialog_id, retroHideItem);
+        } else if (id == retro_voice_effect) {
+            app.retrogram.graph.VoiceChangerSettingsActivity.chooseEffect(ChatActivity.this);
         } else if (id == nkheaderbtn_zibi) {
             getMessageHelper().createDeleteHistoryAlert(ChatActivity.this, currentChat, forumTopic, mergeDialogId, themeDelegate);
         } else if (id == nkbtn_clearDeleted) {

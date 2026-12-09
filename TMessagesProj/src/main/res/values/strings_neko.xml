@@ -693,4 +693,24 @@
     <string name="RetroAutoReplyErrorKeywords">Add a keyword.</string>
     <string name="RetroAutoReplyErrorDays">Choose at least one day.</string>
     <string name="RetroAutoReplySaveChanges">Save changes?</string>
+    <string name="RetroVoiceChanger">Voice changer</string>
+    <string name="RetroVoiceChangerInfo">Changes your voice in every voice message recorded in Retrogram. The effect is applied before the message is encoded, so the preview (lock the recording, stop, listen) already plays it. While this is on, the chat ⋮ menu has Voice effect to switch quickly. Round video messages are not changed.</string>
+    <string name="RetroVoiceEffect">Voice effect</string>
+    <string name="RetroVoiceEffectInfo">None keeps your own voice and leaves the menu entry in place.</string>
+    <string name="RetroVoiceEffectNone">None</string>
+    <string name="RetroVoiceEffectHigher">Higher</string>
+    <string name="RetroVoiceEffectChipmunk">Chipmunk</string>
+    <string name="RetroVoiceEffectLower">Lower</string>
+    <string name="RetroVoiceEffectGiant">Giant</string>
+    <string name="RetroVoiceEffectRobot">Robot</string>
+    <string name="RetroVoiceEffectEcho">Echo</string>
+    <string name="RetroVoiceEffectRadio">Old radio</string>
+    <string name="RetroVoiceEffectOn">Voice messages: %1$s</string>
+    <string name="RetroVoiceEffectOff">Voice messages: your own voice</string>
+    <string name="RetroVoiceTest">Try it</string>
+    <string name="RetroVoiceTestStart">Record a test</string>
+    <string name="RetroVoiceTestRecording">Recording… tap to play</string>
+    <string name="RetroVoiceTestPlaying">Playing… tap to stop</string>
+    <string name="RetroVoiceTestInfo">Records up to %1$d seconds and plays them back with the chosen effect. Nothing is saved or sent.</string>
+    <string name="RetroVoiceTestFailed">Couldn\'t use the microphone.</string>
 </resources>

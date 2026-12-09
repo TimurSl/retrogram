@@ -77,6 +77,22 @@ and reassess; until then everything below is clean-room.
 > Known gaps / to check on a device: replies are text only; forum topics rely on the server putting a reply in the replied
 > message's topic; an account that is not the active one answers only while its connection is up (as with its notifications).
 
+> **WP 6.4 (voice changer): written, DSP unit tests (`VoiceEffectTest`: pitch lands on the expected frequency, output
+> independent of buffer sizes, silence stays silent, echo timing, band limits, no wrap-around on loud input), not run on a
+> device, CPU not measured on the SM6375 yet.** Built without a device spec; no Graph Messenger code, resources or strings used.
+>
+> Code: `app.retrogram.graph` (`VoiceEffect` = the DSP, plain Java; `VoiceChanger` = settings and the factory the
+> recorders call; `VoiceChangerSettingsActivity` = settings, effect list, record-and-play test, chat menu chooser).
+>
+> | Decision | Choice |
+> | :--- | :--- |
+> | Where | On the 48 kHz mono 16-bit PCM before Opus, in both recorders: `MediaController.recordRunnable` (classic, before the waveform is taken) and NagramX's `AudioCapture.encodeFrame` (after RNNoise). One effect instance per recording (created where the `AudioRecord` is made; a resumed recording starts a fresh one). |
+> | Preview | Comes free: the effect is in the file, so Telegram's own lock → stop → listen preview plays it. The settings page also has a test that records up to 5 s and plays it back (nothing saved or sent). |
+> | Effects | None, Higher (×1.4), Chipmunk (×1.8), Lower (×0.75), Giant (×0.55): delay-line pitch shifter, two taps half a 42 ms window apart with complementary raised-cosine gains (formants move with the pitch). Robot: 55 Hz ring modulator + 5 ms comb. Echo: 220 ms, 45 % feedback. Old radio: 500–3000 Hz band-pass (RBJ biquads) + drive. Soft limiter instead of hard clipping. |
+> | Java, not native | The work is a few multiply-adds per sample at 48 kHz on a background thread; port to C beside `audio.c` only if the Phase 7 measurement says so. |
+> | UI | Settings → Retrogram → Voice changer (off by default). While on, the chat ⋮ menu has "Voice effect" (chats where you may send voice), which picks the effect and confirms with a bulletin. |
+> | Not changed | Round video messages, voice chats / calls, audio files. |
+
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 
 Verified against NagramXF (grep for the names in the first column returned nothing in `src/main`):

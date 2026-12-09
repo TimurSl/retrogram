@@ -132,6 +132,15 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Switch on a rule row toggles it; long-press offers Turn off / Move up / Delete; "Forget who was answered" lets the same sender get a reply again
 - [ ] Premium account: "Telegram Business away message" opens Telegram's own away message settings
 
+**Voice changer (Settings > Retrogram > Voice changer; added 2026-12-09, not yet heard)**
+- [ ] Record a test: asks for the microphone once; records up to 5 s (tap to stop early), then plays it back with the chosen effect; each effect sounds as named, no clicks or crackle
+- [ ] With the switch on and Robot chosen, record a voice message: the lock → stop → listen preview already sounds robotic; the sent message does too, on another device
+- [ ] Same with the new recorder (AudioRecorderV2) on and off on the audio recorder settings page, and with noise suppression on
+- [ ] Pause and resume a locked recording: the effect continues after resuming
+- [ ] Chat ⋮ > Voice effect: the list shows a check at the current effect; picking one shows "Voice messages: …"; None gives your own voice back
+- [ ] Round video messages and calls keep your own voice
+- [ ] Long recording (2 min) with Chipmunk: no stutter in the recording timer, phone does not get warm (note device)
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)

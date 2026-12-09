@@ -74,6 +74,8 @@ final class AudioCapture {
     private final ByteBuffer frameBuffer = ByteBuffer.allocateDirect(FRAME_BYTES)
             .order(ByteOrder.nativeOrder());
     private AudioRecorderNative encoder;
+    /** Retrogram: voice changer (WP 6.4), used on the encoder thread only. */
+    private final app.retrogram.graph.VoiceEffect voiceEffect = app.retrogram.graph.VoiceChanger.newEffect(SAMPLE_RATE);
     private AudioNoiseSuppressor noiseSuppressor;
     private Exception encoderFailure;
     private boolean encodingFinished;
@@ -329,6 +331,9 @@ final class AudioCapture {
             }
             frameBuffer.position(0);
             frameBuffer.limit(byteCount);
+        }
+        if (voiceEffect != null) {
+            voiceEffect.process(frameBuffer, byteCount); // Retrogram: voice changer, after noise suppression (WP 6.4)
         }
         if (encoder == null || encoder.writeFrame(frameBuffer, byteCount) == 0) {
             throw new IllegalStateException("Native Opus encoding failed");
