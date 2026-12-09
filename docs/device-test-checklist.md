@@ -151,6 +151,16 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Restart the app: the log and the watched list are still there; no burst of fake changes after the restart
 - [ ] Watched people: tap shows the person's log, long-press > Stop watching keeps their log; the delete button on a log clears it
 
+**Download manager (Settings > Retrogram > Download manager; added 2026-12-09, not yet seen)**
+- [ ] Start downloading two big files from chats: both appear under Downloading with percent and size, updating every second; tap pauses / resumes one; Pause all / Resume all work; Telegram's downloads tab in search shows the same state
+- [ ] Long-press a running download > Cancel download: it disappears and the partial file is gone (chat shows the download button again)
+- [ ] Turn on Only on Wi-Fi, switch to mobile data: running downloads pause and show "Waiting for Wi-Fi"; a file paused by hand stays "Paused"; back on Wi-Fi only the waiting ones continue
+- [ ] On mobile data with Only on Wi-Fi, tap a file in a chat: a bulletin says it waits for Wi-Fi; in the manager, Download now starts it anyway
+- [ ] Only at certain hours with a window starting in two minutes: downloads wait, then start by themselves when the window opens (app open)
+- [ ] Restart the app while files wait: after the restart they still wait and continue when allowed
+- [ ] Finished: tap opens the file; Save all to device puts photos and videos in the gallery and documents in Downloads, with a "Files saved" bulletin; Show in chat jumps to the message; Delete file removes it
+- [ ] Drawer: enable "Download manager" and "Contact watch" in the sidebar manager; both open their screens
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)

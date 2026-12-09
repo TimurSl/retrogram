@@ -107,7 +107,22 @@ and reassess; until then everything below is clean-room.
 > | Baseline | The first value seen of each field logs nothing; adding a person takes the cached profile as baseline; online state is not stored, so the first status after a restart is a new baseline. An empty name or phone counts as unknown (privacy), a missing photo as "removed or hid". |
 > | Storage | `retro_contact_watch` prefs: watched set and last known profiles per Telegram user id; the log in `files/retro_contact_watch_<user id>.log`, one line per entry, appended on `Utilities.globalQueue`, capped at 2000 entries. Stopping watching keeps the person's log; the page's delete button clears it. |
 > | Notifications | Own channel "Contact watch". Profile changes on by default, coming online off. Never for hidden or locked chats (WP 6.1 / 6.2). Tapping opens the chat. |
-> | UI | Settings → Retrogram → Contact watch (off by default): switch, watched people, notification switches, the log (newest first, 500 shown, tap → profile). While on, a private chat's ⋮ menu has "Watch changes" / "Stop watching", with a bulletin linking to that person's log. Not in the drawer (yet). |
+> | UI | Settings → Retrogram → Contact watch (off by default): switch, watched people, notification switches, the log (newest first, 500 shown, tap → profile). While on, a private chat's ⋮ menu has "Watch changes" / "Stop watching", with a bulletin linking to that person's log. Drawer item "Contact watch" (hidden by default; enable it in the sidebar manager). |
+
+> **WP 6.5 (download manager): written, unit tests for the rules and the pause / resume planning (`DownloadPolicyTest`),
+> not run on a device.** Built without a device spec; no Graph Messenger code, resources or strings used.
+>
+> Code: `app.retrogram.graph` (`DownloadPolicy` = rules and planning, plain Java; `DownloadManager` = settings, network and
+> clock watching, enforcement, user actions; `DownloadManagerActivity` = the screen).
+>
+> | Decision | Choice |
+> | :--- | :--- |
+> | List | Telegram's own manual-download list (`DownloadController.downloadingFiles` / `recentDownloadingFiles`: files you tapped to download, kept in `downloading_documents` across restarts). No second queue. Auto-download is left to Telegram's data settings. |
+> | Pause / resume / cancel | Pause = `FileLoader.cancelLoadFile(document)` (keeps the partial file; the item stays in the list), resume = `FileLoader.loadFile(document, message, PRIORITY_NORMAL, 0)`, cancel / delete = `DownloadController.deleteRecentFiles` (stops, deletes the file, drops the row). Pause all / resume all. |
+> | Rules | "Only on Wi-Fi" (Wi-Fi or Ethernet transport, `ConnectivityManager.registerDefaultNetworkCallback`) and "Only at certain hours" (window, may cross midnight; checked every 30 s while on). While a rule says no, running downloads are paused and remembered as held (per Telegram user id, stored); when it allows, only held ones resume, never ones you paused. A download started while a rule says no is held at once with a bulletin; resuming one by hand in the manager lets it through ("Download now"). |
+> | Saving | "Save to device" / "Save all to device" use `MediaController.saveFilesFromMessages` (photos and videos to the gallery, other files to Downloads), as Telegram's multi-select save does. |
+> | Where | Settings → Retrogram → Download manager, and a drawer item (hidden by default, enable in the sidebar manager). Telegram's own downloads tab in search keeps working on the same list. |
+> | Limits | Downloads run only while the app runs (a night window needs the app alive, e.g. NagramX's keep-alive). Only documents (the list Telegram keeps): photos opened in chats are not listed. No per-file priority or speed limit. |
 
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 

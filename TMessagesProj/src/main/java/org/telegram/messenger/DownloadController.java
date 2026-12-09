@@ -1521,6 +1521,7 @@ public class DownloadController extends BaseController implements NotificationCe
                 });
             }
             getNotificationCenter().postNotificationName(NotificationCenter.onDownloadingFilesChanged);
+            app.retrogram.graph.DownloadManager.onDownloadStarted(currentAccount, parentObject); // Retrogram: download rules (WP 6.5)
         });
     }
 
@@ -1677,6 +1678,7 @@ public class DownloadController extends BaseController implements NotificationCe
 
                 recentDownloadingFiles.clear();
                 recentDownloadingFiles.addAll(recentlyDownloadedMessages);
+                app.retrogram.graph.DownloadManager.onListLoaded(currentAccount); // Retrogram: download rules (WP 6.5)
             });
         });
     }

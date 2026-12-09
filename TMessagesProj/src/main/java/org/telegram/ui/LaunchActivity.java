@@ -2022,6 +2022,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         } else if (id == DrawerLayoutAdapter.nkbtnXmpp) {
             presentFragment(new app.retrogram.xmpp.ui.XmppChatsActivity());
             drawerLayoutContainer.closeDrawer(false);
+        } else if (id == DrawerLayoutAdapter.nkbtnDownloads) { // Retrogram (WP 6.5)
+            presentFragment(new app.retrogram.graph.DownloadManagerActivity());
+            drawerLayoutContainer.closeDrawer(false);
+        } else if (id == DrawerLayoutAdapter.nkbtnContactWatch) { // Retrogram (WP 6.6)
+            presentFragment(new app.retrogram.graph.ContactWatchActivity(0));
+            drawerLayoutContainer.closeDrawer(false);
         } else if (id == DrawerLayoutAdapter.nkbtnQrCode) {
             Bundle qrArgs = new Bundle();
             qrArgs.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());

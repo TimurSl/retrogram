@@ -27,7 +27,7 @@ Retrogram decision: reuse | build | reject  (+ reason)
 | Hidden chats / contacts | listed | build (WP 6.2) | `hidden-chats.md` | not written; **chats built without a spec** (contacts not hidden) |
 | Auto-reply | listed | build (WP 6.3); compare with Business quick replies | `auto-reply.md` | not written; **built without a spec** (Premium users get a link to Business away messages) |
 | Voice changer for voice notes | listed | build (WP 6.4) | `voice-changer.md` | not written; **built without a spec** |
-| Download manager (queue, pause/resume, save) | listed | build (WP 6.5) | `download-manager.md` | not written |
+| Download manager (queue, pause/resume, save) | listed | build (WP 6.5) | `download-manager.md` | not written; **built without a spec** (on Telegram's own download list) |
 | Special contacts / contact change log | reported | build (WP 6.6) | `special-contacts.md` | not written; **built without a spec** (no bio, no polling) |
 | Ghost mode drawer toggle | reported | reuse NagramXF ghost mode (WP 6.7) | `ghost-mode.md` | not written |
 | Chat categories | reported | compare with folders (WP 6.8) | `chat-categories.md` | not written |

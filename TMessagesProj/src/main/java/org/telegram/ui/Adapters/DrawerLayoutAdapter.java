@@ -68,6 +68,8 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter imple
     public static int nkbtnFeatures = 1015;
     public static int nkbtnQrCode = 1016;
     public static int nkbtnXmpp = 1017;
+    public static int nkbtnDownloads = 1018; // Retrogram download manager (WP 6.5)
+    public static int nkbtnContactWatch = 1019; // Retrogram contact watch (WP 6.6)
     public static final int PLUGIN_ITEM_ID_BASE = 20000;
     public DrawerLayoutAdapter(Context context, SideMenultItemAnimator animator, DrawerLayoutContainer drawerLayoutContainer) {
         mContext = context;
@@ -406,6 +408,10 @@ public class DrawerLayoutAdapter extends RecyclerListView.SelectionAdapter imple
             return new Item(nkbtnQrCode, LocaleController.getString(R.string.QrCode), R.drawable.msg_qrcode);
         } else if (id == nkbtnXmpp) {
             return new Item(nkbtnXmpp, LocaleController.getString(R.string.XmppDrawer), R.drawable.msg_discussion);
+        } else if (id == nkbtnDownloads) {
+            return new Item(nkbtnDownloads, LocaleController.getString(R.string.RetroDownloads), R.drawable.msg_download);
+        } else if (id == nkbtnContactWatch) {
+            return new Item(nkbtnContactWatch, LocaleController.getString(R.string.RetroWatch), R.drawable.msg_view_file);
         } else if (id == nkbtnInvite) {
             return new Item(nkbtnInvite, LocaleController.getString(R.string.InviteFriends), R.drawable.msg_invited);
         } else if (id == nkbtnFeatures) {

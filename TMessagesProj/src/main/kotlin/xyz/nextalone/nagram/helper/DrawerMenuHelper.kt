@@ -63,6 +63,8 @@ object DrawerMenuHelper {
         Entry(DrawerLayoutAdapter.nkbtnInvite, R.string.InviteFriends, R.drawable.msg_invited),
         Entry(DrawerLayoutAdapter.nkbtnFeatures, R.string.TelegramFeatures, R.drawable.msg_help),
         Entry(DrawerLayoutAdapter.nkbtnXmpp, R.string.XmppDrawer, R.drawable.msg_discussion),
+        Entry(DrawerLayoutAdapter.nkbtnDownloads, R.string.RetroDownloads, R.drawable.msg_download),
+        Entry(DrawerLayoutAdapter.nkbtnContactWatch, R.string.RetroWatch, R.drawable.msg_view_file),
         Entry(DrawerLayoutAdapter.nkbtnRestartApp, R.string.RestartApp, R.drawable.msg_retry)
     )
 
@@ -90,7 +92,8 @@ object DrawerMenuHelper {
         DrawerLayoutAdapter.nkbtnBookmarks, DrawerLayoutAdapter.nkbtnBrowser,
         DrawerLayoutAdapter.nkbtnQrLogin, DrawerLayoutAdapter.nkbtnSessions,
         DrawerLayoutAdapter.nkbtnMainTabsCustomize, DrawerLayoutAdapter.nkbtnRestartApp,
-        DrawerLayoutAdapter.nkbtnFeed
+        DrawerLayoutAdapter.nkbtnFeed,
+        DrawerLayoutAdapter.nkbtnDownloads, DrawerLayoutAdapter.nkbtnContactWatch
     )
 
     // --- persistence -------------------------------------------------------

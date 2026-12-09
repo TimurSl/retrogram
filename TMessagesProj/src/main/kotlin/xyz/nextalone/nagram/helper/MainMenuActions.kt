@@ -100,6 +100,10 @@ object MainMenuActions {
             }
             id == DrawerLayoutAdapter.nkbtnXmpp ->
                 fragment.presentFragment(app.retrogram.xmpp.ui.XmppChatsActivity())
+            id == DrawerLayoutAdapter.nkbtnDownloads ->
+                fragment.presentFragment(app.retrogram.graph.DownloadManagerActivity())
+            id == DrawerLayoutAdapter.nkbtnContactWatch ->
+                fragment.presentFragment(app.retrogram.graph.ContactWatchActivity(0))
             id == DrawerLayoutAdapter.nkbtnInvite ->
                 fragment.presentFragment(org.telegram.ui.InviteContactsActivity())
             id == DrawerLayoutAdapter.nkbtnFeatures ->
