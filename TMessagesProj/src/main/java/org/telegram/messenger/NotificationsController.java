@@ -1206,6 +1206,9 @@ public class NotificationsController extends BaseController implements Notificat
 
             for (int a = 0; a < messageObjects.size(); a++) {
                 MessageObject messageObject = messageObjects.get(a);
+                if (app.retrogram.graph.PrivateChats.muteNotifications(currentAccount, messageObject.getDialogId())) {
+                    continue; // Retrogram: a hidden chat with notifications off (WP 6.2)
+                }
                 if (messageObject.messageOwner != null && (messageObject.isImportedForward() ||
                         messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSetMessagesTTL ||
                         messageObject.messageOwner.silent && (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionContactSignUp || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionUserJoined)) ||
@@ -1946,7 +1949,10 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     public String getShortStringForMessage(MessageObject messageObject, String[] userName, boolean[] preview) {
-        if (shouldHideNotificationContentForPasscode()) {
+        if (shouldHideNotificationContentForPasscode() || app.retrogram.graph.PrivateChats.redactNotifications(currentAccount, messageObject.getDialogId())) {
+            if (userName != null && userName.length > 0) {
+                userName[0] = null;
+            }
             return LocaleController.getString(R.string.NotificationHiddenMessage);
         }
         long dialogId = messageObject.messageOwner.dialog_id;
@@ -2648,7 +2654,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private String getStringForMessage(MessageObject messageObject, boolean shortMessage, boolean[] text, boolean[] preview) {
-        if (shouldHideNotificationContentForPasscode()) {
+        if (shouldHideNotificationContentForPasscode() || app.retrogram.graph.PrivateChats.redactNotifications(currentAccount, messageObject.getDialogId())) {
             return LocaleController.getString(R.string.YouHaveNewMessage);
         }
         if (messageObject.isStoryPush || messageObject.isStoryMentionPush) {
@@ -3414,6 +3420,9 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private int getNotifyOverride(SharedPreferences preferences, long dialog_id, long topicId) {
+        if (app.retrogram.graph.PrivateChats.muteNotifications(currentAccount, dialog_id)) {
+            return 2; // Retrogram: a hidden chat with notifications off counts as muted (WP 6.2)
+        }
         int notifyOverride = dialogsNotificationsFacade.getProperty(NotificationsSettingsFacade.PROPERTY_NOTIFY, dialog_id, topicId, -1);
         if (notifyOverride == 3) {
             int muteUntil = dialogsNotificationsFacade.getProperty(NotificationsSettingsFacade.PROPERTY_NOTIFY_UNTIL, dialog_id, topicId, 0);
@@ -4408,7 +4417,7 @@ public class NotificationsController extends BaseController implements Notificat
             } else {
                 chatName = UserObject.getUserName(user);
             }
-            boolean hideNotificationContent = shouldHideNotificationContentForPasscode();
+            boolean hideNotificationContent = shouldHideNotificationContentForPasscode() || app.retrogram.graph.PrivateChats.redactNotifications(currentAccount, dialog_id); // Retrogram (WP 6.1 / 6.2)
             final boolean allowSummary = !"samsung".equalsIgnoreCase(Build.MANUFACTURER);
             if (DialogObject.isEncryptedDialog(dialog_id) || allowSummary && pushDialogs.size() > 1 || hideNotificationContent) {
                 if (hideNotificationContent) {
@@ -5075,10 +5084,10 @@ public class NotificationsController extends BaseController implements Notificat
         }
 
         long selfUserId = getUserConfig().getClientUserId();
-        boolean waitingForPasscode = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter;
-        boolean hideNotificationContent = waitingForPasscode && !NaConfig.INSTANCE.getShowNotificationPreviewWhenLocked().Bool();
+        boolean waitingForPasscodeAll = AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter;
+        boolean hideNotificationContentAll = waitingForPasscodeAll && !NaConfig.INSTANCE.getShowNotificationPreviewWhenLocked().Bool();
         boolean passcode = SharedConfig.passcodeHash.length() > 0;
-        FileLog.d("showExtraNotifications: passcode="+passcode+" waitingForPasscode=" + waitingForPasscode + " hideNotificationContent=" + hideNotificationContent + " selfUserId=" + selfUserId + " useSummaryNotification=" + useSummaryNotification);
+        FileLog.d("showExtraNotifications: passcode="+passcode+" waitingForPasscode=" + waitingForPasscodeAll + " hideNotificationContent=" + hideNotificationContentAll + " selfUserId=" + selfUserId + " useSummaryNotification=" + useSummaryNotification);
 
         int maxCount = 7;
         LongSparseArray<Person> personCache = new LongSparseArray<>();
@@ -5112,6 +5121,11 @@ public class NotificationsController extends BaseController implements Notificat
                 maxId = messageObjects.get(0).getId();
                 lastMessageObject = messageObjects.get(0);
             }
+
+            // Retrogram: locked and hidden chats are shown like chats behind the passcode: no name, photo, text or reply (WP 6.1 / 6.2).
+            final boolean retroRedact = app.retrogram.graph.PrivateChats.redactNotifications(currentAccount, dialogId);
+            final boolean waitingForPasscode = waitingForPasscodeAll || retroRedact;
+            final boolean hideNotificationContent = hideNotificationContentAll || retroRedact;
 
             Integer internalId = oldIdsWear.get(dialogKey.dialogId);
             if (dialogKey.story) {

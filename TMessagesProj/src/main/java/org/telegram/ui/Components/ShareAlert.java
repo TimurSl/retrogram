@@ -2996,6 +2996,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
                 if (dialog.id == selfUserId) {
                     continue;
                 }
+                if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, dialog.id)) {
+                    continue; // Retrogram: hidden chats are not share targets (WP 6.2)
+                }
                 if (!DialogObject.isEncryptedDialog(dialog.id)) {
                     if (DialogObject.isUserDialog(dialog.id)) {
                         if (dialog.folder_id == 1) {

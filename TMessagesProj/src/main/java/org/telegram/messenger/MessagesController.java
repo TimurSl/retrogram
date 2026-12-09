@@ -22811,6 +22811,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         dialogId = encryptedChat.user_id;
                     }
                 }
+                if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, d.id)) {
+                    continue; // Retrogram: hidden chats stay out of every folder (WP 6.2)
+                }
                 if (filter.includesDialog(getAccountInstance(), dialogId, d)) {
                     if (canAddToForward(d)) {
                         dialogsForward.add(d);
@@ -23025,6 +23028,9 @@ public class MessagesController extends BaseController implements NotificationCe
                                 dialogId = encryptedChat.user_id;
                             }
                         }
+                        if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, d.id)) {
+                            continue; // Retrogram: hidden chats stay out of every folder (WP 6.2)
+                        }
                         if (sortingDialogFilter.includesDialog(getAccountInstance(), dialogId, d)) {
                             if (canAddToForward(d)) {
                                 dialogsForward.add(d);
@@ -23048,6 +23054,10 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
+            if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, d.id)) {
+                // Retrogram: a hidden chat stays loaded (allDialogs, dialogs_dict) but is left out of every list built here (WP 6.2).
+                continue;
+            }
             if (d instanceof TLRPC.TL_dialog) {
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                 if (messageObjects != null) {

@@ -23,8 +23,8 @@ Retrogram decision: reuse | build | reject  (+ reason)
 
 | Feature | Evidence so far | Retrogram plan (docs/plans/06-graph-features.md) | Spec file | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Per-chat password / PIN lock | listed | build (WP 6.1) | `chat-lock.md` | not written |
-| Hidden chats / contacts | listed | build (WP 6.2) | `hidden-chats.md` | not written |
+| Per-chat password / PIN lock | listed | build (WP 6.1) | `chat-lock.md` | not written; **built without a spec** (see 06-graph-features.md, Status) |
+| Hidden chats / contacts | listed | build (WP 6.2) | `hidden-chats.md` | not written; **chats built without a spec** (contacts not hidden) |
 | Auto-reply | listed | build (WP 6.3); compare with Business quick replies | `auto-reply.md` | not written |
 | Voice changer for voice notes | listed | build (WP 6.4) | `voice-changer.md` | not written |
 | Download manager (queue, pause/resume, save) | listed | build (WP 6.5) | `download-manager.md` | not written |

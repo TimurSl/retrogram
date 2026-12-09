@@ -104,6 +104,19 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Back to Normal: everything returns to the usual speed. With Developer options > Animator duration scale = 0.5x the two multiply; with animations off it stays off
 - [ ] Stickers, GIFs, videos and voice playback keep their normal speed at Fastest (3x)
 
+**Locked and hidden chats (Settings > Retrogram > Privacy > Locked and hidden chats; added 2026-12-09, not yet seen)**
+- [ ] Turn on "Lock chats": it asks for a new code first (PIN, or "Use a password instead"), entered twice; the switch is on afterwards
+- [ ] Open a chat, ⋮ > Lock chat: a bulletin says it is locked; the chat stays open. Leave it and tap it again: the code screen (avatar, name, field, keyboard up) comes first; the right PIN opens the chat with a normal slide; a wrong one shakes the field and says "Wrong code"; 6 wrong tries block input for 30 s
+- [ ] Long-press the locked chat in the list: no preview pops up (selection mode as usual). Open it from search, from a notification, from a home-screen shortcut and from a t.me link: the code screen comes first every time
+- [ ] Lock again = When I leave the chat: open the locked chat, press Home, come back: the code screen covers it; Back on that screen closes the chat. With After 1 minute: leaving the chat and coming back within a minute does not ask again
+- [ ] A message in a locked chat: the notification says "New message" with no name, photo, text or reply button
+- [ ] "Unlock with fingerprint" on: the code screen shows the fingerprint prompt by itself; Use code falls back to the field
+- [ ] Turn on "Hide chats" (warning dialog), then ⋮ > Hide chat in a chat: it disappears from the chat list, its folder tab, the archive, search (chats, messages, recent searches, top people row) and the share sheet
+- [ ] Long-press the chat list title: the code screen, then "Hidden chats" with the chat; tap opens it, long-press offers Unhide / Lock; Add chats picks more from the normal list
+- [ ] A message in a hidden chat: no notification (Notifications = Off), or one without name and text (Without name and text)
+- [ ] Settings > Retrogram > Locked and hidden chats asks for the code once one is set; turning a switch off there shows the chats again
+- [ ] Tablet / landscape split view: opening a locked chat from the left column shows the code screen, then the chat in the right column
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)

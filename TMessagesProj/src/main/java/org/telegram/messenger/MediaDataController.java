@@ -5441,6 +5441,7 @@ public class MediaDataController extends BaseController {
                         loading = false;
                         loaded = true;
                         hints = hintsNew;
+                        app.retrogram.graph.PrivateChats.removeHiddenTopPeers(currentAccount, hints); // Retrogram: hidden chats (WP 6.2)
                         inlineBots = inlineBotsNew;
                         guestBots = guestsBotsNew;
                         webapps = webappsNew;
@@ -5491,6 +5492,7 @@ public class MediaDataController extends BaseController {
                             getUserConfig().botGuestRatingLoadTime = time;
                         } else {
                             hints = category.peers;
+                            app.retrogram.graph.PrivateChats.removeHiddenTopPeers(currentAccount, hints); // Retrogram: hidden chats (WP 6.2)
                             long selfUserId = getUserConfig().getClientUserId();
                             for (int b = 0; b < hints.size(); b++) {
                                 TLRPC.TL_topPeer topPeer = hints.get(b);
@@ -5792,6 +5794,7 @@ public class MediaDataController extends BaseController {
                 });
 
                 savePeer(dialogId, 0, peer.rating);
+                app.retrogram.graph.PrivateChats.removeHiddenTopPeers(currentAccount, hints); // Retrogram: hidden chats (WP 6.2)
 
                 getNotificationCenter().postNotificationName(NotificationCenter.reloadHints);
             });

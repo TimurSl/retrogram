@@ -525,6 +525,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_report = 2041;
     private final static int nkbtn_ai_chat = 2042;
     private final static int nkbtn_unigif_add_video = 2043; // Retrogram UniGif (WP U.11)
+    private final static int retro_lock_chat = 2044; // Retrogram locked chats (WP 6.1)
+    private final static int retro_hide_chat = 2045; // Retrogram hidden chats (WP 6.2)
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -612,6 +614,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item toTheBeginning;
     private ActionBarMenuItem.Item toTheMessage;
     private ActionBarMenuItem.Item hideTitleItem;
+    private ActionBarMenuItem.Item retroLockItem, retroHideItem; // Retrogram (WP 6.1 / 6.2)
     private ActionBarMenuItem.Item bookmarksItem;
     private ClippingImageView animatingImageView;
     private ThanosEffect chatListThanosEffect;
@@ -5122,6 +5125,14 @@ public class ChatActivity extends BaseFragment implements
                 headerItem.setSubItemShown(nkbtn_bookmarks_manager, BookmarksHelper.getBookmarkedMessageIds(currentAccount, dialog_id).length > 0);
             }
             hideTitleItem = NaConfig.INSTANCE.getChatMenuItemHideTitle().Bool() ? headerItem.lazilyAddSubItem(nkheaderbtn_hide_title, R.drawable.hide_title, getString(R.string.HideTitle)) : null;
+            if (!isTopic && chatMode == 0 && dialog_id != 0) { // Retrogram: lock / hide this chat (WP 6.1 / 6.2), only while the feature is on
+                if (app.retrogram.graph.PrivateChats.isLockEnabled()) {
+                    retroLockItem = headerItem.lazilyAddSubItem(retro_lock_chat, R.drawable.msg_secret, app.retrogram.graph.PrivateChatsUi.lockItemText(currentAccount, dialog_id));
+                }
+                if (app.retrogram.graph.PrivateChats.isHiddenEnabled()) {
+                    retroHideItem = headerItem.lazilyAddSubItem(retro_hide_chat, R.drawable.msg_archive_hide, app.retrogram.graph.PrivateChatsUi.hideItemText(currentAccount, dialog_id));
+                }
+            }
             if (muteItem == null) {
                 headerItem.lazilyAddColoredGap();
                 createAyuGramMenuItem();
@@ -48525,6 +48536,10 @@ public class ChatActivity extends BaseFragment implements
             }
             updateActionModeTitle();
             updateVisibleRows();
+        } else if (id == retro_lock_chat) {
+            app.retrogram.graph.PrivateChatsUi.toggleLock(ChatActivity.this, dialog_id, retroLockItem);
+        } else if (id == retro_hide_chat) {
+            app.retrogram.graph.PrivateChatsUi.toggleHidden(ChatActivity.this, dialog_id, retroHideItem);
         } else if (id == nkheaderbtn_zibi) {
             getMessageHelper().createDeleteHistoryAlert(ChatActivity.this, currentChat, forumTopic, mergeDialogId, themeDelegate);
         } else if (id == nkbtn_clearDeleted) {

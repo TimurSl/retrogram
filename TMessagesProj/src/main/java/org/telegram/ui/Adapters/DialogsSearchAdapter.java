@@ -285,6 +285,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
     }
 
     private boolean filter(Object obj) {
+        if (app.retrogram.graph.PrivateChats.isHiddenObject(currentAccount, obj)) {
+            return false; // Retrogram: hidden chats are not found by search (WP 6.2)
+        }
         if (dialogsType != DialogsActivity.DIALOGS_TYPE_START_ATTACH_BOT) {
             return true;
         }
@@ -472,6 +475,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             if (maxId != 0 && message.id <= maxId) {
                                 continue;
                             }
+                            if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, did)) {
+                                continue; // Retrogram: no messages from hidden chats in the search (WP 6.2)
+                            }
                             searchForumResultMessages.add(messageObjects.get(a));
                         }
                         searchWas = true;
@@ -629,6 +635,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             int maxId = MessagesController.getInstance(currentAccount).deletedHistory.get(did);
                             if (maxId != 0 && message.id <= maxId) {
                                 continue;
+                            }
+                            if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, did)) {
+                                continue; // Retrogram: no messages from hidden chats in the search (WP 6.2)
                             }
                             MessageObject msg = messageObjects.get(a);
                             if (!searchForumResultMessages.isEmpty()) {
@@ -1009,6 +1018,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                 searchResultMessages.clear();
             }
             searchWas = true;
+            app.retrogram.graph.PrivateChats.removeHiddenSearchResults(currentAccount, result, names); // Retrogram (WP 6.2), keeps names aligned
             for (int i = 0; i < result.size(); ++i) {
                 if (!filter(result.get(i))) {
                     result.remove(i);

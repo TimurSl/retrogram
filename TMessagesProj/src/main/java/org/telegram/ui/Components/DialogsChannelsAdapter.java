@@ -66,6 +66,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
         for (TLRPC.Dialog d : dialogs) {
             TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-d.id);
             if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat) || !ChatObject.isPublic(chat) || ChatObject.isNotInChat(chat)) continue;
+            if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, d.id)) continue; // Retrogram: hidden chats (WP 6.2)
             channels.add(chat);
             if (channels.size() >= 100)
                 break;

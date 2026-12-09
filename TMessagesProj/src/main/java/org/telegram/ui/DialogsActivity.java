@@ -3689,6 +3689,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 statusDrawable.center = true;
                 actionBar.setTitle(actionBarTitleNax = TypefaceHelper.getTitleText(currentAccount), statusDrawable);
                 actionBar.setOnLongClickListener(v -> {
+                    if (app.retrogram.graph.PrivateChatsUi.onChatListTitleLongPress(this)) {
+                        return true; // Retrogram: long-press on the title opens the hidden chats (WP 6.2)
+                    }
                     if (NekoConfig.hideAllTab.Bool() && filterTabsView != null && filterTabsView.getCurrentTabId() != Integer.MAX_VALUE) {
                         filterTabsView.toggleAllTabs(true);
                         filterTabsView.selectDefaultTab();
@@ -8842,8 +8845,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         long dialogId = cell.getDialogId();
         Bundle args = new Bundle();
         int message_id = cell.getMessageId();
-        if (DialogObject.isEncryptedDialog(dialogId)) {
-            return false;
+        if (DialogObject.isEncryptedDialog(dialogId) || app.retrogram.graph.PrivateChats.isLocked(currentAccount, dialogId)) {
+            return false; // Retrogram: no peeking into a locked chat (WP 6.1)
         } else {
             if (DialogObject.isUserDialog(dialogId)) {
                 args.putLong("user_id", dialogId);

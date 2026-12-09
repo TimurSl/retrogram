@@ -2133,6 +2133,14 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
     @Override
     public boolean presentFragment(NavigationParams params) {
+        // Retrogram: a locked chat opens behind its code screen (app.retrogram.graph.PrivateChats, WP 6.1); no preview of it.
+        final BaseFragment retroLockGate = app.retrogram.graph.PrivateChats.gateFor(params.fragment);
+        if (retroLockGate != null) {
+            if (params.preview) {
+                return false;
+            }
+            params.fragment = retroLockGate;
+        }
         BaseFragment fragment = params.fragment;
         boolean removeLast = params.removeLast;
         boolean forceWithoutAnimation = params.noAnimation;
@@ -2143,6 +2151,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (fragment == null || checkTransitionAnimation() || delegate != null && check && !delegate.needPresentFragment(this, params) || !fragment.onFragmentCreate()) {
             return false;
         }
+        app.retrogram.graph.PrivateChats.onScreenShown(fragment);
         final EdgeToEdgeSupportMode edgeToEdgeSupportMode = fragment.getEdgeToEdgeSupportMode();
         final boolean isSupportEdgeToEdge = edgeToEdgeSupportMode != EdgeToEdgeSupportMode.NONE;
         final boolean drawNavigationBar = fragment.drawEdgeNavigationBar();
@@ -2538,9 +2547,15 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
     @Override
     public boolean addFragmentToStack(BaseFragment fragment, int position) {
+        // Retrogram: a locked chat put straight into the stack waits behind its code screen (WP 6.1).
+        final BaseFragment retroLockGate = app.retrogram.graph.PrivateChats.gateFor(fragment);
+        if (retroLockGate != null) {
+            return addFragmentToStack(retroLockGate, position);
+        }
         if (delegate != null && !delegate.needAddFragmentToStack(fragment, this) || !fragment.onFragmentCreate()) {
             return false;
         }
+        app.retrogram.graph.PrivateChats.onScreenShown(fragment);
         if (fragmentsStack.contains(fragment)) {
             return false;
         }

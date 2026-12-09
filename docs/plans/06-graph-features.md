@@ -23,6 +23,36 @@ servers (these become *rejected* or *local-only*).
 In parallel send the GPL source request to Databite (PLAN.md §1). If source arrives, add it as `upstream/graph`
 and reassess; until then everything below is clean-room.
 
+## Status (2026-12-09)
+
+> **WP 6.1 (per-chat lock) and WP 6.2 (hidden chats): written, unit tests for the core logic run locally (`javac` + JUnit,
+> 23 tests), CI compile pending at the time of writing, not run on a device.** Built from this plan's design without a
+> device spec (`docs/graph-spec/` is still empty), so behaviour details are Retrogram's own choices, listed here.
+> No Graph Messenger code, resources or strings were used.
+>
+> Code: `app.retrogram.graph` (`PrivateChats` = settings, per-account id sets, hooks; `PrivateChatsCode` = PBKDF2 code
+> hash; `PrivateChatsLockState` = unlock / relock timer and wrong-code throttle; `DialogIdSet`; `ChatLockGateActivity` =
+> code screen; `PrivateChatsListActivity`; `PrivateChatsSettingsActivity`; `PrivateChatsUi`). Tests:
+> `src/test/java/app/retrogram/graph/`.
+>
+> | Decision | Choice |
+> | :--- | :--- |
+> | Code | One code for both features: 4-digit PIN or a password (≥ 4 chars), entered twice. Stored as `v1$iterations$salt$hash` (PBKDF2-HMAC-SHA256, 20 000 rounds) in `retro_private_chats` prefs; never the code itself. Separate from Telegram's app passcode and NagramXF's per-account passcodes. No reset: a forgotten code means clearing app data (said in the settings text). |
+> | Where the gate sits | `ActionBarLayout.presentFragment` and `addFragmentToStack` swap a `ChatActivity` / `TopicsFragment` / `ProfileActivity` of a locked dialog (read from the fragment's arguments, before `onFragmentCreate`) for `ChatLockGateActivity`, which presents the original with `removeLast` once the code is right. So the chat is not created (no history load, no read receipts) until it is unlocked, and every entry point is covered: list, search, links, notifications, shortcuts, bubbles. Previews of a locked chat are refused (also in `DialogsActivity.showChatPreview`). |
+> | Relock | "When I leave the chat" (default), after 1 min, 5 min, 1 h. Counted from when the chat's last open screen closes (`BaseFragment.onFragmentDestroy`) or the app is paused (`LaunchActivity.onPause`). On resume past the timeout every chat locks and a chat still on screen gets a cover (`MODE_COVER`): Back closes the chat. |
+> | Wrong codes | 5 free tries, then 30 s × extra tries, max 10 min (in memory). |
+> | Fingerprint | Optional, `BiometricPrompt` with `BIOMETRIC_WEAK`, no crypto object (it only gates UI). |
+> | Locked chat notifications | Shown like chats behind the app passcode: no name, photo, text, reply action (`NotificationsController`: both message-string builders, `showOrUpdateNotification`, `showExtraNotifications` per dialog). |
+> | Hidden chats | Kept in `allDialogs` / `dialogs_dict` (still loaded, still receive messages) but skipped in `MessagesController.sortDialogs` for every derived list (folders, archive, forward, groups/users/channels) and in both filter-sort loops, plus `ShareAlert`, `DialogsChannelsAdapter`, `DialogsSearchAdapter` (local, global, recent, message search) and `MediaDataController.hints` (top people). Not filtered: folder unread badges, the stories row, the contacts list, other devices. |
+> | Hidden chat notifications | Off (default: `getNotifyOverride` returns muted and `processNewMessages` skips them) or without name and text. |
+> | Revealing | Long-press the main chat list title (can be turned off), or Settings → Retrogram → Locked and hidden chats; both ask for the code. No drawer entry, so nothing on screen hints that hidden chats exist. |
+> | Settings | The page itself is behind the code once one is set. Turning a feature on without a code asks to set one first. |
+> | Entry points to lock / hide | Chat ⋮ menu (only while the feature is on) and "Add chats" on both list screens. Not in the chat list's multi-select bar (yet). |
+>
+> Known gaps / to check on a device: callers that call methods on a `ChatActivity` right after `presentFragment` returned true now
+> talk to a fragment that is not created yet (the gate is on screen); returning from an external picker (gallery, files) counts as
+> leaving the app, so with "When I leave the chat" a locked chat is covered after attaching a file from the system picker.
+
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 
 Verified against NagramXF (grep for the names in the first column returned nothing in `src/main`):

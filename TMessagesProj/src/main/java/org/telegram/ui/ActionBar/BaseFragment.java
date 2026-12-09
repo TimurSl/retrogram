@@ -523,6 +523,7 @@ public abstract class BaseFragment {
 
     @CallSuper
     public void onFragmentDestroy() {
+        app.retrogram.graph.PrivateChats.onScreenDestroyed(this); // Retrogram: locked chats count their open screens (WP 6.1)
         getConnectionsManager().cancelRequestsForGuid(classGuid);
         getMessagesStorage().cancelTasksForGuid(classGuid);
         isFinished = true;

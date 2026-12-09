@@ -7774,6 +7774,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             }
         });
         onPasscodePause();
+        app.retrogram.graph.PrivateChats.onAppPaused(); // Retrogram: locked chats time out from here (WP 6.1)
         actionBarLayout.onPause();
         if (AndroidUtilities.isTablet()) {
             if (rightActionBarLayout != null) {
@@ -8034,6 +8035,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         checkFreeDiscSpace(0);
         MediaController.checkGallery();
         onPasscodeResume();
+        app.retrogram.graph.PrivateChats.onAppResumed(actionBarLayout, rightActionBarLayout, layersActionBarLayout); // Retrogram: cover a timed-out locked chat (WP 6.1)
         if (passcodeDialog == null || passcodeDialog.passcodeView.getVisibility() != View.VISIBLE) {
             actionBarLayout.onResume();
             if (AndroidUtilities.isTablet()) {
