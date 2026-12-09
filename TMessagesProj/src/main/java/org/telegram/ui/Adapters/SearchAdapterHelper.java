@@ -281,7 +281,7 @@ public class SearchAdapterHelper {
             phonesSearch.clear();
             phoneSearchMap.clear();
             String phone = PhoneFormat.stripExceptNumbers(query);
-            ArrayList<TLRPC.TL_contact> arrayList = ContactsController.getInstance(currentAccount).contacts;
+            java.util.List<TLRPC.TL_contact> arrayList = app.retrogram.graph.PrivateChats.visibleContacts(currentAccount, ContactsController.getInstance(currentAccount).contacts); // Retrogram: no hidden chats (WP 6.2)
             boolean hasFullMatch = false;
             for (int a = 0, N = arrayList.size(); a < N; a++) {
                 TLRPC.TL_contact contact = arrayList.get(a);

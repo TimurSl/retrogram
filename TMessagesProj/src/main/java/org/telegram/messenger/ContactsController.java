@@ -1672,6 +1672,9 @@ public class ContactsController extends BaseController {
                         contactsByPhonesDict.put(user.phone, value);
                         contactsByPhonesShortDict.put(user.phone.substring(Math.max(0, user.phone.length() - 7)), value);
                     }
+                    if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, user.id)) {
+                        continue; // Retrogram: hidden chats stay out of the contact list's sections (WP 6.2)
+                    }
 
                     String key = UserObject.getFirstName(user);
                     if (key.length() > 1) {
@@ -1950,12 +1953,18 @@ public class ContactsController extends BaseController {
 
         final HashMap<String, ArrayList<TLRPC.TL_contact>> sectionsDict = new HashMap<>();
         final ArrayList<String> sortedSectionsArray = new ArrayList<>();
+        // Retrogram: the mutual sections are rebuilt here too, so hiding or unhiding a chat updates both (WP 6.2)
+        final HashMap<String, ArrayList<TLRPC.TL_contact>> sectionsDictMutual = new HashMap<>();
+        final ArrayList<String> sortedSectionsArrayMutual = new ArrayList<>();
 
         for (int a = 0; a < contacts.size(); a++) {
             TLRPC.TL_contact value = contacts.get(a);
             TLRPC.User user = getMessagesController().getUser(value.user_id);
             if (user == null) {
                 continue;
+            }
+            if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, user.id)) {
+                continue; // Retrogram: hidden chats stay out of the contact list's sections (WP 6.2)
             }
 
             String key = UserObject.getFirstName(user);
@@ -1978,6 +1987,15 @@ public class ContactsController extends BaseController {
                 sortedSectionsArray.add(key);
             }
             arr.add(value);
+            if (user.mutual_contact) {
+                arr = sectionsDictMutual.get(key);
+                if (arr == null) {
+                    arr = new ArrayList<>();
+                    sectionsDictMutual.put(key, arr);
+                    sortedSectionsArrayMutual.add(key);
+                }
+                arr.add(value);
+            }
         }
 
         Collections.sort(sortedSectionsArray, (s, s2) -> {
@@ -1993,6 +2011,27 @@ public class ContactsController extends BaseController {
 
         usersSectionsDict = sectionsDict;
         sortedUsersSectionsArray = sortedSectionsArray;
+        Collections.sort(sortedSectionsArrayMutual, (s, s2) -> {
+            char cv1 = s.charAt(0);
+            char cv2 = s2.charAt(0);
+            if (cv1 == '#') {
+                return 1;
+            } else if (cv2 == '#') {
+                return -1;
+            }
+            return collator.compare(s, s2);
+        });
+        usersMutualSectionsDict = sectionsDictMutual;
+        sortedUsersMutualSectionsArray = sortedSectionsArrayMutual;
+    }
+
+    /** Retrogram: a chat was hidden or unhidden (WP 6.2); rebuilds the contact sections without the hidden people. UI thread. */
+    public void retroRebuildSections() {
+        if (!doneLoadingContacts) {
+            return;
+        }
+        buildContactsSectionsArrays(false);
+        getNotificationCenter().postNotificationName(NotificationCenter.contactsDidLoad);
     }
 
     public static boolean hasContactsPermission() {

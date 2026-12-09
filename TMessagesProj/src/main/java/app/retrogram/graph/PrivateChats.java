@@ -7,6 +7,7 @@ import android.os.SystemClock;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MediaDataController;
@@ -305,6 +306,7 @@ public final class PrivateChats {
             NotificationCenter nc = NotificationCenter.getInstance(account);
             nc.postNotificationName(NotificationCenter.dialogsNeedReload);
             nc.postNotificationName(NotificationCenter.reloadHints);
+            ContactsController.getInstance(account).retroRebuildSections();
             if (dialogId != 0 && (isHidden(account, dialogId) || isLocked(account, dialogId))) {
                 NotificationsController.getInstance(account).removeNotificationsForDialog(dialogId);
             }
@@ -336,6 +338,18 @@ public final class PrivateChats {
                 peers.remove(i);
             }
         }
+    }
+
+    /**
+     * The contact list without the people whose private chat is hidden: a new list when someone is left out, otherwise
+     * [contacts] itself. For screens that list or search {@code ContactsController.contacts} (the alphabetical sections are
+     * already built without them). Not used for story privacy lists, so a hidden person can still be excluded there.
+     */
+    public static List<TLRPC.TL_contact> visibleContacts(int account, List<TLRPC.TL_contact> contacts) {
+        if (contacts == null || !isHiddenEnabled()) {
+            return contacts;
+        }
+        return hiddenIds(account).filterOut(contacts, c -> c.user_id);
     }
 
     /** Whether a search result object (user, chat or secret chat) is a hidden chat. */

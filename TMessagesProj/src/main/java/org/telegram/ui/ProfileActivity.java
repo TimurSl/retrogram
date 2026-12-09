@@ -683,6 +683,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int block_channel = 106;
     private final static int shadow_ban = 107;
     private final static int peek_online = 108;
+    private final static int retro_hide_chat = 2048; // Retrogram: hidden chats (WP 6.2)
+    private ActionBarMenuSubItem retroHideItem;
 
     private Rect rect = new Rect();
 
@@ -2698,6 +2700,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     onBlockChannelClicked();
                 } else if (id == shadow_ban) {
                     onShadowBanClicked();
+                } else if (id == retro_hide_chat) {
+                    app.retrogram.graph.PrivateChatsUi.toggleHidden(ProfileActivity.this, userId); // Retrogram: hidden chats (WP 6.2)
+                    if (retroHideItem != null) {
+                        retroHideItem.setText(app.retrogram.graph.PrivateChatsUi.hideItemText(currentAccount, userId));
+                    }
                 } else if (id == peek_online) {
                     onPeekOnlineClicked();
                 } else if (id == add_contact) {
@@ -12688,6 +12695,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         Context context = actionBar.getContext();
         detachPluginProfileMenuWrapper();
         otherItem.removeAllSubItems();
+        retroHideItem = null; // Retrogram (WP 6.2)
         pluginProfileMenuItemsByOption.clear();
         animatingItem = null;
 
@@ -12829,6 +12837,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     otherItem.addSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
                 }
                 addPeekOnlineSubItem(user);
+                if (app.retrogram.graph.PrivateChats.isHiddenEnabled() && !user.self && currentEncryptedChat == null) { // Retrogram: hidden chats (WP 6.2)
+                    retroHideItem = otherItem.addSubItem(retro_hide_chat, R.drawable.msg_archive_hide, app.retrogram.graph.PrivateChatsUi.hideItemText(currentAccount, userId));
+                }
             }
         } else if (chatId != 0) {
             TLRPC.Chat chat = getMessagesController().getChat(chatId);

@@ -147,6 +147,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	private ActionBarMenuItem otherItem;
 
 	private final ArrayList<CallLogRow> calls = new ArrayList<>();
+	private int retroOldestCallId; // Retrogram: paging goes on from the oldest loaded call, also when hidden chats' calls were left out (WP 6.2)
 	private boolean loading;
 	private boolean firstLoaded;
 	private boolean endReached;
@@ -295,6 +296,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				if (msg.messageOwner.action instanceof TLRPC.TL_messageActionPhoneCall) {
 					long fromId = msg.getFromChatId();
 					long userID = fromId == getUserConfig().getClientUserId() ? msg.messageOwner.peer_id.user_id : fromId;
+					if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, userID)) {
+						continue; // Retrogram: calls with a hidden chat are not listed (WP 6.2)
+					}
 					int callType = fromId == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
 					TLRPC.PhoneCallDiscardReason reason = msg.messageOwner.action.reason;
 					if (callType == TYPE_IN && (reason instanceof TLRPC.TL_phoneCallDiscardReasonMissed || reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy)) {
@@ -868,7 +872,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 					int totalItemCount = listView.adapter.getItemCount();
 					if (!endReached && !loading && !calls.isEmpty() && firstVisibleItem + visibleItemCount >= totalItemCount - 5) {
 						final CallLogRow row = calls.get(calls.size() - 1);
-						AndroidUtilities.runOnUIThread(() -> getCalls(row.calls.get(row.calls.size() - 1).id, 100));
+						final int lastId = row.calls.get(row.calls.size() - 1).id;
+						AndroidUtilities.runOnUIThread(() -> getCalls(retroOldestCallId != 0 ? Math.min(retroOldestCallId, lastId) : lastId, 100)); // Retrogram (WP 6.2)
 					}
 				}
 
@@ -1345,6 +1350,12 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 					}
 					long fromId = MessageObject.getFromChatId(msg);
 					long userID = fromId == getUserConfig().getClientUserId() ? msg.peer_id.user_id : fromId;
+					if (msg.id > 0 && (retroOldestCallId == 0 || msg.id < retroOldestCallId)) {
+						retroOldestCallId = msg.id;
+					}
+					if (!(msg.action instanceof TLRPC.TL_messageActionConferenceCall) && app.retrogram.graph.PrivateChats.isHidden(currentAccount, userID)) {
+						continue; // Retrogram: calls with a hidden chat are not listed (WP 6.2)
+					}
 					final Set<Long> userIds = new HashSet<>();
 					int callType = MessageObject.getFromChatId(msg) == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
 					if (msg.action instanceof TLRPC.TL_messageActionConferenceCall) {

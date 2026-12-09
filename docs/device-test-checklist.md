@@ -116,6 +116,8 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] A message in a hidden chat: no notification (Notifications = Off), or one without name and text (Without name and text)
 - [ ] Settings > Retrogram > Locked and hidden chats asks for the code once one is set; turning a switch off there shows the chats again
 - [ ] Tablet / landscape split view: opening a locked chat from the left column shows the code screen, then the chat in the right column
+- [ ] Hide a contact's chat (or ⋮ > Hide chat on their profile, also for a contact you never wrote to): they vanish from Contacts (both sort orders), contact search, New group / Add members, the attach menu's contact search, the calls list (paging past them still loads older calls), the birthday hint and the stories row (also when swiping on in the story viewer); they appear in Hidden chats; Unhide brings them back everywhere without a restart
+- [ ] The hidden contact can still be picked in Settings > Privacy > Last Seen > Never Share With > Add users, and in a story's privacy lists
 
 **Auto-reply (Settings > Retrogram > Auto-reply; added 2026-12-09, not yet seen; use a second account to send)**
 - [ ] Turning it on shows the spam warning; Cancel leaves it off

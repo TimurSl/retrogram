@@ -1634,7 +1634,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
 
         if (!hasHints && dialogsType == 0 && folderId == 0 && messagesController.isDialogsEndReached(folderId) && !forceUpdatingContacts) {
             if (messagesController.getAllFoldersDialogsCount() <= 10 && ContactsController.getInstance(currentAccount).doneLoadingContacts && !ContactsController.getInstance(currentAccount).contacts.isEmpty()) {
-                onlineContacts = new ArrayList<>(ContactsController.getInstance(currentAccount).contacts);
+                onlineContacts = new ArrayList<>(app.retrogram.graph.PrivateChats.visibleContacts(currentAccount, ContactsController.getInstance(currentAccount).contacts)); // Retrogram: no hidden chats (WP 6.2)
                 long selfId = UserConfig.getInstance(currentAccount).clientUserId;
                 for (int a = 0, N = onlineContacts.size(); a < N; a++) {
                     long userId = onlineContacts.get(a).user_id;

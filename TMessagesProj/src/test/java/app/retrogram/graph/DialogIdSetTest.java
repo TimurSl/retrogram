@@ -3,6 +3,7 @@ package app.retrogram.graph;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -48,5 +49,16 @@ public class DialogIdSetTest {
         assertTrue(DialogIdSet.EMPTY.isEmpty());
         assertEquals(2, s.size());
         assertEquals(1, s.get(0));
+    }
+
+    @Test
+    public void filterOut() {
+        java.util.List<Long> items = java.util.Arrays.asList(1L, 2L, null, 3L, 4L);
+        assertSame(items, DialogIdSet.EMPTY.filterOut(items, x -> x));
+        assertSame(items, DialogIdSet.of(9).filterOut(items, x -> x));
+        assertEquals(java.util.Arrays.asList(1L, null, 4L), DialogIdSet.of(2, 3).filterOut(items, x -> x));
+        assertEquals(java.util.Arrays.asList(2L, null, 3L, 4L), DialogIdSet.of(1).filterOut(items, x -> x));
+        assertEquals(java.util.Collections.singletonList(null), DialogIdSet.of(1, 2, 3, 4).filterOut(items, x -> x));
+        assertNull(DialogIdSet.of(1).filterOut(null, (Long x) -> x));
     }
 }

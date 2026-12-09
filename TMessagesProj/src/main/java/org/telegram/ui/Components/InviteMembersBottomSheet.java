@@ -134,7 +134,7 @@ public class InviteMembersBottomSheet extends UsersAlertBase implements Notifica
         emptyView.showProgress(false, false);
         emptyView.setVisibility(View.GONE);
 
-        ArrayList<TLRPC.TL_contact> arrayList = ContactsController.getInstance(account).contacts;
+        java.util.List<TLRPC.TL_contact> arrayList = app.retrogram.graph.PrivateChats.visibleContacts(account, ContactsController.getInstance(account).contacts); // Retrogram: no hidden chats (WP 6.2)
         for (int a = 0; a < arrayList.size(); a++) {
             TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(arrayList.get(a).user_id);
             if (user == null || user.self || user.deleted) {

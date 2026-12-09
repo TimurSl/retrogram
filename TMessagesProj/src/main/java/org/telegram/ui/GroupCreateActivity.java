@@ -1193,7 +1193,8 @@ public class GroupCreateActivity extends BaseFragment implements NotificationCen
             context = ctx;
 
             final HashSet<Long> addedContacts = new HashSet<>();
-            ArrayList<TLRPC.TL_contact> arrayList = getContactsController().contacts;
+            // Retrogram: no hidden chats (WP 6.2), except in privacy exceptions, so a hidden person can still be excluded
+            java.util.List<TLRPC.TL_contact> arrayList = isAlwaysShare || isNeverShare ? getContactsController().contacts : app.retrogram.graph.PrivateChats.visibleContacts(currentAccount, getContactsController().contacts);
             for (int a = 0; a < arrayList.size(); a++) {
                 TLRPC.User user = getMessagesController().getUser(arrayList.get(a).user_id);
                 if (user == null || user.self || user.deleted) {

@@ -145,7 +145,7 @@ public class BirthdayController {
             return null;
         if (hiddenDays.contains(state.todayKey))
             return null;
-        return state;
+        return state.retroWithoutHidden(currentAccount); // Retrogram: no birthday hints for hidden chats (WP 6.2)
     }
 
     public void hide() {
@@ -175,6 +175,30 @@ public class BirthdayController {
             this.yesterdayKey = yesterdayKey;
             this.todayKey = todayKey;
             this.tomorrowKey = tomorrowKey;
+        }
+
+        /** Retrogram (WP 6.2): this state without people whose chat is hidden; itself when nobody is left out. */
+        private BirthdayState retroWithoutHidden(int account) {
+            if (!app.retrogram.graph.PrivateChats.isHiddenEnabled()) {
+                return this;
+            }
+            if (!retroHasHidden(account, yesterday) && !retroHasHidden(account, today) && !retroHasHidden(account, tomorrow)) {
+                return this;
+            }
+            BirthdayState copy = new BirthdayState(yesterdayKey, todayKey, tomorrowKey);
+            for (TLRPC.User user : yesterday) if (!app.retrogram.graph.PrivateChats.isHidden(account, user.id)) copy.yesterday.add(user);
+            for (TLRPC.User user : today) if (!app.retrogram.graph.PrivateChats.isHidden(account, user.id)) copy.today.add(user);
+            for (TLRPC.User user : tomorrow) if (!app.retrogram.graph.PrivateChats.isHidden(account, user.id)) copy.tomorrow.add(user);
+            return copy;
+        }
+
+        private static boolean retroHasHidden(int account, ArrayList<TLRPC.User> users) {
+            for (TLRPC.User user : users) {
+                if (app.retrogram.graph.PrivateChats.isHidden(account, user.id)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static BirthdayState from(TL_account.contactBirthdays tl) {

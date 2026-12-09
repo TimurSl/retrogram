@@ -2967,6 +2967,9 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                     if (storiesListPlaceProvider.onlyUnreadStories && !storiesController.hasUnreadStories(dialogId)) {
                         continue;
                     }
+                    if (app.retrogram.graph.PrivateChats.isHidden(currentAccount, dialogId)) {
+                        continue; // Retrogram: swiping on from the stories row skips hidden chats, as the row does (WP 6.2)
+                    }
                     if (!dialogs.contains(dialogId)) {
                         dialogs.add(dialogId);
                         changed = true;

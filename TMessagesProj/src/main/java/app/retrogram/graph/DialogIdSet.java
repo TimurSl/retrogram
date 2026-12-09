@@ -1,7 +1,10 @@
 package app.retrogram.graph;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
+import java.util.function.ToLongFunction;
 
 /**
  * An immutable, sorted set of dialog ids with an O(log n) {@link #contains(long)} that allocates nothing, so it can be
@@ -117,6 +120,27 @@ public final class DialogIdSet {
 
     public long[] toArray() {
         return ids.clone();
+    }
+
+    /**
+     * [items] without those whose id is in this set: a new list when one is left out, otherwise [items] itself (no copy).
+     * Null items are kept.
+     */
+    public <T> List<T> filterOut(List<T> items, ToLongFunction<T> idOf) {
+        if (items == null || ids.length == 0) {
+            return items;
+        }
+        ArrayList<T> out = null;
+        for (int i = 0, n = items.size(); i < n; i++) {
+            T item = items.get(i);
+            boolean skip = item != null && contains(idOf.applyAsLong(item));
+            if (skip && out == null) {
+                out = new ArrayList<>(items.subList(0, i));
+            } else if (!skip && out != null) {
+                out.add(item);
+            }
+        }
+        return out != null ? out : items;
     }
 
     @Override

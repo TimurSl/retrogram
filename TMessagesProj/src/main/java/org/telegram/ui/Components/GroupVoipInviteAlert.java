@@ -190,7 +190,7 @@ public class GroupVoipInviteAlert extends UsersAlertBase {
         if (!showContacts) {
             return;
         }
-        contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
+        contacts.addAll(app.retrogram.graph.PrivateChats.visibleContacts(currentAccount, ContactsController.getInstance(currentAccount).contacts)); // Retrogram: no hidden chats (WP 6.2)
         long selfId = UserConfig.getInstance(currentAccount).clientUserId;
         for (int a = 0, N = contacts.size(); a < N; a++) {
             TLObject object = contacts.get(a);

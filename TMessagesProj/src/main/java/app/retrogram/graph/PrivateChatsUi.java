@@ -48,16 +48,21 @@ public final class PrivateChatsUi {
 
     /** Chat menu → Hide / Unhide. */
     public static void toggleHidden(ChatActivity chat, long dialogId, ActionBarMenuItem.Item item) {
-        int account = chat.getCurrentAccount();
+        toggleHidden(chat, dialogId);
+        if (item != null) {
+            item.setText(hideItemText(chat.getCurrentAccount(), dialogId));
+        }
+    }
+
+    /** Chat or profile menu → Hide / Unhide, with its bulletin. Hiding a person also takes them out of contacts, calls and pickers. */
+    public static void toggleHidden(BaseFragment fragment, long dialogId) {
+        int account = fragment.getCurrentAccount();
         boolean hide = !PrivateChats.hiddenIds(account).contains(dialogId);
         PrivateChats.setHidden(account, dialogId, hide);
-        if (item != null) {
-            item.setText(hideItemText(account, dialogId));
-        }
         String text = LocaleController.getString(hide
                 ? (PrivateChats.titleGestureEnabled() ? R.string.RetroPrivateChatHiddenGesture : R.string.RetroPrivateChatHidden)
                 : R.string.RetroPrivateChatUnhidden);
-        BulletinFactory.of(chat).createSimpleBulletin(hide ? R.raw.chats_hide : R.raw.chats_unhide, text).show();
+        BulletinFactory.of(fragment).createSimpleBulletin(hide ? R.raw.chats_hide : R.raw.chats_unhide, text).show();
     }
 
     /** Long-press on the chat list title. Returns false when the gesture is off, so the title keeps its own long-press. */

@@ -612,7 +612,7 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
 
     private void initContacts(boolean needUpdate) {
         if (contacts.isEmpty()) {
-            contacts.addAll(ContactsController.getInstance(currentAccount).contacts);
+            contacts.addAll(app.retrogram.graph.PrivateChats.visibleContacts(currentAccount, ContactsController.getInstance(currentAccount).contacts)); // Retrogram: no hidden chats (WP 6.2)
             contactsMap.putAll(ContactsController.getInstance(currentAccount).usersSectionsDict);
             contactsLetters.addAll(ContactsController.getInstance(currentAccount).sortedUsersSectionsArray);
             if (needUpdate) {

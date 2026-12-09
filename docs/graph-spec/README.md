@@ -24,14 +24,14 @@ Retrogram decision: reuse | build | reject  (+ reason)
 | Feature | Evidence so far | Retrogram plan (docs/plans/06-graph-features.md) | Spec file | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | Per-chat password / PIN lock | listed | build (WP 6.1) | `chat-lock.md` | not written; **built without a spec** (see 06-graph-features.md, Status) |
-| Hidden chats / contacts | listed | build (WP 6.2) | `hidden-chats.md` | not written; **chats built without a spec** (contacts not hidden) |
+| Hidden chats / contacts | listed | build (WP 6.2) | `hidden-chats.md` | not written; **built without a spec** (a hidden private chat also hides the person from contacts, pickers and calls) |
 | Auto-reply | listed | build (WP 6.3); compare with Business quick replies | `auto-reply.md` | not written; **built without a spec** (Premium users get a link to Business away messages) |
 | Voice changer for voice notes | listed | build (WP 6.4) | `voice-changer.md` | not written; **built without a spec** |
 | Download manager (queue, pause/resume, save) | listed | build (WP 6.5) | `download-manager.md` | not written; **built without a spec** (on Telegram's own download list) |
 | Special contacts / contact change log | reported | build (WP 6.6) | `special-contacts.md` | not written; **built without a spec** (no bio, no polling) |
-| Ghost mode drawer toggle | reported | reuse NagramXF ghost mode (WP 6.7) | `ghost-mode.md` | not written |
+| Ghost mode drawer toggle | reported | reuse NagramXF ghost mode (WP 6.7) | `ghost-mode.md` | not written; **reused**: the drawer row already toggles ghost mode in one tap |
 | Chat categories | reported | compare with folders (WP 6.8) | `chat-categories.md` | not written |
-| Profile photo download / full-size viewer | reported | check `PhotoViewer` first (WP 6.9) | `profile-photo.md` | not written |
+| Profile photo download / full-size viewer | reported | check `PhotoViewer` first (WP 6.9) | `profile-photo.md` | not written; **reused**: Telegram's full-size avatar viewer already saves to the gallery |
 | Theme presets | listed | only if unique (WP 6.10) | `themes.md` | not written |
 | Up to 10 accounts, built-in player, anti-delete / edit history, forward without quote | listed / reported | reuse | – | n/a |
 | Ads, analytics, third-party data sharing | reported (single source, unverified) | never | `network.md` | not written |
