@@ -719,9 +719,33 @@ entry and its click branch), `EmojiView.java` (`unigifDeleted`, `ensureScopes` i
 
 Acceptance: delete removes the tile immediately and the GIF is in the server's trash; a read-only key shows no entry.
 
-### WP U.9 — The other three GIF search screens (M, second step)
+### WP U.9 — The other three GIF search screens (M, second step) — CODE WRITTEN (2026-12-09), parse-checked only, not run on a device
 
-Do this only after U.4–U.6 are accepted. Each screen has its own request code and its own result model.
+Done (U.4–U.6 are still not accepted on a device, so this was written ahead of that):
+- **Attach menu → Search → GIFs** (`PhotoPickerActivity`): with UniGif active, the GIF tab lists the library ("most used"
+  for an empty query, else a search by the typed text, normalized as in the panel) with cursor paging. Each item is a
+  `SearchImage` (`imageUrl` = MP4, `thumbUrl` = poster, else the preview MP4; `type = 1`) that keeps the UniGif result in
+  `inlineResult` and has no `id` / `query_id` params. `ChatActivity.didSelectSearchPhotos` sends such a result through
+  `UnigifSender` (remembered document or upload), not `prepareSendingBotContextResult`. Only the attach menu's search
+  turns this on (`PhotoPickerSearchActivity.retroUseUnigif()`, called from `ChatAttachAlert`): the avatar and album
+  pickers keep `@gif`, since their callers expect bot results. Errors show as a bulletin.
+- **Story editor → stickers → GIFs** (`EmojiBottomSheet.GifPage`): with UniGif active the page lists the library in place
+  of the GIF bot, without Telegram's recent GIFs (as in the panel), paging stops at the last page, and clearing the search
+  goes back to "most used". The story editor needs a Telegram document for a GIF sticker, so a tap goes through the new
+  `UnigifDocuments` behind a cancellable spinner (`UnigifStorySheet`): a document made earlier in this process, else a
+  document Telegram remembers from sending the GIF in a chat (sent-file table, GIF documents only, not one marked stale),
+  else the MP4 (from `UnigifMediaCache`, downloaded if needed) uploaded and turned into a document with
+  `messages.uploadMedia` (`inputPeerSelf`, animated silent MP4, as `UnigifSender` builds it). No message is sent. The
+  sticker is created with no parent object. Errors show as a toast (the editor has its own window).
+- **Story gallery search** (`GalleryListView`): nothing to do. Its `SearchAdapter.type` is never set to
+  `SEARCH_TYPE_GIFS`, so the screen only searches images (`imageSearchBot`).
+
+Device checks still open: attach menu GIF tab lists, pages and searches the library, and a picked GIF is sent (normal
+chat, secret chat, with a caption, scheduled); the media viewer's preview of a picked GIF plays; the story sticker sheet
+lists the library and a tapped GIF appears as a moving sticker; the same GIF a second time is instant; the story
+publishes with the GIF sticker animated.
+
+Original plan:
 
 | Screen | File | Result model | Approach |
 | :--- | :--- | :--- | :--- |

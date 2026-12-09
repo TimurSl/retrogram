@@ -66,7 +66,7 @@ public final class UnigifSender {
         }
     };
     /** Ids of remembered documents Telegram refused; not offered again until an upload replaces them. */
-    private static final Set<Long> staleDocuments = Collections.synchronizedSet(new HashSet<>());
+    static final Set<Long> staleDocuments = Collections.synchronizedSet(new HashSet<>());
     private static int lastRetryKey;
 
     private UnigifSender() {
@@ -367,7 +367,7 @@ public final class UnigifSender {
      * Runs {@code done} (may be null: just warm the cache) with the local MP4 once it is in {@link UnigifMediaCache},
      * or with null and the error. One download per URL at a time. UI thread.
      */
-    private static void fetch(String url, long expectedBytes, boolean large, Utilities.Callback2<File, UnigifError> done) {
+    static void fetch(String url, long expectedBytes, boolean large, Utilities.Callback2<File, UnigifError> done) {
         ArrayList<Utilities.Callback2<File, UnigifError>> waiting = downloads.get(url);
         if (waiting != null) {
             if (done != null) {

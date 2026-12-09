@@ -15318,6 +15318,10 @@ public class ChatActivity extends BaseFragment implements
         for (int a = 0; a < photos.size(); a++) {
             SendMessagesHelper.SendingMediaInfo info = photos.get(a);
             if (info.inlineResult != null && info.videoEditedInfo == null) {
+                if (app.retrogram.unigif.UnigifResults.isUnigif(info.inlineResult)) {
+                    // Retrogram: a GIF from the attach menu's UniGif search has no query id; it is downloaded and uploaded (WP U.9)
+                    app.retrogram.unigif.UnigifSender.send(this, getAccountInstance(), info.inlineResult, null, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, notify, scheduleDate, 0, getMessageChatSendParams(), 0, getSendMonoForumPeerId(), messageSuggestionParams);
+                } else
                 SendMessagesHelper.prepareSendingBotContextResult(this, getAccountInstance(), info.inlineResult, info.params, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, notify, scheduleDate, 0, getMessageChatSendParams(), 0, getSendMonoForumPeerId());
                 photos.remove(a);
                 a--;

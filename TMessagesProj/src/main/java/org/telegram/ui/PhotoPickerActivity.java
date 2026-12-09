@@ -162,6 +162,9 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
     private String nextImagesSearchOffset;
     private int imageReqId;
     private int lastSearchToken;
+    /** Retrogram (WP U.9): set by PhotoPickerSearchActivity.retroUseUnigif for the chat attach menu's GIF tab. */
+    public boolean retroUnigif;
+    private okhttp3.Call retroUnigifCall;
     private boolean allowCaption;
     private boolean searchingUser;
     private String lastSearchImageString;
@@ -491,6 +494,10 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
         if (imageReqId != 0) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(imageReqId, true);
             imageReqId = 0;
+        }
+        if (retroUnigifCall != null) {
+            retroUnigifCall.cancel();
+            retroUnigifCall = null;
         }
         if (commentTextView != null) {
             commentTextView.onDestroy();
@@ -1702,6 +1709,11 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
         lastSearchImageString = query;
         searching = true;
 
+        if (gif && retroUnigif && app.retrogram.unigif.UnigifConfig.isActive()) {
+            retroSearchUnigif(query, offset); // Retrogram: UniGif library instead of the GIF bot (WP U.9)
+            return;
+        }
+
         TLObject object = MessagesController.getInstance(currentAccount).getUserOrChat(gif ? MessagesController.getInstance(currentAccount).gifSearchBot : MessagesController.getInstance(currentAccount).imageSearchBot);
         if (!(object instanceof TLRPC.User)) {
             if (searchUser) {
@@ -1828,6 +1840,66 @@ public class PhotoPickerActivity extends BaseFragment implements NotificationCen
             }
         }));
         ConnectionsManager.getInstance(currentAccount).bindRequestToGuid(imageReqId, classGuid);
+    }
+
+    /**
+     * Retrogram (WP U.9): one page of the UniGif library for the attach menu's GIF tab, as search images. They keep
+     * the UniGif result in {@code inlineResult}, so ChatActivity.didSelectSearchPhotos sends them through
+     * UnigifSender; there is no query id, so no "id" / "query_id" params.
+     */
+    private void retroSearchUnigif(final String query, final String offset) {
+        if (retroUnigifCall != null) {
+            retroUnigifCall.cancel();
+        }
+        final int token = ++lastSearchToken;
+        final String q = app.retrogram.unigif.UnigifQuery.normalize(query == null ? "" : query);
+        retroUnigifCall = app.retrogram.unigif.UnigifClient.listGifs(TextUtils.isEmpty(q) ? null : q, TextUtils.isEmpty(q) ? "used" : null, offset, (page, error) -> {
+            if (token != lastSearchToken) {
+                return;
+            }
+            retroUnigifCall = null;
+            addToRecentSearches(query);
+            int addedCount = 0;
+            int oldCount = searchResult.size();
+            if (error != null) {
+                imageSearchEndReached = true;
+                if (oldCount == 0) {
+                    org.telegram.ui.Components.BulletinFactory.of(this).createErrorBulletin(app.retrogram.unigif.UnigifErrors.message(error)).show();
+                }
+            } else {
+                nextImagesSearchOffset = page.nextCursor;
+                for (app.retrogram.unigif.UnigifModels.Gif item : page.gifs) {
+                    TLRPC.TL_botInlineResult result = app.retrogram.unigif.UnigifResults.toInlineResult(item);
+                    if (result == null || searchResultKeys.containsKey(result.id)) {
+                        continue;
+                    }
+                    MediaController.SearchImage image = new MediaController.SearchImage();
+                    int[] wh = MessageObject.getInlineResultWidthAndHeight(result);
+                    image.width = wh[0];
+                    image.height = wh[1];
+                    image.imageUrl = result.content.url;
+                    image.thumbUrl = !TextUtils.isEmpty(item.posterUrl) ? item.posterUrl : result.thumb != null ? result.thumb.url : null;
+                    image.size = 0;
+                    image.id = result.id;
+                    image.type = 1;
+                    image.inlineResult = result;
+                    image.params = new HashMap<>();
+                    searchResult.add(image);
+                    searchResultKeys.put(image.id, image);
+                    addedCount++;
+                }
+                imageSearchEndReached = oldCount == searchResult.size() || TextUtils.isEmpty(nextImagesSearchOffset);
+            }
+            searching = false;
+            if (addedCount != 0) {
+                listAdapter.notifyItemRangeInserted(oldCount, addedCount);
+            } else if (imageSearchEndReached) {
+                listAdapter.notifyItemRemoved(searchResult.size() - 1);
+            }
+            if (searchResult.size() <= 0) {
+                emptyView.showProgress(false);
+            }
+        });
     }
 
     public void setDelegate(PhotoPickerActivityDelegate photoPickerActivityDelegate) {

@@ -111,7 +111,7 @@
     <string name="UnigifProviderUnigif">UniGif</string>
     <string name="UnigifUrlHint">https://gifs.example.com</string>
     <string name="UnigifTestConnection">Test connection</string>
-    <string name="UnigifInfo">UniGif is a self-hosted GIF library. When it is selected, the GIF panel will load and search your library on the server above instead of Telegram\'s GIF search, and Telegram\'s saved GIFs are hidden (not deleted). Search text and GIF files are exchanged with that server only. The API key is stored on this device without encryption.</string>
+    <string name="UnigifInfo">UniGif is a self-hosted GIF library. When it is selected, the GIF panel, the attach menu\'s GIF search and the GIF stickers in the story editor will load and search your library on the server above instead of Telegram\'s GIF search, and Telegram\'s saved GIFs are hidden (not deleted). Search text and GIF files are exchanged with that server only. The API key is stored on this device without encryption.</string>
     <string name="UnigifHttpWarning">Warning: this URL uses http://, so the API key is sent without encryption.</string>
     <string name="UnigifTestOk">Connected. Key name: %1$s</string>
     <string name="UnigifTestScopes">Permissions: %1$s</string>

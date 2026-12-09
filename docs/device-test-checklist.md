@@ -167,4 +167,11 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)
 
+**UniGif on other screens (WP U.9; UniGif selected and set up in Settings > Retrogram; added 2026-12-09, not yet seen)**
+- [ ] Attach menu > search icon > GIFs: the library's most used GIFs may appear only after a search (type a word: matching GIFs; scroll: more load); pick one and send: it arrives as a normal GIF; again with a caption, scheduled, and in a secret chat
+- [ ] Tap a GIF there: the preview plays
+- [ ] Story editor > stickers > GIFs: the library is listed (no Telegram recents); tap a GIF: a short spinner, then a moving sticker; the same GIF again is instant; the published story shows it animated
+- [ ] Turn the server off and repeat: an error bulletin (attach menu) or toast (story editor); nothing is sent or added
+- [ ] Change your profile photo > search > GIFs still uses Telegram's GIF search
+
 **Not testable yet**: calls, push, `plugins=true` builds (`-plugins` APK is not uploaded by default; run the workflow manually with `plugins` and `upload` on).

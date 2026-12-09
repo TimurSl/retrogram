@@ -90,6 +90,11 @@ public class PhotoPickerSearchActivity extends BaseFragment {
         gifsSearch = new PhotoPickerActivity(1, null, selectedPhotos, selectedPhotosOrder, selectPhotoType, allowCaption, chatActivity, false);
     }
 
+    /** Retrogram (WP U.9): the GIF tab searches the UniGif library while UniGif is the GIF provider. Only for sending in a chat. */
+    public void retroUseUnigif() {
+        gifsSearch.retroUnigif = true;
+    }
+
     @Override
     public View createView(Context context) {
         actionBar.setBackgroundColor(Theme.getColor(Theme.key_dialogBackground));

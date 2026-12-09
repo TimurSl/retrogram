@@ -2372,6 +2372,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 final HashMap<Object, Object> photos = new HashMap<>();
                 final ArrayList<Object> order = new ArrayList<>();
                 PhotoPickerSearchActivity fragment = new PhotoPickerSearchActivity(photos, order, 0, true, (ChatActivity) baseFragment);
+                fragment.retroUseUnigif(); // Retrogram: UniGif library in the GIF tab (WP U.9)
                 fragment.setDelegate(new PhotoPickerActivity.PhotoPickerActivityDelegate() {
 
                     private boolean sendPressed;

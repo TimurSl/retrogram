@@ -203,6 +203,16 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
                 } else {
                     return;
                 }
+                if (app.retrogram.unigif.UnigifStorySheet.needsDocument(res)) {
+                    // Retrogram: a UniGif GIF becomes a Telegram document first (WP U.9)
+                    app.retrogram.unigif.UnigifStorySheet.resolve(getContext(), resourcesProvider, currentAccount, (TLRPC.BotInlineResult) res, doc -> {
+                        if (onDocumentSelected != null) {
+                            onDocumentSelected.run(null, doc, true);
+                        }
+                        dismiss();
+                    });
+                    return;
+                }
                 if (onDocumentSelected != null) {
                     onDocumentSelected.run(res, document, true);
                 }
@@ -427,6 +437,12 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
                     }
                     requesting = false;
                     offset = "";
+                    retroUnigifEnd = false;
+                    retroUnigifToken++;
+                    if (retroUnigifCall != null) {
+                        retroUnigifCall.cancel();
+                        retroUnigifCall = null;
+                    }
                 }
                 final boolean wasQueryEmpty = TextUtils.isEmpty(this.query);
                 this.query = query;
@@ -435,6 +451,12 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
                     gifs.clear();
                     searchField.showProgress(false);
                     notifyDataSetChanged();
+                    if (app.retrogram.unigif.UnigifConfig.isActive() && !requesting) {
+                        // Retrogram: the list was just emptied, so the library's "most used" loads again from its first page (WP U.9)
+                        offset = "";
+                        retroUnigifEnd = false;
+                        request();
+                    }
                 } else {
                     if (wasQueryEmpty) {
                         notifyDataSetChanged();
@@ -452,15 +474,65 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
             private String offset;
             private boolean requestedBot;
             private boolean requesting = false;
+            // Retrogram: UniGif library in place of the GIF bot (WP U.9)
+            private boolean retroUnigifEnd;
+            private okhttp3.Call retroUnigifCall;
+            private int retroUnigifToken;
 
             private void updateRecent(boolean notify) {
                 mygifs.clear();
-                mygifs.addAll(MediaDataController.getInstance(currentAccount).getRecentGifs());
+                if (!app.retrogram.unigif.UnigifConfig.isActive()) { // Retrogram: the library's "most used" replaces recents (WP U.9)
+                    mygifs.addAll(MediaDataController.getInstance(currentAccount).getRecentGifs());
+                }
                 if (notify) notifyDataSetChanged();
+            }
+
+            /** Retrogram (WP U.9): the next page of the UniGif library ("most used" when there is no query, else a search). */
+            private void requestUnigif() {
+                if (retroUnigifCall != null) {
+                    retroUnigifCall.cancel();
+                }
+                final int token = ++retroUnigifToken;
+                final boolean firstPage = TextUtils.isEmpty(offset);
+                final String q = TextUtils.isEmpty(query) ? null : app.retrogram.unigif.UnigifQuery.normalize(query);
+                retroUnigifCall = app.retrogram.unigif.UnigifClient.listGifs(q, q == null ? "used" : null, offset, (page, error) -> {
+                    if (token != retroUnigifToken) {
+                        return;
+                    }
+                    retroUnigifCall = null;
+                    requesting = false;
+                    searchField.showProgress(false);
+                    if (error != null) {
+                        retroUnigifEnd = true;
+                        if (firstPage) {
+                            gifs.clear();
+                            notifyDataSetChanged();
+                            android.widget.Toast.makeText(getContext(), app.retrogram.unigif.UnigifErrors.message(error), android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                        return;
+                    }
+                    final TLRPC.TL_messages_botResults response = app.retrogram.unigif.UnigifResults.toBotResults(page);
+                    offset = response.next_offset;
+                    retroUnigifEnd = TextUtils.isEmpty(offset);
+                    if (firstPage) {
+                        gifs.clear();
+                    }
+                    gifs.addAll(response.results);
+                    notifyDataSetChanged();
+                });
             }
 
             private void request() {
                 if (requesting) {
+                    return;
+                }
+                if (app.retrogram.unigif.UnigifConfig.isActive()) {
+                    if (retroUnigifEnd) {
+                        return; // the last page is loaded; scrolling must not start over at the first
+                    }
+                    requesting = true;
+                    searchField.showProgress(true);
+                    requestUnigif();
                     return;
                 }
                 requesting = true;
