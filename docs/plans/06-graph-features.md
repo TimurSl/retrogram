@@ -25,8 +25,8 @@ and reassess; until then everything below is clean-room.
 
 ## Status (2026-12-09)
 
-> **WP 6.1 (per-chat lock) and WP 6.2 (hidden chats): written, unit tests for the core logic run locally (`javac` + JUnit,
-> 23 tests), CI compile pending at the time of writing, not run on a device.** Built from this plan's design without a
+> **WP 6.1 (per-chat lock) and WP 6.2 (hidden chats): written, unit tests for the core logic pass (CI `testNormalDebugUnitTest`),
+> CI builds green, not run on a device.** Built from this plan's design without a
 > device spec (`docs/graph-spec/` is still empty), so behaviour details are Retrogram's own choices, listed here.
 > No Graph Messenger code, resources or strings were used.
 >
@@ -54,6 +54,28 @@ and reassess; until then everything below is clean-room.
 > a reply / forward panel asked for before the chat exists (forwarding *into* a locked chat) is kept and shown when the chat first resumes
 > (`ChatActivity.retroPendingFieldPanel`). Coming back from a picker, the camera or a permission dialog the app opened
 > (`onActivityResult` / `onRequestPermissionsResult`) does not count as leaving the app, as with Telegram's own passcode.
+
+> **WP 6.3 (auto-reply): written, unit tests for the rule matcher and limits (`AutoReplyRuleTest`, `AutoReplyEngineTest`),
+> not run on a device.** Built without a device spec, so the details below are Retrogram's own choices. No Graph Messenger code,
+> resources or strings were used.
+>
+> Code: `app.retrogram.graph` (`AutoReplyRule` = rule, matcher, schedule, storage; `AutoReplyEngine` = picks the rule, cooldowns,
+> limits; `AutoReply` = settings, hook, sending; `AutoReplySettingsActivity`; `AutoReplyRuleActivity`; `AutoReplyUi`).
+>
+> | Decision | Choice |
+> | :--- | :--- |
+> | Hook | `NotificationsController.processNewMessages` (not for FCM copies): the list that drives notifications, so only new unread incoming messages, never history. Runs on the UI thread. |
+> | Sending | `SendMessagesHelper.sendMessage` (the normal path, as if typed): plain text, `{name}` replaced by the sender's first name; in groups a reply to the message. The server marks the chat as read for the sender when you send, as with any message (ghost mode does not hide this). |
+> | Rule | Reply text; who (contacts / other people / groups when you are mentioned or replied to); messages (any / contains a keyword as a whole word / exactly a keyword, case and end punctuation ignored); days and a time window (crossing midnight belongs to the start day; from = to = all day); repeat to the same sender (every message, 1 h, 6 h, 24 h, never again). Rules are tried top to bottom, the first that fits answers. |
+> | Fixed limits (no setting lifts them) | ≤ 20 replies an hour per account, ≤ 1 per chat a minute (against loops with another auto-replier), nothing for messages older than 1 h (history fetched after a long offline time). |
+> | Never answered | Own messages, Saved Messages, bots, Telegram service notifications (777000), deleted / anonymous senders, channels, groups you cannot write to, secret chats, service messages, scheduled-message pushes, sponsored messages. Muted chats are skipped by default. |
+> | When | Default "Only when I'm not using the app" (`ApplicationLoader.mainInterfacePaused` or screen off). Replies need the app running and online: nothing is answered while it is killed or offline. |
+> | Storage | `retro_auto_reply` prefs: rules shared by all accounts; cooldowns per Telegram user id (entries older than a day dropped unless the rule is "never again"). Editing or deleting a rule clears its cooldowns. |
+> | Off by default | Turning it on shows a warning that automatic messages can look like spam and Telegram may limit the account. |
+> | Telegram Business | Premium users get a link to Telegram's own server-side away message (`AwayMessagesActivity`), which also works with the phone off. Both can be on: they do not know about each other. |
+>
+> Known gaps / to check on a device: replies are text only; forum topics rely on the server putting a reply in the replied
+> message's topic; an account that is not the active one answers only while its connection is up (as with its notifications).
 
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 

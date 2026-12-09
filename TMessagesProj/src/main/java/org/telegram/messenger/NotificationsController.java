@@ -1184,6 +1184,9 @@ public class NotificationsController extends BaseController implements Notificat
                 }
             }
         }
+        if (!isFcm) {
+            app.retrogram.graph.AutoReply.onNewMessages(currentAccount, messageObjects); // Retrogram: auto-reply (WP 6.3)
+        }
 
         if (messageObjects.isEmpty()) {
             if (countDownLatch != null) {

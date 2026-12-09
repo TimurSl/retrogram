@@ -117,6 +117,21 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Settings > Retrogram > Locked and hidden chats asks for the code once one is set; turning a switch off there shows the chats again
 - [ ] Tablet / landscape split view: opening a locked chat from the left column shows the code screen, then the chat in the right column
 
+**Auto-reply (Settings > Retrogram > Auto-reply; added 2026-12-09, not yet seen; use a second account to send)**
+- [ ] Turning it on shows the spam warning; Cancel leaves it off
+- [ ] Add rule: empty text, no "Reply to" box ticked, a keyword match without keywords or no day each refuse to save with a shake and a message; Back with changes asks Save / Discard
+- [ ] Rule "Any message", contacts + others, every day, all day, After 24 hours: with Retrogram in the background a message from the other account gets the reply within seconds; a second message gets none; the stats line counts 1
+- [ ] "Only when I'm not using the app" on: with Retrogram open on screen nothing is sent; off: it answers while open too
+- [ ] `{name}` in the text becomes the sender's first name
+- [ ] Keyword rule ("price", Containing a keyword) above an "Any message" rule: "what's the price?" gets the keyword reply, "hello" the other one
+- [ ] Schedule 22:00–07:00 on one day only: answers that night, not the next evening
+- [ ] Group: a plain message gets nothing; a message that mentions you or replies to you gets a reply quoting it (rule with "Groups" ticked)
+- [ ] Muted chat: no reply while "Skip muted chats" is on
+- [ ] Bot, channel, Saved Messages, a secret chat: never answered
+- [ ] Two phones both running auto-reply to each other: at most one reply a minute each way, and it stops at 20 an hour
+- [ ] Switch on a rule row toggles it; long-press offers Turn off / Move up / Delete; "Forget who was answered" lets the same sender get a reply again
+- [ ] Premium account: "Telegram Business away message" opens Telegram's own away message settings
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)

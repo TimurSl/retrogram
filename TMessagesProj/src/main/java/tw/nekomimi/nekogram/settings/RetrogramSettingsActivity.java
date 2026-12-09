@@ -91,9 +91,11 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell messageMenuDelayInfoRow = cellGroup.appendCell(new ConfigCellCustom("RetroMessageMenuDelayInfo", CellGroup.ITEM_TYPE_TEXT, false));
     private final AbstractConfigCell dividerAnimations = cellGroup.appendCell(new ConfigCellDivider());
 
-    // Locked and hidden chats (app.retrogram.graph, docs/plans/06-graph-features.md WP 6.1 / 6.2). The page asks for the code itself.
+    // Graph features (app.retrogram.graph, docs/plans/06-graph-features.md). Locked and hidden chats (WP 6.1 / 6.2): the page asks for the code itself.
     private final AbstractConfigCell headerPrivateChats = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.RetrogramGraphFeatures)));
     private final AbstractConfigCell privateChatsRow = cellGroup.appendCell(new ConfigCellText("RetroPrivateChats", () -> app.retrogram.graph.PrivateChatsSettingsActivity.open(this)));
+    // Auto-reply (app.retrogram.graph, WP 6.3).
+    private final AbstractConfigCell autoReplyRow = cellGroup.appendCell(new ConfigCellText("RetroAutoReply", () -> presentFragment(new app.retrogram.graph.AutoReplySettingsActivity())));
     private final AbstractConfigCell dividerPrivateChats = cellGroup.appendCell(new ConfigCellDivider());
 
     // XMPP client (app.retrogram.xmpp).
