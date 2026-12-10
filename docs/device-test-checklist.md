@@ -26,6 +26,7 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 | Clean links when sending | on | at once |
 | Clean links when opening | on | at once |
 | Confirm with screen lock | off | at once |
+| Scroll long chat titles | off | chats opened afterwards |
 
 ## Checks
 **Shell (tested once, 2026-11-07)**
@@ -193,6 +194,10 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Log out: the prompt appears before logging out; cancel keeps you logged in
 - [ ] Phone without a screen lock: the switch on changes nothing
 - [ ] Switch off (default): no prompt anywhere
+
+**Scroll long chat titles (Settings > Retrogram; added 2026-12-10, not yet seen)**
+- [ ] On: open a chat with a name longer than the header: it scrolls slowly; a short name does not move; verified / premium badges stay readable
+- [ ] Off (default): the long name ends in "..." as before
 
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)

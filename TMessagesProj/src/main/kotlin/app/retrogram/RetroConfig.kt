@@ -103,6 +103,10 @@ object RetroConfig {
     @JvmField
     val cleanLinksOnOpen = ConfigItem("RetroCleanLinksOnOpen", ConfigItem.configTypeBool, true)
 
+    /** A chat title too long for the header scrolls instead of ending in "..." (ChatAvatarContainer). Read when a chat opens. */
+    @JvmField
+    val scrollLongTitles = ConfigItem("RetroScrollLongTitles", ConfigItem.configTypeBool, false)
+
     /** Fingerprint / device PIN prompt before deleting or clearing chats and before logging out (app.retrogram.RetroConfirm). Off by default; read live. */
     @JvmField
     val confirmDestructive = ConfigItem("RetroConfirmDestructive", ConfigItem.configTypeBool, false)
@@ -147,7 +151,7 @@ object RetroConfig {
     /** Delay in ms for each [messageMenuDelay] choice. -1 waits for the double tap timeout to pass. */
     private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
 
-    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen, confirmDestructive)
+    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen, confirmDestructive, scrollLongTitles)
 
     const val GIF_PROVIDER_KLIPY = 0
     const val GIF_PROVIDER_UNIGIF = 1

@@ -802,4 +802,6 @@
     <string name="RetroConfirmDestructiveSubtitle">Confirm it is you</string>
     <string name="RetroConfirmDeleteTitle">Delete chat</string>
     <string name="RetroConfirmClearTitle">Clear history</string>
+    <string name="RetroScrollLongTitles">Scroll long chat titles</string>
+    <string name="RetroScrollLongTitlesInfo">A chat name too long for the header scrolls slowly instead of being cut off. Applies to chats opened afterwards.</string>
 </resources>

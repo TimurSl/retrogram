@@ -55,9 +55,13 @@ The callback is wrapped once (`Guarded`) and the method re-calls itself with it,
 original callback is captured by lambdas and cannot be reassigned. On a device with no screen
 lock the action goes ahead after Telegram's dialog, as without the switch.
 
+## WP O.3 — Scroll long chat titles (done, built in CI, not run on a device)
+
+Switch `RetroScrollLongTitles` (off): `ChatAvatarContainer` turns on `SimpleTextView`'s existing
+"scroll text that does not fit" for the title, which Telegram only uses for centred headers.
+
 ## Candidates not done yet
 
 - Custom pull-down action in the chat list (NagramX only has "open archive on pull").
-- Marquee for long chat titles in the action bar.
 - Snooze a chat (mute and archive until a time, then bring it back).
 - Auto-dismiss deleted accounts from join requests.

@@ -45,6 +45,7 @@ public class RetroConfigTest {
         assertTrue(RetroConfig.cleanLinksOnSend.Bool());
         assertTrue(RetroConfig.cleanLinksOnOpen.Bool());
         assertFalse(RetroConfig.confirmDestructive.Bool());
+        assertFalse(RetroConfig.scrollLongTitles.Bool());
     }
 
     @Test
