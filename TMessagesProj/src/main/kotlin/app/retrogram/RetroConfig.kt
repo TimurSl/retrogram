@@ -107,6 +107,22 @@ object RetroConfig {
     @JvmField
     val scrollLongTitles = ConfigItem("RetroScrollLongTitles", ConfigItem.configTypeBool, false)
 
+    /** A new poll starts with the last poll's anonymous / multiple answers / quiz switches (app.retrogram.tweaks). */
+    @JvmField
+    val rememberPollSettings = ConfigItem("RetroRememberPollSettings", ConfigItem.configTypeBool, true)
+
+    /** Attach menu albums sorted by number of photos instead of recency; "All" and camera albums stay first. */
+    @JvmField
+    val sortAlbumsBySize = ConfigItem("RetroSortAlbumsBySize", ConfigItem.configTypeBool, false)
+
+    /** Ask before the first reaction in a group or channel you have not joined (members and admins see it). */
+    @JvmField
+    val confirmReactionsNotJoined = ConfigItem("RetroConfirmReactionsNotJoined", ConfigItem.configTypeBool, false)
+
+    /** Ask before "Ban" in a group's recent actions (admin log). */
+    @JvmField
+    val confirmBanFromLog = ConfigItem("RetroConfirmBanFromLog", ConfigItem.configTypeBool, true)
+
     /** Fingerprint / device PIN prompt before deleting or clearing chats and before logging out (app.retrogram.RetroConfirm). Off by default; read live. */
     @JvmField
     val confirmDestructive = ConfigItem("RetroConfirmDestructive", ConfigItem.configTypeBool, false)
@@ -151,7 +167,8 @@ object RetroConfig {
     /** Delay in ms for each [messageMenuDelay] choice. -1 waits for the double tap timeout to pass. */
     private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
 
-    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen, confirmDestructive, scrollLongTitles)
+    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen, confirmDestructive, scrollLongTitles,
+        rememberPollSettings, sortAlbumsBySize, confirmReactionsNotJoined, confirmBanFromLog)
 
     const val GIF_PROVIDER_KLIPY = 0
     const val GIF_PROVIDER_UNIGIF = 1

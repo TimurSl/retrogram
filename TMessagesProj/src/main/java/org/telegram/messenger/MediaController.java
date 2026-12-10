@@ -6918,6 +6918,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     return 0;
                 });
             }
+            app.retrogram.tweaks.RetroTweaks.sortAlbums(mediaAlbumsSorted, mediaCameraAlbumId); // Retrogram: albums by size
+            app.retrogram.tweaks.RetroTweaks.sortAlbums(photoAlbumsSorted, photoCameraAlbumId);
             broadcastNewPhotos(guid, mediaAlbumsSorted, photoAlbumsSorted, mediaCameraAlbumId, allMediaAlbum, allPhotosAlbum, allVideosAlbum, 0);
         });
         thread.setPriority(Thread.MIN_PRIORITY);

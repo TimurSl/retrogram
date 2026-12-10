@@ -257,6 +257,12 @@ public class PollCreateActivity extends BaseFragment implements NotificationCent
             quizPoll = quiz;
             quizOnly = quizPoll ? 1 : 2;
         }
+        boolean[] retroDefaults = todo || chatActivity == null ? null : app.retrogram.tweaks.RetroTweaks.pollDefaults(chatActivity.getCurrentChat(), quiz); // Retrogram: last poll's switches
+        if (retroDefaults != null) {
+            anonymousPoll = retroDefaults[0];
+            multipleChoise = retroDefaults[1];
+            quizPoll = retroDefaults[2];
+        }
     }
 
     @Override
@@ -458,6 +464,7 @@ public class PollCreateActivity extends BaseFragment implements NotificationCent
                         poll.poll.multiple_choice = multipleChoise;
                         poll.poll.quiz = quizPoll;
                         poll.poll.public_voters = !anonymousPoll;
+                        app.retrogram.tweaks.RetroTweaks.savePoll(anonymousPoll, anonymousRow != -1, multipleChoise, multipleRow != -1, quizPoll, quizRow != -1); // Retrogram
                         poll.poll.question = new TLRPC.TL_textWithEntities();
                         poll.poll.question.text = questionText.toString();
                         poll.poll.question.entities = questionEntities;

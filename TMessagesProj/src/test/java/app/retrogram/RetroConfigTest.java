@@ -46,6 +46,10 @@ public class RetroConfigTest {
         assertTrue(RetroConfig.cleanLinksOnOpen.Bool());
         assertFalse(RetroConfig.confirmDestructive.Bool());
         assertFalse(RetroConfig.scrollLongTitles.Bool());
+        assertTrue(RetroConfig.rememberPollSettings.Bool());
+        assertFalse(RetroConfig.sortAlbumsBySize.Bool());
+        assertFalse(RetroConfig.confirmReactionsNotJoined.Bool());
+        assertTrue(RetroConfig.confirmBanFromLog.Bool());
     }
 
     @Test

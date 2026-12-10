@@ -35428,6 +35428,11 @@ public class ChatActivity extends BaseFragment implements
         if (isInScheduleMode() || primaryMessage == null) {
             return;
         }
+        if (visibleReaction != null && !visibleReaction.isStar && app.retrogram.tweaks.RetroTweaks.needsReactionConfirm(currentChat)) { // Retrogram: ask before reacting where you are not a member
+            final View retroCell = cell;
+            app.retrogram.tweaks.RetroTweaks.confirmReaction(this, currentChat, themeDelegate, () -> selectReaction(retroCell, primaryMessage, reactionsLayout, fromView, x, y, visibleReaction, fromDoubleTap, bigEmoji, addToRecent, true));
+            return;
+        }
         if (getMessagesController().isFrozen()) {
             AccountFrozenAlert.show(currentAccount);
             return;

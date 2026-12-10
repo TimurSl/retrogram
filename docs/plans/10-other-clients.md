@@ -60,6 +60,21 @@ lock the action goes ahead after Telegram's dialog, as without the switch.
 Switch `RetroScrollLongTitles` (off): `ChatAvatarContainer` turns on `SimpleTextView`'s existing
 "scroll text that does not fit" for the title, which Telegram only uses for centred headers.
 
+## WP O.4 — Small tweaks (done, pure rules unit-tested, built in CI, not run on a device)
+
+`app.retrogram.tweaks.RetroTweaks`, pure parts in `TweakRules` (`TweakRulesTest`):
+
+| Switch | Default | Hook | What |
+| :--- | :--- | :--- | :--- |
+| `RetroRememberPollSettings` | on | `PollCreateActivity` constructor and send | a new poll starts with the last poll's anonymous / multiple / quiz switches; only switches the screen showed are saved; channels stay anonymous; a forced quiz or plain poll wins |
+| `RetroSortAlbumsBySize` | off | `MediaController.loadGalleryPhotosAlbums` | attach-menu albums by photo count; "All" and camera albums first |
+| `RetroConfirmReactionsNotJoined` | off | `ChatActivity.selectReaction` | first reaction in a group or channel you are not in asks first (once per chat until restart); paid star reactions keep Telegram's own sheet |
+| `RetroConfirmBanFromLog` | on | `ChannelAdminLogActivity` `OPTION_BAN` | "Ban member" asks before acting |
+
+Checked and dropped (NagramX has them): select all chats, call confirmation, link-open
+confirmation, hide phone number, proxy off while a VPN is on, proxy import from clipboard,
+hide keyboard on scroll, disable pull-to-next-channel.
+
 ## Candidates not done yet
 
 - Custom pull-down action in the chat list (NagramX only has "open archive on pull").

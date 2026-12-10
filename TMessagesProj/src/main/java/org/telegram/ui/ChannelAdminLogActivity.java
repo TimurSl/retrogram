@@ -2355,15 +2355,18 @@ public void updateDrawState(@NonNull android.text.TextPaint ds) {
                 break;
             }
             case OPTION_BAN: {
-                getMessagesController().deleteParticipantFromChat(currentChat.id, getMessagesController().getInputPeer(selectedObject.messageOwner.from_id), false, false, () -> {
+                final MessageObject banObject = selectedObject; // Retrogram: "Ban ...?" first (app.retrogram.tweaks.RetroTweaks)
+                app.retrogram.tweaks.RetroTweaks.confirmBan(this, MessageObject.getPeerId(banObject.messageOwner.from_id), currentChat, () -> {
+                getMessagesController().deleteParticipantFromChat(currentChat.id, getMessagesController().getInputPeer(banObject.messageOwner.from_id), false, false, () -> {
                     reloadLastMessages();
                 });
-                if (currentChat != null && selectedObject.messageOwner.from_id instanceof TLRPC.TL_peerUser && BulletinFactory.canShowBulletin(this)) {
-                    TLRPC.User user = getMessagesController().getUser(selectedObject.messageOwner.from_id.user_id);
+                if (currentChat != null && banObject.messageOwner.from_id instanceof TLRPC.TL_peerUser && BulletinFactory.canShowBulletin(this)) {
+                    TLRPC.User user = getMessagesController().getUser(banObject.messageOwner.from_id.user_id);
                     if (user != null) {
                         BulletinFactory.createRemoveFromChatBulletin(this, user, currentChat.title).show();
                     }
                 }
+                });
                 break;
             }
         }

@@ -27,6 +27,10 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 | Clean links when opening | on | at once |
 | Confirm with screen lock | off | at once |
 | Scroll long chat titles | off | chats opened afterwards |
+| Ask before reacting in chats you did not join | off | at once |
+| Ask before banning from recent actions | on | at once |
+| Remember poll settings | on | next poll |
+| Sort albums by size | off | next time the attach menu loads albums |
 
 ## Checks
 **Shell (tested once, 2026-11-07)**
@@ -198,6 +202,12 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 **Scroll long chat titles (Settings > Retrogram; added 2026-12-10, not yet seen)**
 - [ ] On: open a chat with a name longer than the header: it scrolls slowly; a short name does not move; verified / premium badges stay readable
 - [ ] Off (default): the long name ends in "..." as before
+
+**Small tweaks (Settings > Retrogram; added 2026-12-10, not yet seen)**
+- [ ] Poll: create a poll with anonymous off and multiple answers on, send it; the next poll in a group starts that way; in a channel it starts anonymous; "Quiz" from the attach menu still opens a quiz
+- [ ] Sort albums by size on: the attach menu's album list shows All / Camera first, then the biggest album
+- [ ] Ask before reacting on: open a public channel you have not joined, react: "Send reaction?"; React sends it, a second reaction in that channel does not ask; cancel sends nothing; a chat you are in never asks; a star reaction shows Telegram's own sheet only
+- [ ] Recent actions of a group you admin: long-press a message > Ban: "Ban member" asks; Cancel bans nobody; Ban removes the user with the usual bulletin
 
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)

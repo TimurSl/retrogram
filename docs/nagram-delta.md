@@ -37,6 +37,7 @@ Measured against the import commit `2af55562`: `git diff --stat 2af55562 HEAD --
 | `xyz/nextalone/nagram/helper/DrawerMenuHelper.kt`, `MainMenuActions.kt` | new drawer entries and their actions | NagramXF drawer configuration |
 | `xyz/nextalone/nagram/helper/LocalFolderHelper.kt`, `ui/FiltersSetupActivity.java`, `ui/FilterCreateActivity.java`, `ui/UsersSelectActivity.java`, `ui/DialogsActivity.java`, `ui/ProfileActivity.java`, `ui/ChatActivity.java` | chat categories and favorite chats (`app.retrogram.graph.ChatCategories`): recipe rebuild skips them, "Create a local category" button, no chat cap or invite links on local folders, favorite toggle in menus | NagramX local folders (`DialogFilter.local` / `type`, `dialog_filter_neko`, `LocalFolderHelper`) |
 | `ui/Components/ChatActivityEnterView.java`, `messenger/browser/Browser.java`, `ui/ChatActivity.java` | link cleaner (`app.retrogram.links.LinkCleanerUi`): links cleaned when sent and when opened, X / Twitter previews via fixupx | NagramX `fixLinkPreview` |
+| `ui/PollCreateActivity.java`, `messenger/MediaController.java`, `ui/ChatActivity.java` (`selectReaction`), `ui/ChannelAdminLogActivity.java` | small tweaks (`app.retrogram.tweaks.RetroTweaks`): remembered poll switches, albums by size, reaction and ban confirmations | |
 | `ui/Components/ChatAvatarContainer.java` | long titles scroll when `RetroScrollLongTitles` is on | |
 | `ui/Components/AlertsCreator.java`, `ui/LogoutActivity.java` | screen-lock confirmation (`app.retrogram.RetroConfirm`) before deleting or clearing chats and logging out | |
 

@@ -104,6 +104,11 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell confirmDestructiveRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmDestructive, getString(R.string.RetroConfirmDestructiveInfo)));
     // Long chat titles scroll in the chat header (from Inugram's feature list).
     private final AbstractConfigCell scrollLongTitlesRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.scrollLongTitles, getString(R.string.RetroScrollLongTitlesInfo)));
+    // Small tweaks from other clients' feature lists (app.retrogram.tweaks.RetroTweaks).
+    private final AbstractConfigCell confirmReactionsRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmReactionsNotJoined, getString(R.string.RetroConfirmReactionsNotJoinedInfo)));
+    private final AbstractConfigCell confirmBanRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmBanFromLog, getString(R.string.RetroConfirmBanFromLogInfo)));
+    private final AbstractConfigCell rememberPollRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.rememberPollSettings, getString(R.string.RetroRememberPollSettingsInfo)));
+    private final AbstractConfigCell sortAlbumsRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.sortAlbumsBySize, getString(R.string.RetroSortAlbumsBySizeInfo)));
     // Download manager (app.retrogram.graph, WP 6.5).
     private final AbstractConfigCell downloadsRow = cellGroup.appendCell(new ConfigCellText("RetroDownloads", () -> presentFragment(new app.retrogram.graph.DownloadManagerActivity())));
     // Chat categories (WP 6.8) and favorite chats (app.retrogram.graph.ChatCategories): Telegram's folder screen, where "Create a local category" sits.
@@ -346,6 +351,10 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.cleanLinksOnOpen.getKey().equals(key)
                 && !RetroConfig.confirmDestructive.getKey().equals(key)
                 && !RetroConfig.scrollLongTitles.getKey().equals(key)
+                && !RetroConfig.rememberPollSettings.getKey().equals(key)
+                && !RetroConfig.sortAlbumsBySize.getKey().equals(key)
+                && !RetroConfig.confirmReactionsNotJoined.getKey().equals(key)
+                && !RetroConfig.confirmBanFromLog.getKey().equals(key)
                 && !RetroConfig.animationSpeed.getKey().equals(key)
                 && !RetroConfig.messageMenuDelay.getKey().equals(key)
                 && !isGifKey(key)) {
