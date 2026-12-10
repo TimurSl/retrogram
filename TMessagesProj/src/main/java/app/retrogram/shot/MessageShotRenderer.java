@@ -458,12 +458,6 @@ final class MessageShotRenderer {
             changed();
         }
 
-        @Override
-        public void invalidateChild(View child, Rect dirty) {
-            super.invalidateChild(child, dirty);
-            changed();
-        }
-
         private void changed() {
             if (!posted && onChanged != null) {
                 posted = true;
