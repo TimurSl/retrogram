@@ -819,4 +819,12 @@
     <string name="RetroRememberPollSettingsInfo">A new poll starts with the anonymous, multiple answers and quiz choices of your last poll.</string>
     <string name="RetroSortAlbumsBySize">Sort albums by size</string>
     <string name="RetroSortAlbumsBySizeInfo">In the attach menu, albums with the most photos come first. All photos and the camera album stay on top.</string>
+    <!-- Snooze chats (app.retrogram.tweaks.ChatSnooze) -->
+    <string name="RetroChatSnooze">Snooze chats</string>
+    <string name="RetroChatSnoozeInfo">Select chats in the chat list, then More > Snooze: they are muted and archived, and come back when the time is up.</string>
+    <string name="RetroSnooze">Snooze</string>
+    <string name="RetroSnoozeFor">Snooze for</string>
+    <string name="RetroSnoozedUntil">Chat snoozed until %1$s</string>
+    <string name="RetroSnoozedChatsUntil_one">%1$d chat snoozed until %2$s</string>
+    <string name="RetroSnoozedChatsUntil_other">%1$d chats snoozed until %2$s</string>
 </resources>

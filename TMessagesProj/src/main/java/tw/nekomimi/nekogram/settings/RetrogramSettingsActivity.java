@@ -105,6 +105,7 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     // Long chat titles scroll in the chat header (from Inugram's feature list).
     private final AbstractConfigCell scrollLongTitlesRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.scrollLongTitles, getString(R.string.RetroScrollLongTitlesInfo)));
     // Small tweaks from other clients' feature lists (app.retrogram.tweaks.RetroTweaks).
+    private final AbstractConfigCell chatSnoozeRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.chatSnooze, getString(R.string.RetroChatSnoozeInfo)));
     private final AbstractConfigCell confirmReactionsRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmReactionsNotJoined, getString(R.string.RetroConfirmReactionsNotJoinedInfo)));
     private final AbstractConfigCell confirmBanRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmBanFromLog, getString(R.string.RetroConfirmBanFromLogInfo)));
     private final AbstractConfigCell rememberPollRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.rememberPollSettings, getString(R.string.RetroRememberPollSettingsInfo)));
@@ -355,6 +356,7 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.sortAlbumsBySize.getKey().equals(key)
                 && !RetroConfig.confirmReactionsNotJoined.getKey().equals(key)
                 && !RetroConfig.confirmBanFromLog.getKey().equals(key)
+                && !RetroConfig.chatSnooze.getKey().equals(key)
                 && !RetroConfig.animationSpeed.getKey().equals(key)
                 && !RetroConfig.messageMenuDelay.getKey().equals(key)
                 && !isGifKey(key)) {

@@ -617,6 +617,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Nullable
     private ActionBarMenuSubItem addToFolderItem;
     private ActionBarMenuSubItem retroFavoriteItem;
+    private ActionBarMenuSubItem retroSnoozeItem;
     @Nullable
     private ActionBarMenuSubItem removeFromFolderItem;
     @Nullable
@@ -751,6 +752,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final static int remove_from_folder = 110;
     private final static int community_ungroup = 111;
     private final static int retro_favorite = 112; // Retrogram: favorite chats (app.retrogram.graph.ChatCategories)
+    private final static int retro_snooze = 113; // Retrogram: snooze chats (app.retrogram.tweaks.ChatSnooze)
 
     private final static int select_all = 1000;
 
@@ -4137,6 +4139,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     fragmentSearchFieldWatcher.toggleSearch(true);
                 } else if (id == 11) {
                     openAccountSelector(switchItem);
+                } else if (id == retro_snooze) {
+                    app.retrogram.tweaks.ChatSnooze.pick(DialogsActivity.this, new ArrayList<>(selectedDialogs), () -> hideActionMode(true));
                 } else if (id == retro_favorite) {
                     app.retrogram.graph.ChatCategories.toggleFavorites(DialogsActivity.this, new ArrayList<>(selectedDialogs));
                     hideActionMode(true);
@@ -7079,6 +7083,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         addToFolderItem = otherItem.addSubItem(add_to_folder, R.drawable.msg_addfolder, LocaleController.getString(R.string.FilterAddTo));
         removeFromFolderItem = otherItem.addSubItem(remove_from_folder, R.drawable.msg_removefolder, LocaleController.getString(R.string.FilterRemoveFrom));
         retroFavoriteItem = otherItem.addSubItem(retro_favorite, R.drawable.msg_fave, LocaleController.getString(R.string.RetroFavoriteChatAdd));
+        retroSnoozeItem = otherItem.addSubItem(retro_snooze, R.drawable.msg_mute_period, LocaleController.getString(R.string.RetroSnooze));
         readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
@@ -7373,6 +7378,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        app.retrogram.tweaks.ChatSnooze.check(currentAccount); // Retrogram: bring back chats whose snooze ended
         updateHomeDrawerAvailability();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -10383,6 +10389,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 removeFromFolderItem.setVisibility(View.VISIBLE);
             }
+        }
+        if (retroSnoozeItem != null) {
+            // Retrogram: snooze (mute + archive for a while), main chat list only
+            retroSnoozeItem.setVisibility(folderId == 0 && app.retrogram.tweaks.ChatSnooze.enabled() && app.retrogram.tweaks.ChatSnooze.canSnooze(currentAccount, selectedDialogs) ? View.VISIBLE : View.GONE);
         }
         if (retroFavoriteItem != null) {
             // Retrogram: favorite chats; "Remove" once every selected chat is a favorite

@@ -30,6 +30,7 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 | Ask before reacting in chats you did not join | off | at once |
 | Ask before banning from recent actions | on | at once |
 | Remember poll settings | on | next poll |
+| Snooze chats | on | at once |
 | Sort albums by size | off | next time the attach menu loads albums |
 
 ## Checks
@@ -202,6 +203,13 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 **Scroll long chat titles (Settings > Retrogram; added 2026-12-10, not yet seen)**
 - [ ] On: open a chat with a name longer than the header: it scrolls slowly; a short name does not move; verified / premium badges stay readable
 - [ ] Off (default): the long name ends in "..." as before
+
+**Snooze chats (Settings > Retrogram; added 2026-12-10, not yet seen)**
+- [ ] Select a chat > ⋮ > Snooze > 1 hour: the chat moves to the archive, shows muted, bulletin "Chat snoozed until ..."
+- [ ] Keep the app open past the hour: the chat comes back to the main list and is unmuted
+- [ ] Snooze for 1 hour, close the app, open it two hours later: the chat is back once the chat list shows
+- [ ] Select three chats > Snooze: "3 chats snoozed until ..."; Saved Messages in the selection hides Snooze; Snooze is not offered inside the archive
+- [ ] Unarchive a snoozed chat by hand before the time: nothing odd happens when the time is up
 
 **Small tweaks (Settings > Retrogram; added 2026-12-10, not yet seen)**
 - [ ] Poll: create a poll with anonymous off and multiple answers on, send it; the next poll in a group starts that way; in a channel it starts anonymous; "Quiz" from the attach menu still opens a quiz

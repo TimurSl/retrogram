@@ -50,6 +50,7 @@ public class RetroConfigTest {
         assertFalse(RetroConfig.sortAlbumsBySize.Bool());
         assertFalse(RetroConfig.confirmReactionsNotJoined.Bool());
         assertTrue(RetroConfig.confirmBanFromLog.Bool());
+        assertTrue(RetroConfig.chatSnooze.Bool());
     }
 
     @Test

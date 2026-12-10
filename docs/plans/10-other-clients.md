@@ -75,8 +75,18 @@ Checked and dropped (NagramX has them): select all chats, call confirmation, lin
 confirmation, hide phone number, proxy off while a VPN is on, proxy import from clipboard,
 hide keyboard on scroll, disable pull-to-next-channel.
 
+## WP O.5 — Snooze chats (done, rules unit-tested, built in CI, not run on a device)
+
+`app.retrogram.tweaks.ChatSnooze`, pure parts in `SnoozeRules` (`SnoozeRulesTest`). Switch
+`RetroChatSnooze` (on). Chat list > select chats > ⋮ > Snooze > 1 hour / 3 hours / 8 hours /
+1 day / 1 week: the chats are muted with Telegram's own timed mute (`muteUntil`) and moved to the
+archive; the end time is kept per account (`retro_snoozed_chats` in the main settings).
+When the time is up, `check()` moves each chat that is still archived back to the main list:
+on a UI-thread timer while the app runs, else from `DialogsActivity.onResume`. A chat that is not
+in the loaded list waits; an entry whose chat is gone for a week is dropped. Not offered for
+Saved Messages or inside the archive.
+
 ## Candidates not done yet
 
 - Custom pull-down action in the chat list (NagramX only has "open archive on pull").
-- Snooze a chat (mute and archive until a time, then bring it back).
 - Auto-dismiss deleted accounts from join requests.
