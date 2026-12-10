@@ -296,6 +296,7 @@ public class Browser {
         if (context == null || uri == null) {
             return;
         }
+        uri = app.retrogram.links.LinkCleanerUi.cleanForOpening(uri); // Retrogram: no tracking parameters or redirect wrappers
         final int currentAccount = UserConfig.selectedAccount;
         boolean[] forceBrowser = new boolean[]{false};
         boolean internalUri = isInternalUri(uri, forceBrowser);

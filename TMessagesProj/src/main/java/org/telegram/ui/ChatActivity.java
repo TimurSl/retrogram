@@ -15547,6 +15547,8 @@ public class ChatActivity extends BaseFragment implements
                     req.message = PagePreviewRulesHelper.getInstance().doRegex(textToCheck);
                 } catch (Exception ignored) {
                 }
+                // Retrogram: the downloaded rules are off by default (RetroConfig.remoteMetadata), so x.com -> fixupx.com is built in
+                req.message = app.retrogram.links.LinkCleanerUi.previewRequestText(req.message);
             }
             if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
                 return;

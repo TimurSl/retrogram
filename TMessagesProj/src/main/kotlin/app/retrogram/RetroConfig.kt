@@ -95,6 +95,14 @@ object RetroConfig {
     @JvmField
     val chatFavorites = ConfigItem("RetroChatFavorites", ConfigItem.configTypeBool, true)
 
+    /** Links in messages you send lose tracking parameters and redirect wrappers (app.retrogram.links.LinkCleaner). On by default; read live. */
+    @JvmField
+    val cleanLinksOnSend = ConfigItem("RetroCleanLinksOnSend", ConfigItem.configTypeBool, true)
+
+    /** Links you open from Telegram lose tracking parameters and redirect wrappers before the browser gets them. On by default; read live. */
+    @JvmField
+    val cleanLinksOnOpen = ConfigItem("RetroCleanLinksOnOpen", ConfigItem.configTypeBool, true)
+
     /** GIF panel source: 0 = Telegram's GIF bot (KLIPY), 1 = UniGif over HTTP (docs/plans/08-unigif.md). Read live. */
     @JvmField
     val gifProvider = ConfigItem("RetroGifProvider", ConfigItem.configTypeInt, 0)
@@ -135,7 +143,7 @@ object RetroConfig {
     /** Delay in ms for each [messageMenuDelay] choice. -1 waits for the double tap timeout to pass. */
     private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
 
-    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites)
+    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen)
 
     const val GIF_PROVIDER_KLIPY = 0
     const val GIF_PROVIDER_UNIGIF = 1

@@ -789,4 +789,11 @@
     <string name="RetroFavoriteChatsAdded_other">%1$d chats added to favorites</string>
     <string name="RetroFavoriteChatsRemoved_one">%1$d chat removed from favorites</string>
     <string name="RetroFavoriteChatsRemoved_other">%1$d chats removed from favorites</string>
+    <!-- Link cleaning (app.retrogram.links.LinkCleaner) -->
+    <string name="RetrogramLinks">Links</string>
+    <string name="RetroCleanLinksOnSend">Clean links in sent messages</string>
+    <string name="RetroCleanLinksOnSendInfo">Removes tracking parameters (utm_source, fbclid, YouTube and Spotify si and more) and redirect wrappers from links before a message is sent.</string>
+    <string name="RetroCleanLinksOnOpen">Clean links you open</string>
+    <string name="RetroCleanLinksOnOpenInfo">The same for links you tap, before the browser opens them.</string>
+    <string name="RetroCleanLinksInfo">Works offline from a built-in list: nothing is looked up, so short links such as t.co stay as they are. Captions of photos and files are not changed. The x.com to fixupx.com link preview switch (N-settings, Chat) now works without downloaded rules.</string>
 </resources>
