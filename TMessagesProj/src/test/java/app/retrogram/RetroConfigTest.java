@@ -51,6 +51,7 @@ public class RetroConfigTest {
         assertFalse(RetroConfig.confirmReactionsNotJoined.Bool());
         assertTrue(RetroConfig.confirmBanFromLog.Bool());
         assertTrue(RetroConfig.chatSnooze.Bool());
+        assertTrue(RetroConfig.shotInMessageMenu.Bool());
     }
 
     @Test

@@ -228,4 +228,15 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Turn the server off and repeat: an error bulletin (attach menu) or toast (story editor); nothing is sent or added
 - [ ] Change your profile photo > search > GIFs still uses Telegram's GIF search
 
+**Shot and Quote photo (app.retrogram.shot; added 2026-12-10, not yet seen)**
+- [ ] Group chat: select 3 messages from two people (one with a reply, one with reactions) > ⋮ > Shot: the preview shows them as in the chat, avatars at the bottom of each run, date pill on top; Send posts a PNG; Save puts it in the gallery; Share opens the share sheet
+- [ ] Shot options: time off hides times; reactions off and replies off hide them (the chat itself unchanged); admin titles off; avatars off; reveal spoilers shows spoiler text; scale 3× gives a bigger file
+- [ ] Shot backgrounds: chat wallpaper, colour (pick a preset and a custom `red/blue`), photo (pick one, darken 40%), GIF (pick one: the preview moves, Send posts an animated GIF), transparent (Send as file keeps transparency)
+- [ ] Shot with an album and 12 messages, messages per page 5: several pages ("Page 1 of 3"), the album not split; Send posts them as one album
+- [ ] Quote photo of one text message: a sticker like the Quotly bot's (glass bubble, coloured name, avatar); Send posts it as a sticker
+- [ ] Quote photo types: PNG (sent as a photo; as a file keeps transparency), Picture (backdrop, margin, shadow; set a signature: it shows bottom right), Story (720×1280)
+- [ ] Quote options: classic style, bubble colours (default, white, random twice: new colours, custom `//teal`, invalid text: error), include reply, media show / crop / hide on a photo with caption, forwards as their author on and off, a voice message (waveform row), a file, a sticker
+- [ ] Long-press a single message: Shot and Quote photo are there; Settings > Retrogram > "Shot and Quote photo in message menu" off removes them (selection menu keeps them); a secret chat and a protected group never offer them
+- [ ] Settings > Retrogram > Shot / Quote photo: the defaults pages change the same options; Reset to defaults
+
 **Not testable yet**: calls, push, `plugins=true` builds (`-plugins` APK is not uploaded by default; run the workflow manually with `plugins` and `upload` on).

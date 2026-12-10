@@ -530,6 +530,8 @@ public class ChatActivity extends BaseFragment implements
     private final static int retro_voice_effect = 2046; // Retrogram voice changer (WP 6.4)
     private final static int retro_watch_user = 2047; // Retrogram contact watch (WP 6.6)
     private final static int retro_favorite_chat = 2048; // Retrogram favorite chats (app.retrogram.graph.ChatCategories)
+    private final static int retro_shot = 2049; // Retrogram Shot (app.retrogram.shot)
+    private final static int retro_quote_photo = 2050; // Retrogram Quote photo (app.retrogram.shot)
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -3946,6 +3948,68 @@ public class ChatActivity extends BaseFragment implements
         updatePinnedMessageView(true);
         updateVisibleRows();
         return fmessages;
+    }
+
+    // ---- Retrogram Shot and Quote photo (app.retrogram.shot) ----
+
+    /** Sets up a Shot cell as the chat list sets up its own cells. */
+    public void retroSetupShotCell(ChatMessageCell messageCell) {
+        messageCell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser) || (chatMode == MODE_SEARCH);
+        messageCell.isBotForum = UserObject.isBotForum(currentUser);
+        messageCell.isSavedChat = chatMode == MODE_SAVED;
+        messageCell.isBot = currentUser != null && currentUser.bot;
+        messageCell.isMegagroup = ChatObject.isChannel(currentChat) && currentChat.megagroup;
+        messageCell.isForum = ChatObject.isForum(currentChat);
+        messageCell.isMonoForum = ChatObject.isMonoForum(currentChat);
+        messageCell.isForumGeneral = ChatObject.isForum(currentChat) && isTopic && getTopicId() == 1;
+        messageCell.isThreadChat = (threadMessageId != 0 || messageCell.isForum && isTopic) && !messageCell.isMonoForum;
+        messageCell.hasDiscussion = chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && ChatObject.isChannel(currentChat) && currentChat.has_link && !currentChat.megagroup;
+        messageCell.linkedChatId = chatMode != MODE_SCHEDULED && chatMode != MODE_WELCOME_MESSAGES && chatInfo != null ? chatInfo.linked_chat_id : 0;
+        messageCell.isRepliesChat = UserObject.isReplyUser(currentUser);
+        messageCell.isPinnedChat = chatMode == MODE_PINNED;
+        messageCell.isAllChats = isAllChats();
+    }
+
+    /** The admin title the chat shows beside a sender's name, or null. */
+    public String retroAdminRank(long uid) {
+        if (currentChat != null && !ChatObject.isChannelAndNotMegaGroup(currentChat)) {
+            return getMessagesController().getAdminRank(currentChat.id, uid);
+        }
+        return null;
+    }
+
+    public boolean retroIsOwner(long uid) {
+        return currentChat != null && !ChatObject.isChannelAndNotMegaGroup(currentChat) && getMessagesController().isOwner(currentChat.id, uid);
+    }
+
+    /**
+     * Sends Shot / Quote photo files to this chat: PNG pages as one album (or files), a WebP quote as a sticker and
+     * a GIF as an animation, each of those on its own.
+     */
+    public void retroSendShotFiles(ArrayList<String> paths, boolean asFiles) {
+        if (paths == null || paths.isEmpty() || getParentActivity() == null) {
+            return;
+        }
+        if (chatActivityEnterView != null && !checkSlowModeAlert()) {
+            return;
+        }
+        ArrayList<SendMessagesHelper.SendingMediaInfo> album = new ArrayList<>();
+        for (String path : paths) {
+            SendMessagesHelper.SendingMediaInfo info = new SendMessagesHelper.SendingMediaInfo();
+            info.path = path;
+            boolean single = !asFiles && (path.endsWith(".webp") || path.endsWith(".gif"));
+            if (single) {
+                ArrayList<SendMessagesHelper.SendingMediaInfo> one = new ArrayList<>();
+                one.add(info);
+                SendMessagesHelper.prepareSendingMedia(getAccountInstance(), one, dialog_id, null, getThreadMessage(), null, null, false, false, null, true, 0, 0, chatMode, false, null, getMessageChatSendParams(), 0, false, 0, getSendMonoForumPeerId(), null);
+            } else {
+                album.add(info);
+            }
+        }
+        if (!album.isEmpty()) {
+            SendMessagesHelper.prepareSendingMedia(getAccountInstance(), album, dialog_id, null, getThreadMessage(), null, null, asFiles, !asFiles, null, true, 0, 0, chatMode, false, null, getMessageChatSendParams(), 0, false, 0, getSendMonoForumPeerId(), null);
+        }
+        afterMessageSend();
     }
 
     private ArrayList<MessageObject> getSelectedMessages1() {
@@ -11341,6 +11405,11 @@ public class ChatActivity extends BaseFragment implements
         }
         actionModeOtherItem.addSubItem(nkbtn_translate, LlmConfig.llmIsDefaultProvider() ? R.drawable.magic_stick : R.drawable.ic_translate, LocaleController.getString(R.string.Translate));
         actionModeOtherItem.addSubItem(nkbtn_sharemessage, R.drawable.msg_shareout, LocaleController.getString(R.string.ShareMessages));
+        // Retrogram Shot and Quote photo: pictures of the selected messages (not for protected or secret chats)
+        if (currentEncryptedChat == null && !noforward) {
+            actionModeOtherItem.addSubItem(retro_shot, R.drawable.msg_screencast, LocaleController.getString(R.string.RetroShot));
+            actionModeOtherItem.addSubItem(retro_quote_photo, R.drawable.msg_sticker, LocaleController.getString(R.string.RetroQuotePhoto));
+        }
         actionModeOtherItem.addSubItem(nkbtn_unpin, R.drawable.msg_unpin, LocaleController.getString(R.string.UnpinMessage));
         if (!noforward) {
             actionModeOtherItem.addSubItem(nkbtn_savemessage, R.drawable.menu_saved, LocaleController.getString(R.string.AddToSavedMessages));
@@ -48505,6 +48574,8 @@ public class ChatActivity extends BaseFragment implements
             if (messageObject != null && (messageObject.messageOwner.id > 0 || messageObject.messageOwner.id < 0 && currentEncryptedChat != null)) {
                 showFieldPanelForReply(messageObject);
             }
+        } else if (id == retro_shot || id == retro_quote_photo) {
+            app.retrogram.shot.ShotActivity.open(this, getSelectedMessages(), id == retro_shot ? app.retrogram.shot.ShotSettings.MODE_SHOT : app.retrogram.shot.ShotSettings.MODE_QUOTE);
         } else if (id == nkbtn_translate) {
             MessageTransKt.translateMessages(ChatActivity.this, getSelectedMessages());
         } else if (id == nkbtn_unpin) {
@@ -48894,6 +48965,17 @@ public class ChatActivity extends BaseFragment implements
             }
             case nkbtn_unigif_add_video: {
                 UnigifUploader.addVideo(currentAccount, selectedObject.getDocument(), selectedObject, this);
+                break;
+            }
+            case retro_shot:
+            case retro_quote_photo: {
+                ArrayList<MessageObject> shotMessages = new ArrayList<>();
+                if (selectedObjectGroup != null && !selectedObjectGroup.messages.isEmpty()) {
+                    shotMessages.addAll(selectedObjectGroup.messages);
+                } else if (selectedObject != null) {
+                    shotMessages.add(selectedObject);
+                }
+                app.retrogram.shot.ShotActivity.open(this, shotMessages, id == retro_shot ? app.retrogram.shot.ShotSettings.MODE_SHOT : app.retrogram.shot.ShotSettings.MODE_QUOTE);
                 break;
             }
             case nkbtn_view_history: {
@@ -51710,6 +51792,15 @@ public class ChatActivity extends BaseFragment implements
             items.add(LocaleController.getString(R.string.UnigifAddVideo));
             options.add(nkbtn_unigif_add_video);
             icons.add(R.drawable.msg_video);
+        }
+        // Retrogram Shot and Quote photo of this message (or album)
+        if (!noforwardsOrPaidMedia && currentEncryptedChat == null && app.retrogram.RetroConfig.shotInMessageMenu.Bool() && message.messageOwner != null && !message.isSponsored() && message.getId() != 0) {
+            items.add(LocaleController.getString(R.string.RetroShot));
+            options.add(retro_shot);
+            icons.add(R.drawable.msg_screencast);
+            items.add(LocaleController.getString(R.string.RetroQuotePhoto));
+            options.add(retro_quote_photo);
+            icons.add(R.drawable.msg_sticker);
         }
         if (NekoConfig.showMessageDetails.Bool()) {
             items.add(LocaleController.getString(R.string.MessageDetails));

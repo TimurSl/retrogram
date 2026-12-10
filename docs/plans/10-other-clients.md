@@ -86,6 +86,36 @@ on a UI-thread timer while the app runs, else from `DialogsActivity.onResume`. A
 in the loaded list waits; an entry whose chat is gone for a week is dropped. Not offered for
 Saved Messages or inside the archive.
 
+## WP O.6 — Shot and Quote photo (written, pure parts unit-tested, not run on a device)
+
+`app.retrogram.shot`. In a chat, select messages > ⋮ > **Shot** or **Quote photo** (also in a single
+message's menu while `RetroShotInMessageMenu` is on; never offered in secret or protected chats).
+Both open `ShotActivity`: a live preview of every page (tap a side to turn pages), all options
+below, and Send / Send as file / Save to gallery / Share. Choices are kept per mode in the
+`retro_shot` preferences; Settings > Retrogram has the two defaults pages.
+
+- **Shot** (as AyuGram Desktop's Message Shot): copies of the messages (so hiding reactions or
+  replies and revealing spoilers never change the chat) drawn by the chat's own `ChatMessageCell`s in
+  the chat's theme, on an off-screen stage attached to the screen so pictures load, then cut to
+  what they cover (`MessageShotRenderer`). Options: messages per page (albums never split), background
+  (chat wallpaper, colour, photo, GIF, transparent) with darkening and padding, scale, time, date
+  separators, reactions, replies, admin titles, avatars, reveal spoilers. AyuGram's theme picker is not
+  ported (Android cells share the app's paints).
+- **Quote photo** (as the Quotly bot, LyoSU/quote-bot with LyoSU/quote-api): `QuoteBuilder` turns the
+  messages into what `QuoteRenderer` draws (glass and classic styles, Telegram name colours, replies,
+  forwards, photos, stickers, round videos, voice waveforms, files, music, spoilers); `ShotCompose` makes
+  the bot's outputs: a 512 px sticker with the 75 px strip (WebP, sent as a sticker; too tall becomes a
+  PNG), a transparent PNG, a picture with margin, soft shadow and signature, or a 720×1280 story.
+  Options: type, style, bubble colour in the bot's syntax (`QuoteColor`: names, hex, `a/b`, `//x`,
+  random), scale, messages per page, include reply, media show / crop / hide, forwards as their author,
+  avatars, admin titles, reveal spoilers, and for pictures the background (bubble colours, colour, photo,
+  GIF, transparent), margin and signature. No "@QuotLyBot" mark: the signature is the user's own (empty
+  by default). Custom emoji are drawn as plain emoji.
+- A GIF background makes an animated GIF (`GifEncoder`, median-cut palette, ≤720 px, ≤120 frames).
+- Tests: `QuoteColorTest`, `ShotPagingTest`, `GifEncoderTest`; `RetroConfigTest` for the switch.
+- Touches `ChatActivity` (selection and message menu entries, `retroSetupShotCell`, `retroAdminRank`,
+  `retroIsOwner`, `retroSendShotFiles`) and `ChatMessageCell` (`retroHideTime`).
+
 ## Candidates not done yet
 
 - Custom pull-down action in the chat list (NagramX only has "open archive on pull").

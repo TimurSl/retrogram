@@ -41,6 +41,7 @@ Measured against the import commit `2af55562`: `git diff --stat 2af55562 HEAD --
 | `ui/PollCreateActivity.java`, `messenger/MediaController.java`, `ui/ChatActivity.java` (`selectReaction`), `ui/ChannelAdminLogActivity.java` | small tweaks (`app.retrogram.tweaks.RetroTweaks`): remembered poll switches, albums by size, reaction and ban confirmations | |
 | `ui/Components/ChatAvatarContainer.java` | long titles scroll when `RetroScrollLongTitles` is on | |
 | `ui/Components/AlertsCreator.java`, `ui/LogoutActivity.java` | screen-lock confirmation (`app.retrogram.RetroConfirm`) before deleting or clearing chats and logging out | |
+| `ui/ChatActivity.java`, `ui/Cells/ChatMessageCell.java` | Shot and Quote photo (`app.retrogram.shot`): selection and message menu entries, cell setup and sending helpers, `retroHideTime` | AyuGram Desktop Message Shot; Quotly bot |
 
 ## NagramXF-only features Retrogram deliberately keeps
 

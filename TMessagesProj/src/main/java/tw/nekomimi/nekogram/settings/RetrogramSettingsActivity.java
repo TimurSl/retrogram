@@ -98,6 +98,10 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell autoReplyRow = cellGroup.appendCell(new ConfigCellText("RetroAutoReply", () -> presentFragment(new app.retrogram.graph.AutoReplySettingsActivity())));
     // Voice changer (app.retrogram.graph, WP 6.4).
     private final AbstractConfigCell voiceChangerRow = cellGroup.appendCell(new ConfigCellText("RetroVoiceChanger", () -> presentFragment(new app.retrogram.graph.VoiceChangerSettingsActivity())));
+    // Shot and Quote photo of selected messages (app.retrogram.shot): their defaults, and the single-message menu entries.
+    private final AbstractConfigCell shotDefaultsRow = cellGroup.appendCell(new ConfigCellText("RetroShotDefaultsShot", () -> presentFragment(app.retrogram.shot.ShotActivity.defaults(app.retrogram.shot.ShotSettings.MODE_SHOT))));
+    private final AbstractConfigCell quoteDefaultsRow = cellGroup.appendCell(new ConfigCellText("RetroShotDefaultsQuote", () -> presentFragment(app.retrogram.shot.ShotActivity.defaults(app.retrogram.shot.ShotSettings.MODE_QUOTE))));
+    private final AbstractConfigCell shotInMessageMenuRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.shotInMessageMenu, getString(R.string.RetroShotInMessageMenuInfo)));
     // Contact watch / change log (app.retrogram.graph, WP 6.6).
     private final AbstractConfigCell contactWatchRow = cellGroup.appendCell(new ConfigCellText("RetroWatch", () -> presentFragment(new app.retrogram.graph.ContactWatchActivity(0))));
     // Screen lock before deleting chats or logging out (app.retrogram.RetroConfirm, from Inugram).

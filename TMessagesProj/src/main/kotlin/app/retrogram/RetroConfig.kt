@@ -123,6 +123,10 @@ object RetroConfig {
     @JvmField
     val chatSnooze = ConfigItem("RetroChatSnooze", ConfigItem.configTypeBool, true)
 
+    /** "Shot" and "Quote photo" in a single message's menu (they are always in the selection menu); app.retrogram.shot. */
+    @JvmField
+    val shotInMessageMenu = ConfigItem("RetroShotInMessageMenu", ConfigItem.configTypeBool, true)
+
     /** Ask before "Ban" in a group's recent actions (admin log). */
     @JvmField
     val confirmBanFromLog = ConfigItem("RetroConfirmBanFromLog", ConfigItem.configTypeBool, true)
@@ -172,7 +176,7 @@ object RetroConfig {
     private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
 
     private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen, confirmDestructive, scrollLongTitles,
-        rememberPollSettings, sortAlbumsBySize, confirmReactionsNotJoined, confirmBanFromLog, chatSnooze)
+        rememberPollSettings, sortAlbumsBySize, confirmReactionsNotJoined, confirmBanFromLog, chatSnooze, shotInMessageMenu)
 
     const val GIF_PROVIDER_KLIPY = 0
     const val GIF_PROVIDER_UNIGIF = 1
