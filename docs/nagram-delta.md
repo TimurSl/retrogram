@@ -35,6 +35,7 @@ Measured against the import commit `2af55562`: `git diff --stat 2af55562 HEAD --
 | `tw/nekomimi/nekogram/helpers/remote/BaseRemoteHelper.java` | no metadata-channel requests unless `remoteMetadata` | NagramXF remote metadata channel |
 | `tw/nekomimi/nekogram/helpers/SettingsHelper.java`, `settings/NekoSettingsActivity.java`, `settings/SidebarMenuActivity.java` | Retrogram settings entry, drawer toggle hidden | NagramXF settings UI |
 | `xyz/nextalone/nagram/helper/DrawerMenuHelper.kt`, `MainMenuActions.kt` | new drawer entries and their actions | NagramXF drawer configuration |
+| `xyz/nextalone/nagram/helper/LocalFolderHelper.kt`, `ui/FiltersSetupActivity.java`, `ui/FilterCreateActivity.java`, `ui/UsersSelectActivity.java`, `ui/DialogsActivity.java`, `ui/ProfileActivity.java`, `ui/ChatActivity.java` | chat categories and favorite chats (`app.retrogram.graph.ChatCategories`): recipe rebuild skips them, "Create a local category" button, no chat cap or invite links on local folders, favorite toggle in menus | NagramX local folders (`DialogFilter.local` / `type`, `dialog_filter_neko`, `LocalFolderHelper`) |
 
 ## NagramXF-only features Retrogram deliberately keeps
 

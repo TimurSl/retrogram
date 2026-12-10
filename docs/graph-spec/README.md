@@ -30,7 +30,7 @@ Retrogram decision: reuse | build | reject  (+ reason)
 | Download manager (queue, pause/resume, save) | listed | build (WP 6.5) | `download-manager.md` | not written; **built without a spec** (on Telegram's own download list) |
 | Special contacts / contact change log | reported | build (WP 6.6) | `special-contacts.md` | not written; **built without a spec** (no bio, no polling) |
 | Ghost mode drawer toggle | reported | reuse NagramXF ghost mode (WP 6.7) | `ghost-mode.md` | not written; **reused**: the drawer row already toggles ghost mode in one tap |
-| Chat categories | reported | compare with folders (WP 6.8) | `chat-categories.md` | not written |
+| Chat categories | reported | compare with folders (WP 6.8) | `chat-categories.md` | not written; **built without a spec** as device-only folders (no limits, not synced), plus favorite chats |
 | Profile photo download / full-size viewer | reported | check `PhotoViewer` first (WP 6.9) | `profile-photo.md` | not written; **reused**: Telegram's full-size avatar viewer already saves to the gallery |
 | Theme presets | listed | only if unique (WP 6.10) | `themes.md` | not written |
 | Up to 10 accounts, built-in player, anti-delete / edit history, forward without quote | listed / reported | reuse | – | n/a |

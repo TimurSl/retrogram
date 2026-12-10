@@ -125,6 +125,30 @@ and reassess; until then everything below is clean-room.
 > | Where | Settings → Retrogram → Download manager, and a drawer item (hidden by default, enable in the sidebar manager). Telegram's own downloads tab in search keeps working on the same list. |
 > | Limits | Downloads run only while the app runs (a night window needs the app alive, e.g. NagramX's keep-alive). Only documents (the list Telegram keeps): photos opened in chats are not listed. No per-file priority or speed limit. |
 
+> **WP 6.8 (chat categories) and favorite chats: written (2026-12-10), unit tests for the pure rules (`ChatCategoryRulesTest`,
+> run locally with JUnit), not compiled outside CI, not run on a device.** Built without a device spec; no Graph Messenger
+> code, resources or strings used. Favorite chats come from Plus Messenger's "Favorites" tab (its store listing: "separated
+> tabs for chats: users, groups, channels, bots, favorites, unread, admin"); NagramX already has every other tab on that list
+> as built-in local folders.
+>
+> **Compared with folders (the question this WP asked):** NagramX's built-in local folders cover the type tabs (users, groups,
+> channels, bots, unread, admin ...), and Telegram folders cover hand-picked chats. What a "category" adds over a Telegram
+> folder is that it lives only on this device: no folder count limit (10 / 20 with Premium), no chats-per-folder limit
+> (100 / 200), nothing sent to the server or synced to other devices. That is the gap this WP fills, and nothing more.
+>
+> Code: `app.retrogram.graph` (`ChatCategoryRules` = types, ids, add / remove rules, plain Java; `ChatCategories` = creating a
+> category, the favorites toggle, the folder-list subtitle). Hooks are one-liners in `FiltersSetupActivity`,
+> `FilterCreateActivity`, `UsersSelectActivity`, `DialogsActivity`, `ChatActivity`, `ProfileActivity` and NagramX's
+> `LocalFolderHelper`.
+>
+> | Topic | Retrogram's choice |
+> | :--- | :--- |
+> | Storage | A NagramX local folder (`DialogFilter.local`, row in `dialog_filter_neko`, chats in `dialog_filter_pin_v2` / `dialog_filter_ep`), so tabs, unread counts, reordering and "Add to folder" already work. Category `type` = 40, ids 2000–9999; favorites `type` = 26 (`DIALOG_FILTER_TYPE_FAVS`, unused by NagramX), id 1900. `LocalFolderHelper.ensureLocalFilters` skips both types, so the recipe rebuild never deletes them; the server folder sync already skips local folders. |
+> | Creating / editing | Chat folders → "Create a local category" (always shown, no limit) opens Telegram's own folder editor: name, icon, chat types, included / excluded chats, tag colour. The chat picker has no cap and shows a plain count. No "Share folder" section (a local folder cannot have invite links). Long-press on its tab → Edit works (built-in local folders still cannot be edited). |
+> | Favorite chats | "Add to favorite chats" / "Remove from favorite chats" in the chat list selection menu (⋮, works on several chats; "Remove" when all selected are favorites) and in a chat's ⋮ menu. The list is created on the first add, named "Favorites" with the star icon, and deleted when its last chat leaves, so the tab only exists while it has something. It can be edited like any category (adding chat types to it makes "Remove" exclude the chat instead). Switch: Settings → Retrogram → Favorite chats (on by default; it only adds menu items). |
+> | Limits | Per account and per device; no cloud copy (NagramX's settings sync does not carry folder rows). Secret chats cannot be in a category (folders drop them when read back), so they are skipped by the toggle. |
+> | Settings | Settings → Retrogram: "Chat categories" (opens Chat folders) and the Favorite chats switch, with an info line. |
+
 ## Step 2 — Build (each behind a toggle: Settings → Retrogram → Graph features, default off)
 
 Verified against NagramXF (grep for the names in the first column returned nothing in `src/main`):
@@ -141,7 +165,7 @@ Graph-style hidden chats.
 | 6.5 | **Download manager** | `DownloadsActivity` listing `FileLoader` operations (queue, pause/resume, cancel), Wi-Fi-only and scheduled downloads, bulk save to Downloads (SAF/MediaStore). | XL | Builds on `DownloadController` and `FileLoader` (both in `org/telegram/messenger`); pause/resume needs checking what `FileLoader` supports; add a drawer entry. |
 | 6.6 | **Special contacts / change log** | Watch `updateUserStatus`, `updateUserName`, photo and phone updates for a chosen set; local log (SQLite) and optional notification; screen from the drawer. | M | Subscribe via `NotificationCenter` events (`updateInterfaces` flags `UPDATE_MASK_STATUS/NAME/AVATAR/PHONE`) rather than polling. Only sees what Telegram already sends for users you share a chat with. |
 | 6.7 | Ghost-mode drawer toggle | Reuse NagramXF `GhostModeActivity` (already in the drawer as `nkbtnGhostMode`); add the one-tap toggle if the spec shows one. | S | **Reuse, nothing to build (2026-12-09):** the drawer row is already a one-tap toggle ("Enable / Disable ghost mode", `MainMenuActions.toggleGhostMode`); long-press opens `GhostModeActivity`. |
-| 6.8 | Chat categories | Compare with folders; build only if different (spec). | — | |
+| 6.8 | Chat categories | Compare with folders; build only if different (spec). | M | **Built (2026-12-10):** device-only folders with no folder or chat limit, plus favorite chats (see Status). |
 | 6.9 | Profile photo download / full-size viewer | Check `PhotoViewer` save action for avatars first. | S | **Reuse, nothing to build (2026-12-09):** tapping a profile photo opens it full size in `PhotoViewer` (all photos, swipe between them, date and DC in the subtitle) with ⋮ > Save to gallery (`gallery_menu_save`, avatars included) and the gallery button; both are hidden only when the peer forbids saving. |
 | 6.10 | Graph-style theme presets | Only if spec shows unique ones; ship as normal `.attheme` assets. | S | |
 

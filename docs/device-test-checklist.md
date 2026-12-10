@@ -163,6 +163,17 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Finished: tap opens the file; Save all to device puts photos and videos in the gallery and documents in Downloads, with a "Files saved" bulletin; Show in chat jumps to the message; Delete file removes it
 - [ ] Drawer: enable "Download manager" and "Contact watch" in the sidebar manager; both open their screens
 
+**Chat categories and favorite chats (Settings > Retrogram > Chat categories; added 2026-12-10, not yet seen)**
+- [ ] Chat folders shows "Create a local category" below the folders, also when you are at Telegram's folder limit; create one with a name, an icon and 3 chats: a tab appears, its row says "Only on this device, 3 chats"
+- [ ] Add more chats than Telegram allows in one folder (over 100 without Premium): no limit sheet; the picker's subtitle shows a plain count
+- [ ] The category's editor has no "Share folder" section; long-press its tab > Edit opens it; a built-in folder (e.g. Bots) still says it cannot be edited
+- [ ] Unread badge on the category tab counts its chats; reorder tabs and restart: the order and the category stay
+- [ ] Open Telegram on another device: the category is not there, and your server folders there are unchanged
+- [ ] Chat list: select one chat > ⋮ > Add to favorite chats: a "Favorites" tab with a star appears; select it again: the item says Remove; remove it: the tab disappears
+- [ ] Select three chats, one already a favorite: the item says Add; afterwards all three are in Favorites; select those three: Remove takes all out
+- [ ] A chat's ⋮ > Add to favorite chats / Remove from favorite chats, bulletin each time; not offered in a secret chat
+- [ ] Settings > Retrogram > Favorite chats off: both menu items are gone, the Favorites tab stays until you delete it
+
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)
 - [ ] Scrolling a long chat and the chat list feels smooth (note device and refresh rate)
