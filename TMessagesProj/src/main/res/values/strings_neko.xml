@@ -778,8 +778,8 @@
     <string name="RetroCategoryNew">Create a local category</string>
     <string name="RetroCategoryLocal">Only on this device</string>
     <string name="RetroChatFavorites">Favorite chats</string>
-    <string name="RetroChatFavoritesInfo">"Add to favorite chats" in a chat's menu and when you select chats in the list. Favorites become a tab that is kept only on this device.</string>
-    <string name="RetroChatCategoriesInfo">Categories are chat folders kept only on this device: Telegram's folder limits do not apply, and they are not synced to your other devices. Create one from Chat folders, below your folders.</string>
+    <string name="RetroChatFavoritesInfo">\"Add to favorite chats\" in a chat\'s menu and when you select chats in the list. Favorites become a tab that is kept only on this device.</string>
+    <string name="RetroChatCategoriesInfo">Categories are chat folders kept only on this device: Telegram\'s folder limits do not apply, and they are not synced to your other devices. Create one from Chat folders, below your folders.</string>
     <string name="RetroFavoriteChatsFolder">Favorites</string>
     <string name="RetroFavoriteChatAdd">Add to favorite chats</string>
     <string name="RetroFavoriteChatRemove">Remove from favorite chats</string>

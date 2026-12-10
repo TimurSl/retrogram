@@ -8921,7 +8921,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
                 final boolean contains = folder.includesDialog(AccountInstance.getInstance(currentAccount), dialogId);
                 final ArrayList<Long> alwaysShow = FiltersListBottomSheet.getDialogsCount(DialogsActivity.this, folder, dialogIdArray, true, false);
-                if (!contains) {
+                if (!contains && !folder.local) { // Retrogram: no server cap on device-only folders
                     int currentCount = folder.alwaysShow.size();
                     if (currentCount + alwaysShow.size() > 100) {
                         continue;
