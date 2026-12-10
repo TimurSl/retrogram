@@ -773,4 +773,20 @@
     <string name="RetroDownloadsActiveInfo">Tap to pause or resume, long-press for more.</string>
     <string name="RetroDownloadsDoneEmpty">No finished downloads yet.</string>
     <string name="RetroDownloadsDoneInfo">Tap to open, long-press to save, show in chat or delete. Save to device puts photos and videos in the gallery and other files in Downloads.</string>
+    <!-- Chat categories (Graph WP 6.8) and favorite chats (app.retrogram.graph.ChatCategories) -->
+    <string name="RetroChatCategories">Chat categories</string>
+    <string name="RetroCategoryNew">Create a local category</string>
+    <string name="RetroCategoryLocal">Only on this device</string>
+    <string name="RetroChatFavorites">Favorite chats</string>
+    <string name="RetroChatFavoritesInfo">"Add to favorite chats" in a chat's menu and when you select chats in the list. Favorites become a tab that is kept only on this device.</string>
+    <string name="RetroChatCategoriesInfo">Categories are chat folders kept only on this device: Telegram's folder limits do not apply, and they are not synced to your other devices. Create one from Chat folders, below your folders.</string>
+    <string name="RetroFavoriteChatsFolder">Favorites</string>
+    <string name="RetroFavoriteChatAdd">Add to favorite chats</string>
+    <string name="RetroFavoriteChatRemove">Remove from favorite chats</string>
+    <string name="RetroFavoriteChatAdded">Added to favorite chats</string>
+    <string name="RetroFavoriteChatRemoved">Removed from favorite chats</string>
+    <string name="RetroFavoriteChatsAdded_one">%1$d chat added to favorites</string>
+    <string name="RetroFavoriteChatsAdded_other">%1$d chats added to favorites</string>
+    <string name="RetroFavoriteChatsRemoved_one">%1$d chat removed from favorites</string>
+    <string name="RetroFavoriteChatsRemoved_other">%1$d chats removed from favorites</string>
 </resources>

@@ -529,6 +529,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int retro_hide_chat = 2045; // Retrogram hidden chats (WP 6.2)
     private final static int retro_voice_effect = 2046; // Retrogram voice changer (WP 6.4)
     private final static int retro_watch_user = 2047; // Retrogram contact watch (WP 6.6)
+    private final static int retro_favorite_chat = 2048; // Retrogram favorite chats (app.retrogram.graph.ChatCategories)
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -617,6 +618,7 @@ public class ChatActivity extends BaseFragment implements
     private ActionBarMenuItem.Item toTheMessage;
     private ActionBarMenuItem.Item hideTitleItem;
     private ActionBarMenuItem.Item retroLockItem, retroHideItem; // Retrogram (WP 6.1 / 6.2)
+    private ActionBarMenuItem.Item retroFavoriteItem; // Retrogram favorite chats
     private ActionBarMenuItem.Item retroWatchItem; // Retrogram (WP 6.6)
     private Runnable retroPendingFieldPanel; // Retrogram: a reply/forward panel asked for before the chat was created (WP 6.1)
     private ActionBarMenuItem.Item bookmarksItem;
@@ -5138,6 +5140,9 @@ public class ChatActivity extends BaseFragment implements
                 }
                 if (app.retrogram.graph.ContactWatch.isEnabled() && currentUser != null && !currentUser.bot && !UserObject.isUserSelf(currentUser) && !UserObject.isService(currentUser.id)) {
                     retroWatchItem = headerItem.lazilyAddSubItem(retro_watch_user, R.drawable.msg_view_file, app.retrogram.graph.ContactWatchUi.itemText(currentAccount, currentUser.id)); // Retrogram (WP 6.6)
+                }
+                if (app.retrogram.graph.ChatCategories.favoritesEnabled() && !DialogObject.isEncryptedDialog(dialog_id)) { // Retrogram favorite chats
+                    retroFavoriteItem = headerItem.lazilyAddSubItem(retro_favorite_chat, R.drawable.msg_fave, getString(app.retrogram.graph.ChatCategories.isFavorite(currentAccount, dialog_id) ? R.string.RetroFavoriteChatRemove : R.string.RetroFavoriteChatAdd));
                 }
                 if (app.retrogram.graph.VoiceChanger.isEnabled() && (currentChat == null || ChatObject.canSendVoice(currentChat))) {
                     headerItem.lazilyAddSubItem(retro_voice_effect, R.drawable.msg_voice_unmuted, getString(R.string.RetroVoiceEffect)); // Retrogram (WP 6.4)
@@ -48576,6 +48581,11 @@ public class ChatActivity extends BaseFragment implements
             app.retrogram.graph.ContactWatchUi.toggle(ChatActivity.this, currentUser, retroWatchItem);
         } else if (id == retro_voice_effect) {
             app.retrogram.graph.VoiceChangerSettingsActivity.chooseEffect(ChatActivity.this);
+        } else if (id == retro_favorite_chat) {
+            app.retrogram.graph.ChatCategories.toggleFavorite(ChatActivity.this, dialog_id);
+            if (retroFavoriteItem != null) {
+                retroFavoriteItem.setText(getString(app.retrogram.graph.ChatCategories.isFavorite(currentAccount, dialog_id) ? R.string.RetroFavoriteChatRemove : R.string.RetroFavoriteChatAdd));
+            }
         } else if (id == nkheaderbtn_zibi) {
             getMessageHelper().createDeleteHistoryAlert(ChatActivity.this, currentChat, forumTopic, mergeDialogId, themeDelegate);
         } else if (id == nkbtn_clearDeleted) {

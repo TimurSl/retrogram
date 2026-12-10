@@ -88,6 +88,13 @@ object RetroConfig {
     @JvmField
     val desktopCopyFormat = ConfigItem("RetroDesktopCopyFormat", ConfigItem.configTypeBool, true)
 
+    /**
+     * "Add to favorite chats" in the chat list's selection menu and in a chat's menu (app.retrogram.graph.ChatCategories).
+     * The favorites list itself is a device-only folder that only exists while it holds a chat. On by default; read live.
+     */
+    @JvmField
+    val chatFavorites = ConfigItem("RetroChatFavorites", ConfigItem.configTypeBool, true)
+
     /** GIF panel source: 0 = Telegram's GIF bot (KLIPY), 1 = UniGif over HTTP (docs/plans/08-unigif.md). Read live. */
     @JvmField
     val gifProvider = ConfigItem("RetroGifProvider", ConfigItem.configTypeInt, 0)
@@ -128,7 +135,7 @@ object RetroConfig {
     /** Delay in ms for each [messageMenuDelay] choice. -1 waits for the double tap timeout to pass. */
     private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
 
-    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat)
+    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites)
 
     const val GIF_PROVIDER_KLIPY = 0
     const val GIF_PROVIDER_UNIGIF = 1

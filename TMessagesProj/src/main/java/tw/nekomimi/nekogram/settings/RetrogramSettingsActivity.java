@@ -102,6 +102,10 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell contactWatchRow = cellGroup.appendCell(new ConfigCellText("RetroWatch", () -> presentFragment(new app.retrogram.graph.ContactWatchActivity(0))));
     // Download manager (app.retrogram.graph, WP 6.5).
     private final AbstractConfigCell downloadsRow = cellGroup.appendCell(new ConfigCellText("RetroDownloads", () -> presentFragment(new app.retrogram.graph.DownloadManagerActivity())));
+    // Chat categories (WP 6.8) and favorite chats (app.retrogram.graph.ChatCategories): Telegram's folder screen, where "Create a local category" sits.
+    private final AbstractConfigCell chatCategoriesRow = cellGroup.appendCell(new ConfigCellText("RetroChatCategories", () -> presentFragment(new org.telegram.ui.FiltersSetupActivity())));
+    private final AbstractConfigCell chatFavoritesRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.chatFavorites, getString(R.string.RetroChatFavoritesInfo)));
+    private final AbstractConfigCell chatCategoriesInfoRow = cellGroup.appendCell(new ConfigCellCustom("RetroChatCategoriesInfo", CellGroup.ITEM_TYPE_TEXT, false));
     private final AbstractConfigCell dividerPrivateChats = cellGroup.appendCell(new ConfigCellDivider());
 
     // XMPP client (app.retrogram.xmpp).
@@ -326,6 +330,7 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.editMessageButton.getKey().equals(key)
                 && !RetroConfig.saveMessageButton.getKey().equals(key)
                 && !RetroConfig.desktopCopyFormat.getKey().equals(key)
+                && !RetroConfig.chatFavorites.getKey().equals(key)
                 && !RetroConfig.animationSpeed.getKey().equals(key)
                 && !RetroConfig.messageMenuDelay.getKey().equals(key)
                 && !isGifKey(key)) {
@@ -395,6 +400,8 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroFontInfo));
             } else if (cellGroup.rows.get(position) == animationSpeedInfoRow) {
                 ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroAnimationSpeedInfo));
+            } else if (cellGroup.rows.get(position) == chatCategoriesInfoRow) {
+                ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroChatCategoriesInfo));
             } else if (cellGroup.rows.get(position) == messageMenuDelayInfoRow) {
                 ((TextInfoPrivacyCell) holder.itemView).setText(getString(R.string.RetroMessageMenuDelayInfo));
             } else if (cellGroup.rows.get(position) == unigifInfoRow) {

@@ -289,6 +289,10 @@ object LocalFolderHelper {
             if (!filter.local) {
                 continue
             }
+            // Retrogram: chat categories and favorites (app.retrogram.graph.ChatCategories) are not from the recipe
+            if (app.retrogram.graph.ChatCategoryRules.isCategoryType(filter.type)) {
+                continue
+            }
             val type = FolderType.of(filter.type)
             if (type == null || wanted.none { it.type == type }) {
                 controller.removeFilter(filter)

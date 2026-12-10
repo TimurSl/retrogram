@@ -205,6 +205,8 @@ public class FilterCreateActivity extends BaseFragment {
             filter.name = "";
             filter.color = (int) (Math.random() * 8);
             creatingNew = true;
+        } else if (filter.local && getMessagesController().dialogFiltersById.get(filter.id) == null) {
+            creatingNew = true; // Retrogram: a new device-only chat category (app.retrogram.graph.ChatCategories)
         }
         TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         paint.setTextSize(dp(17));
@@ -370,7 +372,9 @@ public class FilterCreateActivity extends BaseFragment {
             items.add(ItemInner.asShadow(LocaleController.getString(R.string.FolderTagColorInfo)));
         }
 
-        if (invites.isEmpty()) {
+        if (filter.local) {
+            // Retrogram: a device-only folder cannot be shared by link
+        } else if (invites.isEmpty()) {
             items.add(ItemInner.asHeader(LocaleController.getString(R.string.FilterShareFolder), true));
             items.add(ItemInner.asButton(R.drawable.msg2_link2, LocaleController.getString(R.string.FilterShareFolderButton), false));
             items.add(ItemInner.asShadow(LocaleController.getString(R.string.FilterInviteLinksHintNew)));
@@ -883,6 +887,7 @@ public class FilterCreateActivity extends BaseFragment {
         ArrayList<Long> arrayList = include ? newAlwaysShow : newNeverShow;
         UsersSelectActivity fragment = new UsersSelectActivity(include, arrayList, newFilterFlags);
         fragment.noChatTypes = filter.isChatlist();
+        fragment.noChatLimit = filter.local; // Retrogram: no server cap on a device-only folder
         fragment.setDelegate((ids, flags) -> {
             newFilterFlags = flags;
             if (include) {

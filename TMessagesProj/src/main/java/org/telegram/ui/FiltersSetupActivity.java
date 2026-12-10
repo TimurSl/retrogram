@@ -472,7 +472,12 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             }
 
             // NagramX: built-in local folders show "Local folder: <contents>" like the recommendations
-            if (filter.local) {
+            if (app.retrogram.graph.ChatCategories.isCategory(filter)) {
+                // Retrogram: a chat category says it lives only on this device
+                CharSequence summary = app.retrogram.graph.ChatCategories.subtitle(filter, info.toString());
+                info.setLength(0);
+                info.append(summary);
+            } else if (filter.local) {
                 info.setLength(0);
                 info.append(LocalFolderHelper.getSubtitle(filter));
             }
@@ -600,14 +605,16 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                 }
             }
             filtersSectionEnd = items.size();
-
-            if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart, filtersSectionEnd - 1 + (dialogFilters.size() < getMessagesController().dialogFiltersLimitPremium ? 1 : 0)));
         } else {
             filtersSectionStart = filtersSectionEnd = -1;
         }
+        final int buttonsStart = items.size();
         if (getMessagesController().getRemoteFiltersCount() < getMessagesController().dialogFiltersLimitPremium) {
             items.add(ItemInner.asButton(LocaleController.getString(R.string.CreateNewFilter)));
         }
+        // Retrogram: device-only chat categories (Graph WP 6.8), no folder limit, so the button is always there
+        items.add(ItemInner.asButton(LocaleController.getString(R.string.RetroCategoryNew), () -> app.retrogram.graph.ChatCategories.openNewCategory(this)));
+        if (listView != null) listView.forcedSections.add(AndroidUtilities.pack(filtersSectionStart >= 0 ? filtersSectionStart : buttonsStart, items.size() - 1));
         items.add(ItemInner.asShadow(null));
         folderTagsPosition = items.size();
         showTagsRow = items.size();
@@ -726,7 +733,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                 if (filter == null || filter.isDefault()) {
                     return;
                 }
-                if (filter.local) {
+                if (app.retrogram.graph.ChatCategories.isBuiltInLocal(filter)) {
                     // NagramX: a built-in folder is defined by its type, editing it would be reverted
                     BulletinFactory.of(this).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.LocalFolderEditInfo)).show();
                     return;
@@ -737,6 +744,10 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                     presentFragment(new FilterCreateActivity(filter));
                 }
             } else if (item.viewType == VIEW_TYPE_BUTTON) {
+                if (item.onClick != null) {
+                    item.onClick.run();
+                    return;
+                }
                 createFolder(getParentLayout());
             }
         });
@@ -849,6 +860,13 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
             i.text = text;
             return i;
         }
+        // Retrogram: a button with its own action (default: create a server folder)
+        Runnable onClick;
+        public static ItemInner asButton(CharSequence text, Runnable onClick) {
+            ItemInner i = asButton(text);
+            i.onClick = onClick;
+            return i;
+        }
         public static ItemInner asSuggested(TLRPC.TL_dialogFilterSuggested suggested) {
             ItemInner i = new ItemInner(VIEW_TYPE_FILTER_SUGGESTION);
             i.suggested = suggested;
@@ -945,7 +963,7 @@ public class FiltersSetupActivity extends BaseFragment implements NotificationCe
                         FilterCell cell = (FilterCell) v.getParent();
                         MessagesController.DialogFilter filter = cell.getCurrentFilter();
                         ItemOptions options = ItemOptions.makeOptions(FiltersSetupActivity.this, cell);
-                        if (!filter.local) {
+                        if (!app.retrogram.graph.ChatCategories.isBuiltInLocal(filter)) {
                             // NagramX: a built-in folder's name, icon and rules come from its type,
                             // ensureLocalFilters() would revert any edit on the next load
                             options.add(R.drawable.msg_edit, LocaleController.getString(R.string.FilterEditItem), () -> {

@@ -18309,7 +18309,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         FiltersListBottomSheet sheet = new FiltersListBottomSheet(ProfileActivity.this, selectedDialogs);
         sheet.setDelegate((filter, checked) -> {
             ArrayList<Long> alwaysShow = FiltersListBottomSheet.getDialogsCount(ProfileActivity.this, filter, selectedDialogs, true, false);
-            if (!checked) {
+            if (!checked && (filter == null || !filter.local)) { // Retrogram: no server cap on device-only folders
                 int currentCount;
                 if (filter != null) {
                     currentCount = filter.alwaysShow.size();

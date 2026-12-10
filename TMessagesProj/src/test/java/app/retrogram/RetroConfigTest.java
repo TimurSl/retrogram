@@ -41,6 +41,7 @@ public class RetroConfigTest {
         assertTrue(RetroConfig.classicRoundButtons.Bool());
         assertTrue(RetroConfig.isClassicRoundButtons());
         assertTrue(RetroConfig.isRetroUi());
+        assertTrue(RetroConfig.chatFavorites.Bool());
     }
 
     @Test

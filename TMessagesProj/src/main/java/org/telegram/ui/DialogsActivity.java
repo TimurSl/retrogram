@@ -616,6 +616,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ActionBarMenuSubItem pin2Item;
     @Nullable
     private ActionBarMenuSubItem addToFolderItem;
+    private ActionBarMenuSubItem retroFavoriteItem;
     @Nullable
     private ActionBarMenuSubItem removeFromFolderItem;
     @Nullable
@@ -749,6 +750,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private final static int add_to_folder = 109;
     private final static int remove_from_folder = 110;
     private final static int community_ungroup = 111;
+    private final static int retro_favorite = 112; // Retrogram: favorite chats (app.retrogram.graph.ChatCategories)
 
     private final static int select_all = 1000;
 
@@ -3992,7 +3994,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 showDoneItem(true);
                             })
                             // NagramX: a built-in local folder is defined by its type, editing it would be reverted
-                            .addIf(defaultTab || dialogFilter == null || !dialogFilter.local, R.drawable.msg_edit, defaultTab ? LocaleController.getString(R.string.FilterEditAll) : LocaleController.getString(R.string.FilterEdit), () -> {
+                            .addIf(defaultTab || dialogFilter == null || !app.retrogram.graph.ChatCategories.isBuiltInLocal(dialogFilter), R.drawable.msg_edit, defaultTab ? LocaleController.getString(R.string.FilterEditAll) : LocaleController.getString(R.string.FilterEdit), () -> {
                                 presentFragment(defaultTab ? new FiltersSetupActivity() : new FilterCreateActivity(dialogFilter));
                             })
                             .addIf(dialogFilter != null && !dialogs.isEmpty(), muteAll ? R.drawable.msg_mute : R.drawable.msg_unmute, muteAll ? getString(R.string.FilterMuteAll) : getString(R.string.FilterUnmuteAll), () -> {
@@ -4135,11 +4137,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     fragmentSearchFieldWatcher.toggleSearch(true);
                 } else if (id == 11) {
                     openAccountSelector(switchItem);
+                } else if (id == retro_favorite) {
+                    app.retrogram.graph.ChatCategories.toggleFavorites(DialogsActivity.this, new ArrayList<>(selectedDialogs));
+                    hideActionMode(true);
                 } else if (id == add_to_folder) {
                     FiltersListBottomSheet sheet = new FiltersListBottomSheet(DialogsActivity.this, selectedDialogs);
                     sheet.setDelegate((filter, checked) -> {
                         ArrayList<Long> alwaysShow = FiltersListBottomSheet.getDialogsCount(DialogsActivity.this, filter, selectedDialogs, true, false);
-                        if (!checked) {
+                        if (!checked && (filter == null || !filter.local)) { // Retrogram: no server cap on device-only folders
                             int currentCount;
                             if (filter != null) {
                                 currentCount = filter.alwaysShow.size();
@@ -4204,7 +4209,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     } else {
                         currentCount = 0;
                     }
-                    if (currentCount + neverShow.size() > 100) {
+                    if (currentCount + neverShow.size() > 100 && (filter == null || !filter.local)) { // Retrogram: no server cap on device-only folders
                         showDialog(AlertsCreator.createSimpleAlert(getParentActivity(), LocaleController.getString(R.string.FilterAddToAlertFullTitle), LocaleController.getString(R.string.FilterAddToAlertFullText)).create());
                         return;
                     }
@@ -7073,6 +7078,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         pin2Item = otherItem.addSubItem(pin2, R.drawable.msg_pin, LocaleController.getString(R.string.DialogPin));
         addToFolderItem = otherItem.addSubItem(add_to_folder, R.drawable.msg_addfolder, LocaleController.getString(R.string.FilterAddTo));
         removeFromFolderItem = otherItem.addSubItem(remove_from_folder, R.drawable.msg_removefolder, LocaleController.getString(R.string.FilterRemoveFrom));
+        retroFavoriteItem = otherItem.addSubItem(retro_favorite, R.drawable.msg_fave, LocaleController.getString(R.string.RetroFavoriteChatAdd));
         readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
         clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
         blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));
@@ -10376,6 +10382,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 removeFromFolderItem.setVisibility(View.GONE);
             } else {
                 removeFromFolderItem.setVisibility(View.VISIBLE);
+            }
+        }
+        if (retroFavoriteItem != null) {
+            // Retrogram: favorite chats; "Remove" once every selected chat is a favorite
+            if (app.retrogram.graph.ChatCategories.favoritesEnabled() && !selectedDialogs.isEmpty()) {
+                boolean all = app.retrogram.graph.ChatCategories.areFavorites(currentAccount, selectedDialogs);
+                retroFavoriteItem.setTextAndIcon(LocaleController.getString(all ? R.string.RetroFavoriteChatRemove : R.string.RetroFavoriteChatAdd), R.drawable.msg_fave);
+                retroFavoriteItem.setVisibility(View.VISIBLE);
+            } else {
+                retroFavoriteItem.setVisibility(View.GONE);
             }
         }
         if (addToFolderItem != null) {
