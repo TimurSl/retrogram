@@ -44,6 +44,7 @@ public class RetroConfigTest {
         assertTrue(RetroConfig.chatFavorites.Bool());
         assertTrue(RetroConfig.cleanLinksOnSend.Bool());
         assertTrue(RetroConfig.cleanLinksOnOpen.Bool());
+        assertFalse(RetroConfig.confirmDestructive.Bool());
     }
 
     @Test

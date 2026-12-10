@@ -796,4 +796,10 @@
     <string name="RetroCleanLinksOnOpen">Clean links you open</string>
     <string name="RetroCleanLinksOnOpenInfo">The same for links you tap, before the browser opens them.</string>
     <string name="RetroCleanLinksInfo">Works offline from a built-in list: nothing is looked up, so short links such as t.co stay as they are. Captions of photos and files are not changed. The x.com to fixupx.com link preview switch (N-settings, Chat) now works without downloaded rules.</string>
+    <!-- Screen lock confirmation (app.retrogram.RetroConfirm) -->
+    <string name="RetroConfirmDestructive">Confirm with screen lock</string>
+    <string name="RetroConfirmDestructiveInfo">Asks for your fingerprint or device PIN before deleting or clearing chats and before logging out. Nothing is asked on devices without a screen lock.</string>
+    <string name="RetroConfirmDestructiveSubtitle">Confirm it is you</string>
+    <string name="RetroConfirmDeleteTitle">Delete chat</string>
+    <string name="RetroConfirmClearTitle">Clear history</string>
 </resources>

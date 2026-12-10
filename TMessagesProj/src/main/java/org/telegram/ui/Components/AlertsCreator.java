@@ -2680,6 +2680,11 @@ public class AlertsCreator {
     ) {
         if (fragment == null || fragment.getParentActivity() == null || (chat == null && user == null))
             return;
+        // Retrogram: ask for the screen lock before the chat goes (not for clearing a public channel's cache)
+        if (app.retrogram.RetroConfirm.needsGuard(onProcessRunnable) && !(clear && !canDeleteHistory && ChatObject.isChannel(chat) && ChatObject.isPublic(chat))) {
+            createClearOrDeleteDialogAlert(fragment, clear, second, chat, user, secret, checkDeleteForAll, forceDeleteForAll, canDeleteHistory, app.retrogram.RetroConfirm.guard(fragment, onProcessRunnable, clear), resourcesProvider);
+            return;
+        }
 
         final int account = fragment.getCurrentAccount();
 
@@ -3080,6 +3085,11 @@ public class AlertsCreator {
     }
 
     public static void createClearOrDeleteDialogsAlert(BaseFragment fragment, boolean clear, boolean canDeleteHistory, int canClearCacheCount, int count, boolean hasDialogsToRevoke, MessagesStorage.BooleanCallback onProcessRunnable, Theme.ResourcesProvider resourcesProvider) {
+        // Retrogram: ask for the screen lock before the chats go (not when only caches are cleared)
+        if (app.retrogram.RetroConfirm.needsGuard(onProcessRunnable) && (canDeleteHistory || canClearCacheCount == 0)) {
+            createClearOrDeleteDialogsAlert(fragment, clear, canDeleteHistory, canClearCacheCount, count, hasDialogsToRevoke, app.retrogram.RetroConfirm.guard(fragment, onProcessRunnable, clear), resourcesProvider);
+            return;
+        }
         int account = fragment.getCurrentAccount();
 
         Context context = fragment.getParentActivity();

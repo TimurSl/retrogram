@@ -190,7 +190,8 @@ public class LogoutActivity extends BaseFragment {
             .setTitle(getString(R.string.LogOut))
             .setMessage(AndroidUtilities.replaceTags(grams > 0 ? formatString(R.string.AreYouSureLogoutGrams, GramWallet.formatGramsWithUnit(grams)) : getString(R.string.AreYouSureLogout)))
             .setPositiveButton(getString(R.string.LogOut), (dialogInterface, i) -> {
-                MessagesController.getInstance(currentAccount).performLogout(1);
+                // Retrogram: ask for the screen lock first when "Confirm with screen lock" is on
+                app.retrogram.RetroConfirm.run(getParentActivity(), getString(R.string.LogOut), () -> MessagesController.getInstance(currentAccount).performLogout(1));
             })
             .setNegativeButton(getString(R.string.Cancel), null)
             .makeRed(DialogInterface.BUTTON_POSITIVE)

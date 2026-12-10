@@ -100,6 +100,8 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell voiceChangerRow = cellGroup.appendCell(new ConfigCellText("RetroVoiceChanger", () -> presentFragment(new app.retrogram.graph.VoiceChangerSettingsActivity())));
     // Contact watch / change log (app.retrogram.graph, WP 6.6).
     private final AbstractConfigCell contactWatchRow = cellGroup.appendCell(new ConfigCellText("RetroWatch", () -> presentFragment(new app.retrogram.graph.ContactWatchActivity(0))));
+    // Screen lock before deleting chats or logging out (app.retrogram.RetroConfirm, from Inugram).
+    private final AbstractConfigCell confirmDestructiveRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmDestructive, getString(R.string.RetroConfirmDestructiveInfo)));
     // Download manager (app.retrogram.graph, WP 6.5).
     private final AbstractConfigCell downloadsRow = cellGroup.appendCell(new ConfigCellText("RetroDownloads", () -> presentFragment(new app.retrogram.graph.DownloadManagerActivity())));
     // Chat categories (WP 6.8) and favorite chats (app.retrogram.graph.ChatCategories): Telegram's folder screen, where "Create a local category" sits.
@@ -340,6 +342,7 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.chatFavorites.getKey().equals(key)
                 && !RetroConfig.cleanLinksOnSend.getKey().equals(key)
                 && !RetroConfig.cleanLinksOnOpen.getKey().equals(key)
+                && !RetroConfig.confirmDestructive.getKey().equals(key)
                 && !RetroConfig.animationSpeed.getKey().equals(key)
                 && !RetroConfig.messageMenuDelay.getKey().equals(key)
                 && !isGifKey(key)) {

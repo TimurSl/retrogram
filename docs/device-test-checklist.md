@@ -22,6 +22,10 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 | Classic emoji panel (experimental) | on | chats opened afterwards |
 | Classic round buttons (experimental) | on | chats opened afterwards |
 | Classic theme colors (experimental) | on | after restart |
+| Favorite chats | on | at once |
+| Clean links when sending | on | at once |
+| Clean links when opening | on | at once |
+| Confirm with screen lock | off | at once |
 
 ## Checks
 **Shell (tested once, 2026-11-07)**
@@ -173,6 +177,22 @@ Since 2026-11-22 all the classic switches below are on by default (fresh install
 - [ ] Select three chats, one already a favorite: the item says Add; afterwards all three are in Favorites; select those three: Remove takes all out
 - [ ] A chat's ⋮ > Add to favorite chats / Remove from favorite chats, bulletin each time; not offered in a secret chat
 - [ ] Settings > Retrogram > Favorite chats off: both menu items are gone, the Favorites tab stays until you delete it
+
+**Link cleaner (Settings > Retrogram > Links; added 2026-12-10, not yet seen)**
+- [ ] Send `https://youtu.be/abc?si=xyz&t=42`: the sent message reads `https://youtu.be/abc?t=42`
+- [ ] Send a text link (Ctrl+K / format menu) whose target has `utm_source=...`: the text stays, the target is cleaned
+- [ ] Tap a link `https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2F` in a message: example.com opens directly
+- [ ] Both switches off: links are sent and opened unchanged
+- [ ] N-settings > Chat > fix link preview on, type an x.com status link: the preview loads (from fixupx)
+
+**Confirm with screen lock (Settings > Retrogram; added 2026-12-10, not yet seen)**
+- [ ] Switch on, delete a chat: after Telegram's dialog the fingerprint / PIN prompt appears; cancel it: the chat stays
+- [ ] Confirm it: the chat is deleted, with the usual undo bulletin
+- [ ] Clear history, leave a group, delete several selected chats: each asks once, not twice
+- [ ] Clear the cache of a public channel you are not in: no prompt
+- [ ] Log out: the prompt appears before logging out; cancel keeps you logged in
+- [ ] Phone without a screen lock: the switch on changes nothing
+- [ ] Switch off (default): no prompt anywhere
 
 **Glass leftovers (retro on)**
 - [ ] Any blurred or translucent panel you can find: share sheet, attach sheet, photo viewer, profile of another user, chat action bar, top panels (pinned, translate)

@@ -103,6 +103,10 @@ object RetroConfig {
     @JvmField
     val cleanLinksOnOpen = ConfigItem("RetroCleanLinksOnOpen", ConfigItem.configTypeBool, true)
 
+    /** Fingerprint / device PIN prompt before deleting or clearing chats and before logging out (app.retrogram.RetroConfirm). Off by default; read live. */
+    @JvmField
+    val confirmDestructive = ConfigItem("RetroConfirmDestructive", ConfigItem.configTypeBool, false)
+
     /** GIF panel source: 0 = Telegram's GIF bot (KLIPY), 1 = UniGif over HTTP (docs/plans/08-unigif.md). Read live. */
     @JvmField
     val gifProvider = ConfigItem("RetroGifProvider", ConfigItem.configTypeInt, 0)
@@ -143,7 +147,7 @@ object RetroConfig {
     /** Delay in ms for each [messageMenuDelay] choice. -1 waits for the double tap timeout to pass. */
     private val MESSAGE_MENU_DELAYS_MS = intArrayOf(0, 100, -1)
 
-    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen)
+    private val items = listOf(retroUi, upstreamUiDebug, remoteMetadata, classicSettings, classicInput, classicChatHeader, classicEmojiPanel, classicRoundButtons, classicColors, editMessageButton, saveMessageButton, desktopCopyFormat, chatFavorites, cleanLinksOnSend, cleanLinksOnOpen, confirmDestructive)
 
     const val GIF_PROVIDER_KLIPY = 0
     const val GIF_PROVIDER_UNIGIF = 1
