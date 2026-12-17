@@ -56,6 +56,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -79,6 +80,11 @@ public class ShotActivity extends BaseFragment {
 
     /** Re-draws of the Shot pages when pictures come in, at most, after each change. */
     private static final int MAX_AUTO_RENDERS = 12;
+    /**
+     * Largest preview bitmap, px. The preview is a box on the screen, so the page it shows is drawn smaller than the
+     * saved one; with many messages a full-size page (up to {@link ShotPaging#MAX_PAGE_PIXELS}) took long to draw.
+     */
+    private static final long PREVIEW_MAX_PIXELS = 3_000_000L;
 
     private final int mode;
     private final ChatActivity chat;
@@ -91,7 +97,8 @@ public class ShotActivity extends BaseFragment {
     private MessageShotRenderer shotRenderer;
     private QuoteBuilder quoteBuilder;
     private String quoteBuilderKey;
-    private List<ShotCompose.Page> pages = new ArrayList<>();
+    /** The Shot settings the stage's cells were built for; other settings only change how the pages are composed. */
+    private String shotBuildKey;
     private int[] bubble = {0, 0};
     private long seed = System.currentTimeMillis();
     private int autoRenders;
@@ -295,10 +302,18 @@ public class ShotActivity extends BaseFragment {
             preview.setBusy(true);
         }
         if (isShot()) {
-            autoRenders = 0;
-            shotRenderer.build(settings);
-            // the stage lays out, then calls back; draw anyway in case nothing changed in its layout
-            scheduleRender(300);
+            String key = settings.perPage + ":" + settings.dateSeparators + ":" + settings.showAvatars + ":" + settings.showAdminTitles
+                    + ":" + settings.showTime + ":" + settings.showReactions + ":" + settings.showReplies + ":" + settings.revealSpoilers;
+            if (!key.equals(shotBuildKey)) {
+                // building makes a cell per message: with many messages, only when the cells change
+                shotBuildKey = key;
+                autoRenders = 0;
+                shotRenderer.build(settings);
+                // the stage lays out, then calls back; draw anyway in case nothing changed in its layout
+                scheduleRender(300);
+            } else {
+                scheduleRender(80);
+            }
         } else {
             String key = settings.includeReply + ":" + settings.forwardAsAuthor + ":" + settings.showAvatars + ":" + settings.showAdminTitles + ":" + settings.media;
             if (quoteBuilder == null || !key.equals(quoteBuilderKey)) {
@@ -324,30 +339,77 @@ public class ShotActivity extends BaseFragment {
         AndroidUtilities.runOnUIThread(renderRunnable, delay);
     }
 
+    /** Draws the page the preview shows, and only that one: with many messages there can be many pages. */
     private void render() {
-        if (fragmentView == null || exporting) {
+        if (fragmentView == null || exporting || preview == null) {
             return;
         }
+        ShotCompose.Page page = null;
+        int count = 0;
+        int index = 0;
         try {
-            pages = isShot() ? shotPages(1f) : ShotCompose.quotes(quoteBuilder.messages(), settings, bubble);
+            count = pageCount();
+            index = Math.max(0, Math.min(preview.index, count - 1));
+            page = count > 0 ? previewPage(index) : null;
         } catch (Throwable t) {
             FileLog.e(t);
-            pages = new ArrayList<>();
         }
-        if (preview != null) {
-            preview.setPages(pages);
-        }
+        preview.setPage(page, index, count);
     }
 
-    private List<ShotCompose.Page> shotPages(float scale) {
-        ArrayList<ShotCompose.Page> out = new ArrayList<>();
-        for (int i = 0; i < shotRenderer.pageCount(); i++) {
-            Bitmap content = shotRenderer.drawPage(i, scale);
-            if (content != null) {
-                out.add(ShotCompose.shot(content, Math.round(dp(settings.padding) * scale)));
-            }
+    private int pageCount() {
+        if (isShot()) {
+            return shotRenderer.pageCount();
         }
-        return out;
+        return quoteBuilder != null ? quoteRanges().size() : 0;
+    }
+
+    /** The messages of each Quote photo page, as {first, end} pairs. */
+    private List<int[]> quoteRanges() {
+        int[] sizes = new int[quoteBuilder.messages().size()];
+        Arrays.fill(sizes, 1);
+        return ShotPaging.pages(sizes, settings.perPage);
+    }
+
+    private ShotCompose.Page quotePage(int index) {
+        List<int[]> ranges = quoteRanges();
+        if (index < 0 || index >= ranges.size()) {
+            return null;
+        }
+        int[] range = ranges.get(index);
+        return ShotCompose.quote(quoteBuilder.messages().subList(range[0], range[1]), settings, bubble);
+    }
+
+    /** Page {@code index} for the preview: a Shot page drawn small, with the size the saved one will have. */
+    private ShotCompose.Page previewPage(int index) {
+        if (!isShot()) {
+            return quotePage(index);
+        }
+        Bitmap content = shotRenderer.drawPage(index, 1f, PREVIEW_MAX_PIXELS);
+        if (content == null) {
+            return null;
+        }
+        float k = shotRenderer.lastScale();
+        int contentW = content.getWidth();
+        int contentH = content.getHeight();
+        ShotCompose.Page page = ShotCompose.shot(content, Math.round(dp(settings.padding) * k));
+        float savedK = shotRenderer.scaleFor(index, settings.scale(), ShotPaging.MAX_PAGE_PIXELS);
+        if (k > 0 && savedK > 0) {
+            int pad = Math.round(dp(settings.padding) * settings.scale());
+            page.savedWidth = Math.round(contentW / k * savedK) + 2 * pad;
+            page.savedHeight = Math.round(contentH / k * savedK) + 2 * pad;
+        }
+        return page;
+    }
+
+    /** Page {@code index} as it is saved and sent. */
+    private ShotCompose.Page exportPage(int index) {
+        if (!isShot()) {
+            return quotePage(index);
+        }
+        float scale = settings.scale();
+        Bitmap content = shotRenderer.drawPage(index, scale, ShotPaging.MAX_PAGE_PIXELS);
+        return content != null ? ShotCompose.shot(content, Math.round(dp(settings.padding) * scale)) : null;
     }
 
     // ---- export ------------------------------------------------------------------------------------------------
@@ -357,14 +419,14 @@ public class ShotActivity extends BaseFragment {
         if (activity == null || exporting || quoteBuilder == null && shotRenderer == null) {
             return;
         }
-        List<ShotCompose.Page> out;
+        int count;
         try {
-            out = isShot() ? shotPages(settings.scale()) : pages;
+            count = pageCount();
         } catch (Throwable t) {
             FileLog.e(t);
-            out = null;
+            count = 0;
         }
-        if (out == null || out.isEmpty()) {
+        if (count <= 0) {
             BulletinFactory.of(this).createErrorBulletin(getString(R.string.RetroShotError)).show();
             return;
         }
@@ -372,7 +434,47 @@ public class ShotActivity extends BaseFragment {
         AlertDialog progress = new AlertDialog(activity, AlertDialog.ALERT_TYPE_SPINNER);
         progress.setCanCancel(false);
         showDialog(progress);
-        final List<ShotCompose.Page> toWrite = out;
+        // the cells draw on the UI thread: one page per pass, so the screen keeps moving between pages
+        int total = count;
+        ArrayList<ShotCompose.Page> out = new ArrayList<>();
+        AndroidUtilities.runOnUIThread(() -> drawExportPage(0, total, out, progress, action));
+    }
+
+    private void drawExportPage(int index, int count, ArrayList<ShotCompose.Page> out, AlertDialog progress, int action) {
+        if (fragmentView == null) {
+            exporting = false;
+            dismissQuietly(progress);
+            return;
+        }
+        try {
+            ShotCompose.Page page = exportPage(index);
+            if (page != null) {
+                out.add(page);
+            }
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        if (index + 1 < count) {
+            AndroidUtilities.runOnUIThread(() -> drawExportPage(index + 1, count, out, progress, action));
+            return;
+        }
+        if (out.isEmpty()) {
+            exporting = false;
+            dismissQuietly(progress);
+            BulletinFactory.of(this).createErrorBulletin(getString(R.string.RetroShotError)).show();
+            return;
+        }
+        write(out, progress, action);
+    }
+
+    private static void dismissQuietly(AlertDialog progress) {
+        try {
+            progress.dismiss();
+        } catch (Throwable ignore) {
+        }
+    }
+
+    private void write(List<ShotCompose.Page> toWrite, AlertDialog progress, int action) {
         final Drawable wallpaper = wallpaper();
         final long writeSeed = seed;
         final String base = (isShot() ? "shot_" : "quote_") + (System.currentTimeMillis() / 1000);
@@ -380,10 +482,7 @@ public class ShotActivity extends BaseFragment {
             ArrayList<File> files = ShotExport.write(toWrite, settings, wallpaper, writeSeed, base, null);
             AndroidUtilities.runOnUIThread(() -> {
                 exporting = false;
-                try {
-                    progress.dismiss();
-                } catch (Throwable ignore) {
-                }
+                dismissQuietly(progress);
                 if (files == null || files.isEmpty()) {
                     BulletinFactory.of(this).createErrorBulletin(getString(R.string.RetroShotError)).show();
                     return;
@@ -399,8 +498,16 @@ public class ShotActivity extends BaseFragment {
                         finishFragment();
                         break;
                     case MENU_SAVE:
-                        ShotExport.save(a, files);
-                        BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.RetroShotSaved)).show();
+                        ShotExport.save(files, (saved, total) -> {
+                            if (fragmentView == null || getParentActivity() == null) {
+                                return;
+                            }
+                            if (saved == total) {
+                                BulletinFactory.of(this).createSimpleBulletin(R.raw.done, getString(R.string.RetroShotSaved)).show();
+                            } else {
+                                BulletinFactory.of(this).createErrorBulletin(getString(R.string.RetroShotError)).show();
+                            }
+                        });
                         break;
                     case MENU_SHARE:
                         ShotExport.share(a, files);
@@ -1179,7 +1286,9 @@ public class ShotActivity extends BaseFragment {
 
     /** The current page on a checkerboard (transparency shows), with "Page x of y"; tap a side to turn pages. */
     private class PreviewView extends View {
-        private List<ShotCompose.Page> shown = new ArrayList<>();
+        /** The page drawn for the preview: page {@link #index} of {@link #count}. */
+        private ShotCompose.Page shown;
+        private int count;
         private int index;
         private boolean busy = true;
         private ShotBackground.GifFrames gif;
@@ -1206,9 +1315,14 @@ public class ShotActivity extends BaseFragment {
             wallpaper = wallpaper();
         }
 
-        void setPages(List<ShotCompose.Page> pages) {
-            shown = pages != null ? pages : new ArrayList<>();
-            index = Math.max(0, Math.min(index, shown.size() - 1));
+        void setPage(ShotCompose.Page page, int index, int count) {
+            if (shown != null && shown != page && shown.foreground != null && (page == null || shown.foreground != page.foreground)) {
+                // only the preview holds it; big pages add up quickly
+                shown.foreground.recycle();
+            }
+            shown = page;
+            this.count = count;
+            this.index = Math.max(0, Math.min(index, count - 1));
             busy = false;
             invalidate();
         }
@@ -1243,13 +1357,14 @@ public class ShotActivity extends BaseFragment {
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
                 return true;
             }
-            if (event.getAction() == MotionEvent.ACTION_UP && shown.size() > 1) {
+            if (event.getAction() == MotionEvent.ACTION_UP && count > 1) {
                 if (event.getX() < getWidth() / 2f) {
-                    index = (index - 1 + shown.size()) % shown.size();
+                    index = (index - 1 + count) % count;
                 } else {
-                    index = (index + 1) % shown.size();
+                    index = (index + 1) % count;
                 }
-                invalidate();
+                setBusy(true);
+                scheduleRender(0);
                 return true;
             }
             return super.onTouchEvent(event);
@@ -1262,10 +1377,10 @@ public class ShotActivity extends BaseFragment {
             float availW = getWidth() - 2 * pad;
             float availH = getHeight() - pad - labelH;
             String text;
-            if (shown.isEmpty()) {
+            if (shown == null || shown.foreground != null && shown.foreground.isRecycled()) {
                 text = getString(busy ? R.string.RetroShotRendering : R.string.RetroShotError);
             } else {
-                ShotCompose.Page page = shown.get(index);
+                ShotCompose.Page page = shown;
                 float scale = Math.min(Math.min(availW / page.width, availH / page.height), 2f);
                 float w = page.width * scale;
                 float h = page.height * scale;
@@ -1283,9 +1398,9 @@ public class ShotActivity extends BaseFragment {
                     FileLog.e(t);
                 }
                 canvas.restore();
-                text = shown.size() > 1
-                        ? "‹  " + LocaleController.formatString(R.string.RetroShotPage, index + 1, shown.size()) + "  ›"
-                        : page.width + " × " + page.height;
+                text = count > 1
+                        ? "‹  " + LocaleController.formatString(R.string.RetroShotPage, index + 1, count) + "  ›"
+                        : (page.savedWidth > 0 ? page.savedWidth : page.width) + " × " + (page.savedHeight > 0 ? page.savedHeight : page.height);
                 if (busy) {
                     text = getString(R.string.RetroShotRendering);
                 }

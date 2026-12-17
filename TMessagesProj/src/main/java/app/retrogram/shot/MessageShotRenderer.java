@@ -61,6 +61,7 @@ final class MessageShotRenderer {
     private final ArrayList<Unit> units = new ArrayList<>();
     private final ArrayList<PageViews> pages = new ArrayList<>();
     private ShotSettings settings;
+    private float lastScale = 1f;
 
     MessageShotRenderer(Context context, int account, Theme.ResourcesProvider resourcesProvider, Host host, List<MessageObject> messages) {
         this.context = context;
@@ -144,10 +145,60 @@ final class MessageShotRenderer {
     }
 
     /**
-     * Draws page {@code index}: the messages cut to what they cover, at {@code scale} (shrunk if the picture would be
-     * too big). Null if the stage is not laid out yet.
+     * Draws page {@code index}: the messages cut to what they cover, at {@code scale}, shrunk if the picture would
+     * have more than {@code maxPixels} pixels. Null if the stage is not laid out yet. {@link #lastScale()} then tells
+     * the scale it was drawn at.
      */
-    Bitmap drawPage(int index, float scale) {
+    Bitmap drawPage(int index, float scale, long maxPixels) {
+        int[] span = span(index);
+        if (span == null) {
+            return null;
+        }
+        PageViews page = pages.get(index);
+        int top = span[0];
+        int width = stage.getWidth();
+        int height = span[1] - span[0];
+        float k = ShotPaging.fitScale(width, height, scale, maxPixels);
+        Bitmap bitmap;
+        try {
+            bitmap = Bitmap.createBitmap(Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)), Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            FileLog.e(e);
+            return null;
+        }
+        lastScale = k;
+        Canvas canvas = new Canvas(bitmap);
+        canvas.scale(k, k);
+        canvas.translate(0, -top);
+        try {
+            drawViews(canvas, page.views);
+        } catch (Throwable t) {
+            FileLog.e(t);
+        }
+        Rect bounds = ShotCompose.bounds(bitmap, 1);
+        Bitmap cropped = ShotCompose.crop(bitmap, bounds);
+        if (cropped != bitmap) {
+            bitmap.recycle();
+        }
+        return cropped;
+    }
+
+    /** The scale of the last {@link #drawPage}. */
+    float lastScale() {
+        return lastScale;
+    }
+
+    /** The scale {@link #drawPage} would use for these arguments, without drawing; 0 if it can't draw yet. */
+    float scaleFor(int index, float scale, long maxPixels) {
+        int[] span = span(index);
+        if (span == null) {
+            return 0;
+        }
+        return ShotPaging.fitScale(stage.getWidth(), span[1] - span[0], scale, maxPixels);
+    }
+
+    /** Top and bottom of page {@code index} on the stage, or null when there is nothing to draw (yet). */
+    private int[] span(int index) {
         if (index < 0 || index >= pages.size() || !stage.isLaidOut()) {
             return null;
         }
@@ -162,29 +213,10 @@ final class MessageShotRenderer {
             top = Math.min(top, v.getTop());
             bottom = Math.max(bottom, v.getBottom());
         }
-        int width = stage.getWidth();
-        int height = bottom - top;
-        if (width <= 0 || height <= 0) {
+        if (stage.getWidth() <= 0 || bottom - top <= 0) {
             return null;
         }
-        float k = ShotPaging.fitScale(width, height, scale, ShotPaging.MAX_PAGE_PIXELS);
-        Bitmap bitmap;
-        try {
-            bitmap = Bitmap.createBitmap(Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)), Bitmap.Config.ARGB_8888);
-        } catch (OutOfMemoryError e) {
-            FileLog.e(e);
-            return null;
-        }
-        Canvas canvas = new Canvas(bitmap);
-        canvas.scale(k, k);
-        canvas.translate(0, -top);
-        try {
-            drawViews(canvas, page.views);
-        } catch (Throwable t) {
-            FileLog.e(t);
-        }
-        Rect bounds = ShotCompose.bounds(bitmap, 1);
-        return ShotCompose.crop(bitmap, bounds);
+        return new int[]{top, bottom};
     }
 
     void release() {

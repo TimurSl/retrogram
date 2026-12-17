@@ -44,6 +44,9 @@ final class ShotCompose {
         boolean background;
         int[] bubble;
         String format = PNG;
+        /** The size the saved picture will have, when this page is a smaller preview of it; 0 when it is that size. */
+        int savedWidth;
+        int savedHeight;
     }
 
     private ShotCompose() {
@@ -61,6 +64,7 @@ final class ShotCompose {
         } else {
             page.foreground = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888);
             new Canvas(page.foreground).drawBitmap(content, padding, padding, null);
+            content.recycle();
         }
         page.background = true;
         page.format = PNG;

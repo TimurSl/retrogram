@@ -2,25 +2,37 @@ package app.retrogram.shot;
 
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.text.TextUtils;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.MediaController;
+import org.telegram.messenger.Utilities;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+
+import tw.nekomimi.nekogram.NekoConfig;
 
 /**
  * Writes finished pages to files in the app cache ({@code retro_shot/}) and hands them on: to the gallery, to another
@@ -37,6 +49,11 @@ final class ShotExport {
     interface Progress {
         /** {@code done} of {@code total} steps; any thread. */
         void onProgress(int done, int total);
+    }
+
+    interface Saved {
+        /** {@code saved} of {@code total} files are in the gallery; UI thread. */
+        void onSaved(int saved, int total);
     }
 
     private ShotExport() {
@@ -78,7 +95,7 @@ final class ShotExport {
         int[] done = {0};
         for (int i = 0; i < pages.size(); i++) {
             ShotCompose.Page page = pages.get(i);
-            String name = baseName + (pages.size() > 1 ? "_" + (i + 1) : "");
+            String name = baseName + (pages.size() > 1 ? "_" + pageNumber(i, pages.size()) : "");
             try {
                 File file;
                 if (gif != null && page.background) {
@@ -104,6 +121,15 @@ final class ShotExport {
             }
         }
         return files;
+    }
+
+    /**
+     * Page {@code index} (from 0) of {@code count}, from 1 and padded with zeros to the width of {@code count}, so the
+     * files sort by name in page order: shot_01 ... shot_12, not shot_1, shot_10, shot_11, shot_12, shot_2.
+     */
+    static String pageNumber(int index, int count) {
+        int digits = String.valueOf(Math.max(1, count)).length();
+        return String.format(Locale.US, "%0" + digits + "d", index + 1);
     }
 
     @SuppressWarnings("deprecation")
@@ -182,11 +208,118 @@ final class ShotExport {
         return "image/png";
     }
 
-    /** Saves to the gallery (Pictures). */
-    static void save(Activity activity, List<File> files) {
-        for (File file : files) {
-            MediaController.saveFile(file.getAbsolutePath(), activity, 0, file.getName(), mime(file));
+    /**
+     * Saves to the gallery (Pictures), one file after another in page order. Each file gets a time one second after
+     * the one before it (the last one now), so galleries that sort by date show the pages in order, as if they had
+     * been screenshotted one by one. Saving each file on a thread of its own, as {@code MediaController.saveFile}
+     * does, let them land in whatever order the threads finished.
+     */
+    static void save(List<File> files, Saved saved) {
+        ArrayList<File> list = new ArrayList<>(files);
+        Utilities.globalQueue.postRunnable(() -> {
+            int ok = 0;
+            long base = System.currentTimeMillis() - (list.size() - 1) * 1000L;
+            for (int i = 0; i < list.size(); i++) {
+                if (saveOne(list.get(i), base + i * 1000L)) {
+                    ok++;
+                }
+            }
+            int count = ok;
+            if (saved != null) {
+                AndroidUtilities.runOnUIThread(() -> saved.onSaved(count, list.size()));
+            }
+        });
+    }
+
+    private static boolean saveOne(File file, long timeMs) {
+        try {
+            String folder = NekoConfig.customSavePath.String();
+            if (Build.VERSION.SDK_INT >= 29) {
+                return saveToMediaStore(file, folder, timeMs);
+            }
+            File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES);
+            if (!TextUtils.isEmpty(folder)) {
+                dir = new File(dir, folder);
+            }
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            File dest = new File(dir, file.getName());
+            String name = file.getName();
+            int dot = name.lastIndexOf('.');
+            for (int n = 1; dest.exists() && n < 100; n++) {
+                dest = new File(dir, dot > 0 ? name.substring(0, dot) + "(" + n + ")" + name.substring(dot) : name + "(" + n + ")");
+            }
+            try (InputStream in = new FileInputStream(file); OutputStream out = new FileOutputStream(dest)) {
+                copy(in, out);
+            }
+            //noinspection ResultOfMethodCallIgnored
+            dest.setLastModified(timeMs);
+            AndroidUtilities.addMediaToGallery(dest);
+            return true;
+        } catch (Throwable t) {
+            FileLog.e(t);
+            return false;
         }
+    }
+
+    @RequiresApi(29)
+    private static boolean saveToMediaStore(File file, String folder, long timeMs) {
+        ContentResolver resolver = ApplicationLoader.applicationContext.getContentResolver();
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, file.getName());
+        values.put(MediaStore.MediaColumns.MIME_TYPE, mime(file));
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, new File(Environment.DIRECTORY_PICTURES, folder == null ? "" : folder) + File.separator);
+        values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+        putTimes(values, timeMs);
+        Uri uri = null;
+        try {
+            uri = resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values);
+            if (uri == null) {
+                return false;
+            }
+            try (InputStream in = new FileInputStream(file); OutputStream out = resolver.openOutputStream(uri)) {
+                if (out == null) {
+                    throw new IllegalStateException("no output stream for " + uri);
+                }
+                copy(in, out);
+            }
+            ContentValues published = new ContentValues();
+            published.put(MediaStore.MediaColumns.IS_PENDING, 0);
+            resolver.update(uri, published, null, null);
+            // publishing rescans the file, which can reset its times; set them again
+            ContentValues times = new ContentValues();
+            putTimes(times, timeMs);
+            try {
+                resolver.update(uri, times, null, null);
+            } catch (Throwable t) {
+                FileLog.e(t);
+            }
+            return true;
+        } catch (Throwable t) {
+            FileLog.e(t);
+            if (uri != null) {
+                try {
+                    resolver.delete(uri, null, null);
+                } catch (Throwable ignore) {
+                }
+            }
+            return false;
+        }
+    }
+
+    private static void putTimes(ContentValues values, long timeMs) {
+        values.put(MediaStore.Images.Media.DATE_TAKEN, timeMs);
+        values.put(MediaStore.MediaColumns.DATE_ADDED, timeMs / 1000);
+        values.put(MediaStore.MediaColumns.DATE_MODIFIED, timeMs / 1000);
+    }
+
+    private static void copy(InputStream in, OutputStream out) throws java.io.IOException {
+        byte[] buffer = new byte[1 << 16];
+        int n;
+        while ((n = in.read(buffer)) > 0) {
+            out.write(buffer, 0, n);
+        }
+        out.flush();
     }
 
     /** Opens the share sheet with the files. */
