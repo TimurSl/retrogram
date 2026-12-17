@@ -702,6 +702,7 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
             .add(R.drawable.msg_reorder, LocaleController.getString(R.string.StickersReorder), () -> {
                 toggleSelected(cell);
             })
+            .add(R.drawable.msg_retry, LocaleController.getString(R.string.RetroStickerSetRefresh), () -> refreshStickerSet(set))
             .addIf(!set.set.official, R.drawable.msg_share, LocaleController.getString(R.string.StickersShare), () -> {
                 try {
                     final Intent intent = new Intent(Intent.ACTION_SEND);
@@ -717,6 +718,26 @@ public class StickersActivity extends BaseFragment implements NotificationCenter
             })
             .setMinWidth(190)
             .show();
+    }
+
+    /** Retrogram: loads the set from the server again, so stickers added to it show without re-adding it. */
+    private void refreshStickerSet(TLRPC.TL_messages_stickerSet set) {
+        if (set == null || set.set == null) {
+            return;
+        }
+        TLRPC.TL_inputStickerSetID input = new TLRPC.TL_inputStickerSetID();
+        input.id = set.set.id;
+        input.access_hash = set.set.access_hash;
+        MediaDataController.getInstance(currentAccount).retroForceRefreshStickerSet(input, fresh -> {
+            if (fragmentView == null || getParentActivity() == null) {
+                return;
+            }
+            if (fresh != null) {
+                BulletinFactory.of(StickersActivity.this).createSimpleBulletin(R.raw.done, getString(R.string.RetroStickerSetRefreshed)).show();
+            } else {
+                BulletinFactory.of(StickersActivity.this).createErrorBulletin(getString(R.string.RetroStickerSetRefreshFailed)).show();
+            }
+        });
     }
 
     private void onStickerSetButtonClick(View view) {

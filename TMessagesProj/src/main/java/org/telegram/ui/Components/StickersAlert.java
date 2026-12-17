@@ -1486,8 +1486,24 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
                 FileLog.e(e);
             }
         } else if (id == menu_refresh) {
-            stickerSet = null;
-            loadStickerSet(true);
+            // Retrogram: a full reload, so a sticker added to the set shows everywhere without re-adding the set
+            TLRPC.InputStickerSet input = inputStickerSet;
+            if (input == null && stickerSet != null && stickerSet.set != null) {
+                input = new TLRPC.TL_inputStickerSetID();
+                input.id = stickerSet.set.id;
+                input.access_hash = stickerSet.set.access_hash;
+            }
+            MediaDataController.getInstance(currentAccount).retroForceRefreshStickerSet(input, set -> {
+                if (containerView == null || !isShowing()) {
+                    return;
+                }
+                if (set != null) {
+                    updateStickerSet(set);
+                    BulletinFactory.of((FrameLayout) containerView, resourcesProvider).createSimpleBulletin(R.raw.done, getString(R.string.RetroStickerSetRefreshed)).show();
+                } else {
+                    BulletinFactory.of((FrameLayout) containerView, resourcesProvider).createErrorBulletin(getString(R.string.RetroStickerSetRefreshFailed)).show();
+                }
+            });
         }
     }
 

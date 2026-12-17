@@ -1507,6 +1507,65 @@ public class MediaDataController extends BaseController {
         return null;
     }
 
+    /**
+     * Retrogram: loads a sticker set from the server again, ignoring every cached copy, and puts it everywhere the old
+     * one was: the in-memory maps, the saved set, and, for an installed set, the installed list with its sticker and
+     * emoji indexes, saved too. A sticker added to the set then shows without removing and adding the set again.
+     * {@code done} gets the new set, or null on failure; UI thread.
+     */
+    public void retroForceRefreshStickerSet(TLRPC.InputStickerSet inputStickerSet, Utilities.Callback<TLRPC.TL_messages_stickerSet> done) {
+        if (inputStickerSet == null) {
+            if (done != null) {
+                done.run(null);
+            }
+            return;
+        }
+        TLRPC.TL_messages_getStickerSet req = new TLRPC.TL_messages_getStickerSet();
+        req.stickerset = inputStickerSet;
+        req.hash = 0;
+        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (!(response instanceof TLRPC.TL_messages_stickerSet) || ((TLRPC.TL_messages_stickerSet) response).set == null) {
+                if (done != null) {
+                    done.run(null);
+                }
+                return;
+            }
+            TLRPC.TL_messages_stickerSet set = (TLRPC.TL_messages_stickerSet) response;
+            // maps, lists, group sets and the saved copy of the set
+            putStickerSet(set, false);
+            int type = TYPE_IMAGE;
+            if (set.set.masks) {
+                type = TYPE_MASK;
+            } else if (set.set.emojis) {
+                type = TYPE_EMOJIPACKS;
+            }
+            int index = -1;
+            ArrayList<TLRPC.TL_messages_stickerSet> installed = stickerSets[type];
+            for (int i = 0; installed != null && i < installed.size(); i++) {
+                TLRPC.TL_messages_stickerSet s = installed.get(i);
+                if (s != null && s.set != null && s.set.id == set.set.id) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index >= 0 && !loadingStickers[type]) {
+                // rebuild the installed list's indexes (stickers by id, by emoji) and save the list
+                ArrayList<TLRPC.TL_messages_stickerSet> list = new ArrayList<>(installed);
+                list.set(index, set);
+                processLoadedStickers(type, list, false, (int) (System.currentTimeMillis() / 1000), calcStickersHash(list), () -> {
+                    if (done != null) {
+                        AndroidUtilities.runOnUIThread(() -> done.run(set));
+                    }
+                });
+            } else {
+                getNotificationCenter().postNotificationName(NotificationCenter.stickersDidLoad, type, true);
+                if (done != null) {
+                    done.run(set);
+                }
+            }
+        }));
+    }
+
     public void putStickerSet(TLRPC.TL_messages_stickerSet set) {
         putStickerSet(set, true);
     }
