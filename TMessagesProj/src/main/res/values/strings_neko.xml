@@ -819,6 +819,8 @@
     <string name="RetroRememberPollSettingsInfo">A new poll starts with the anonymous, multiple answers and quiz choices of your last poll.</string>
     <string name="RetroSortAlbumsBySize">Sort albums by size</string>
     <string name="RetroSortAlbumsBySizeInfo">In the attach menu, albums with the most photos come first. All photos and the camera album stay on top.</string>
+    <string name="RetroHideServerBanner">Hide server banner in chat list</string>
+    <string name="RetroHideServerBannerInfo">Hides the notice that Telegram\'s server puts above the chat list, such as the one about registering with Roskomnadzor (RKN).</string>
     <!-- Snooze chats (app.retrogram.tweaks.ChatSnooze) -->
     <string name="RetroChatSnooze">Snooze chats</string>
     <string name="RetroChatSnoozeInfo">Select chats in the chat list, then More > Snooze: they are muted and archived, and come back when the time is up.</string>

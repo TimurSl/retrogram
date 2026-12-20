@@ -6309,10 +6309,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         bulletin.show();
     }
 
+    // Retrogram: the "hide server banner" switch as of the last hint update, so onResume can refresh the hint after it is toggled.
+    private boolean retroHideServerBannerShown = app.retrogram.RetroConfig.hideServerBanner.Bool();
+
     private void updateDialogsHint() {
         if (topPanelLayout == null || dialogsHintCell == null || fragmentView == null || getContext() == null) {
             return;
         }
+        retroHideServerBannerShown = app.retrogram.RetroConfig.hideServerBanner.Bool();
 
         boolean dialogsHintCellVisible;
 
@@ -6355,7 +6359,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 MessagesController.getInstance(currentAccount).removeSuggestion(0, "PREMIUM_GRACE");
                 updateDialogsHint();
             });
-        } else if (BuildConfig.DEBUG && folderId == 0 && communityId == 0 && getMessagesController().customPendingSuggestion != null) {
+        } else if (BuildConfig.DEBUG && folderId == 0 && communityId == 0 && getMessagesController().customPendingSuggestion != null && !app.retrogram.RetroConfig.hideServerBanner.Bool()) {
             final TLRPC.TL_pendingSuggestion suggestion = getMessagesController().customPendingSuggestion;
             dialogsHintCellVisible = true;
 
@@ -7379,6 +7383,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public void onResume() {
         super.onResume();
         app.retrogram.tweaks.ChatSnooze.check(currentAccount); // Retrogram: bring back chats whose snooze ended
+        if (retroHideServerBannerShown != app.retrogram.RetroConfig.hideServerBanner.Bool()) {
+            updateDialogsHint(); // Retrogram: the server banner switch changed in settings
+        }
         updateHomeDrawerAvailability();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();

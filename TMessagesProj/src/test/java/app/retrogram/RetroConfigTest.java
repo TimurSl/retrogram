@@ -52,6 +52,7 @@ public class RetroConfigTest {
         assertTrue(RetroConfig.confirmBanFromLog.Bool());
         assertTrue(RetroConfig.chatSnooze.Bool());
         assertTrue(RetroConfig.shotInMessageMenu.Bool());
+        assertTrue(RetroConfig.hideServerBanner.Bool());
     }
 
     @Test

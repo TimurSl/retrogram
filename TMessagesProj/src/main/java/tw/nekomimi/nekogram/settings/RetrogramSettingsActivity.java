@@ -109,6 +109,8 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
     // Long chat titles scroll in the chat header (from Inugram's feature list).
     private final AbstractConfigCell scrollLongTitlesRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.scrollLongTitles, getString(R.string.RetroScrollLongTitlesInfo)));
     // Small tweaks from other clients' feature lists (app.retrogram.tweaks.RetroTweaks).
+    // Server banner above the chat list, such as the Roskomnadzor (RKN) registration notice (DialogsActivity.updateDialogsHint). Live.
+    private final AbstractConfigCell hideServerBannerRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.hideServerBanner, getString(R.string.RetroHideServerBannerInfo)));
     private final AbstractConfigCell chatSnoozeRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.chatSnooze, getString(R.string.RetroChatSnoozeInfo)));
     private final AbstractConfigCell confirmReactionsRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmReactionsNotJoined, getString(R.string.RetroConfirmReactionsNotJoinedInfo)));
     private final AbstractConfigCell confirmBanRow = cellGroup.appendCell(new ConfigCellTextCheck(RetroConfig.confirmBanFromLog, getString(R.string.RetroConfirmBanFromLogInfo)));
@@ -361,6 +363,7 @@ public class RetrogramSettingsActivity extends BaseNekoXSettingsActivity {
                 && !RetroConfig.confirmReactionsNotJoined.getKey().equals(key)
                 && !RetroConfig.confirmBanFromLog.getKey().equals(key)
                 && !RetroConfig.chatSnooze.getKey().equals(key)
+                && !RetroConfig.hideServerBanner.getKey().equals(key)
                 && !RetroConfig.animationSpeed.getKey().equals(key)
                 && !RetroConfig.messageMenuDelay.getKey().equals(key)
                 && !isGifKey(key)) {
